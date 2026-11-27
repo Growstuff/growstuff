@@ -14,7 +14,7 @@
       = job.garden.name
   - case job.jobbable
   - when DomesticatedAnimal
-    - if domesticated_animals_enabled?
+    - if domesticated_animals_enabled? && !local_assigns[:in_animal]
       = link_to job.jobbable, class: 'notepad-chip' do
         %span.kind= t('domesticated_animals.singular')
         = job.jobbable.name

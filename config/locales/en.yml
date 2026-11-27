@@ -20,8 +20,8 @@ en:
     photos: Photos
     add_photo: Add a photo
     add_job: Plan a job for this animal
-    jobs: Jobs
-    no_jobs: No jobs planned for this animal yet.
+    jobs_title: Jobs for %{animal}
+    jobs_note: Jobs added here are linked to %{animal}.
     fields:
       name: Name
       species: Species

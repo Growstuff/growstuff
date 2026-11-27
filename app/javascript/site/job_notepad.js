@@ -57,6 +57,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (body) {
       kept.forEach(function (id) { body.append('keep[]', id); });
       if (groups.dataset.gardenId) body.append('garden_id', groups.dataset.gardenId);
+      if (groups.dataset.animalId) body.append('animal_id', groups.dataset.animalId);
     }
     return fetch(url, {
       method: body ? 'POST' : 'GET',
@@ -105,6 +106,7 @@ document.addEventListener('DOMContentLoaded', function () {
     kept.clear();
     const url = new URL(hideDoneButton.dataset.url, window.location.origin);
     if (groups.dataset.gardenId) url.searchParams.set('garden_id', groups.dataset.gardenId);
+    if (groups.dataset.animalId) url.searchParams.set('animal_id', groups.dataset.animalId);
     send(url.toString(), null).catch(reload);
   });
 
@@ -279,11 +281,13 @@ document.addEventListener('DOMContentLoaded', function () {
   const link = document.getElementById('notepad-link');
   const typeField = document.getElementById('notepad-jobbable-type');
   const idField = document.getElementById('notepad-jobbable-id');
+  const defaultType = typeField.value;
+  const defaultId = idField.value;
   let adding = false;
 
   const clearLink = function () {
-    typeField.value = '';
-    idField.value = '';
+    typeField.value = defaultType;
+    idField.value = defaultId;
     link.hidden = true;
   };
 
@@ -541,7 +545,7 @@ document.addEventListener('DOMContentLoaded', function () {
   };
 
   // Linking a job being added: the link is shown in a chip, until it is added.
-  suggestions(input, document.getElementById('notepad-suggestions'), function (item) {
+  if (!groups.dataset.animalId) suggestions(input, document.getElementById('notepad-suggestions'), function (item) {
     typeField.value = item.jobbable_type;
     idField.value = item.jobbable_id;
     link.querySelector('.notepad-link-text').textContent = kinds[kindOf(item)] + ': ' + item.label;

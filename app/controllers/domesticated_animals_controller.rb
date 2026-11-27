@@ -11,8 +11,7 @@ class DomesticatedAnimalsController < ApplicationController
   responders :flash
 
   def show
-    @jobs = @domesticated_animal.jobs.accessible_by(current_ability)
-      .preload(:owner, :garden, :jobbable).order(:due_date, :id)
+    @notepad = JobsNotepad.new(current_member, animal: @domesticated_animal)
     respond_with @domesticated_animal
   end
 

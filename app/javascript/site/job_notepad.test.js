@@ -162,6 +162,43 @@ describe('a notepad on a garden\'s page', () => {
   });
 });
 
+describe('a notepad on an animal page', () => {
+  beforeEach(() => {
+    document.getElementById('notepad-groups').dataset.animalId = '9';
+    document.getElementById('notepad-jobbable-type').value = 'DomesticatedAnimal';
+    document.getElementById('notepad-jobbable-id').value = '9';
+  });
+
+  it('keeps mutations scoped to the animal', async () => {
+    fetchMock.mockResolvedValue(answer());
+    await start();
+    submit(document.querySelector('.notepad-tick'));
+    await flush();
+    expect(fetchMock.mock.calls[0][1].body.get('animal_id')).toBe('9');
+  });
+
+  it('retains the animal link for the next quick-added job', async () => {
+    fetchMock.mockResolvedValue(answer());
+    await start();
+    const form = document.querySelector('.notepad-add');
+    form.querySelector('input[type="text"]').value = 'Feed Clover';
+    submit(form);
+    await flush();
+    form.querySelector('input[type="text"]').value = 'Check water';
+    submit(form);
+    await flush();
+    expect(fetchMock.mock.calls[1][1].body.get('job[jobbable_id]')).toBe('9');
+  });
+
+  it('keeps the animal scope when hiding completed jobs', async () => {
+    fetchMock.mockResolvedValue(answer());
+    await start();
+    document.getElementById('notepad-hide-done').click();
+    await flush();
+    expect(fetchMock.mock.calls[0][0]).toContain('animal_id=9');
+  });
+});
+
 describe('adding a job', () => {
   const type = (text) => {
     document.querySelector('.notepad-add input[type="text"]').value = text;

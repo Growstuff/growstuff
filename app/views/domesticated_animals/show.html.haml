@@ -40,16 +40,15 @@
                     class: 'btn btn-sm section-add', data: photo_dialog_data(animal)
       = render 'photos/gallery', photos: animal.photos, item: animal
     %section#jobs
-      .section-header
-        %h2= t('domesticated_animals.jobs')
+      .garden-notepad
         - if can?(:update, animal) && can?(:create, Job)
-          = link_to t('domesticated_animals.add_job'),
-                    new_job_path(jobbable_type: 'DomesticatedAnimal', jobbable_id: animal.id), class: 'btn btn-sm section-add'
-      - if @jobs.any?
-        .index-cards
-          = render partial: 'jobs/card', collection: @jobs, as: :job
-      - else
-        %p.text-muted.mb-0= t('domesticated_animals.no_jobs')
+          = render 'jobs/notepad', owner: current_member, animal: animal, groups: @notepad.groups, autofocus: false
+        - else
+          .notepad
+            .notepad-title
+              %h2= t('domesticated_animals.jobs_title', animal: animal.name)
+              %span.badge.text-bg-light.garden-jobs-public{ title: t('jobs.pad.public_note') }= t('gardens.jobs_section.public')
+            = render 'jobs/notepad_groups', groups: @notepad.groups, in_animal: true, readonly: true
     - if can?(:update, animal)
       .d-flex.justify-content-end.mt-3
         = button_to t('domesticated_animals.delete'), animal, method: :delete,

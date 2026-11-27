@@ -7,6 +7,43 @@ describe 'Animal form' do
 
   before { Feature.find(:domesticated_animals).enable_member(member) }
 
+  context 'when managing an animal\'s jobs' do
+    let(:animal) { create(:domesticated_animal, owner: member) }
+
+    before do
+      create(:job, owner: member, jobbable: animal, name: 'Feed Clover', due_date: Time.zone.today)
+      create(:job, owner: member, name: 'Unrelated job')
+      visit domesticated_animal_path(animal)
+    end
+
+    it 'uses the garden notepad layout' do
+      expect(page).to have_css('#jobs .garden-notepad .notepad .notepad-group-today', text: 'Feed Clover')
+    end
+
+    it 'crosses off a job in place' do
+      click_button I18n.t('jobs.pad.cross_off', job: 'Feed Clover')
+      expect(page).to have_css('#jobs .notepad-job.done', text: 'Feed Clover')
+    end
+
+    it 'keeps unrelated jobs out after changing a job' do
+      click_button I18n.t('jobs.pad.cross_off', job: 'Feed Clover')
+      find('#jobs .notepad-job.done', text: 'Feed Clover')
+      expect(page).to have_no_css('#jobs .notepad-name', text: 'Unrelated job')
+    end
+
+    it 'links each quick-added job to the animal' do
+      within('#jobs') do
+        fill_in I18n.t('jobs.pad.add'), with: 'Check water'
+        click_button I18n.t('jobs.pad.add_button')
+        find('.notepad-name', text: 'Check water')
+        fill_in I18n.t('jobs.pad.add'), with: 'Clean shelter'
+        click_button I18n.t('jobs.pad.add_button')
+        find('.notepad-name', text: 'Clean shelter')
+      end
+      expect(animal.jobs.where(name: ['Check water', 'Clean shelter']).count).to eq 2
+    end
+  end
+
   context 'when adding an animal from the member profile' do
     before do
       visit member_path(member)

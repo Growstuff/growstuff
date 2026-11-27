@@ -76,7 +76,7 @@ describe DomesticatedAnimalsController do
 
     it 'shows an empty jobs section without related jobs' do
       get domesticated_animal_path(animal)
-      expect(Capybara.string(response.body)).to have_css('#jobs p.text-muted')
+      expect(Capybara.string(response.body)).to have_css('#jobs .notepad .notepad-drop-hint')
     end
 
     context 'with jobs linked to the animal' do
@@ -85,32 +85,32 @@ describe DomesticatedAnimalsController do
       it 'shows the related job' do
         job
         get domesticated_animal_path(animal)
-        expect(Capybara.string(response.body)).to have_css('#jobs .job', text: job.name)
+        expect(Capybara.string(response.body)).to have_css('#jobs .notepad-job', text: job.name)
       end
 
       it 'includes completed jobs' do
         job.update!(finished: true)
         get domesticated_animal_path(animal)
-        expect(Capybara.string(response.body)).to have_css('#jobs .card-finished', text: job.name)
+        expect(Capybara.string(response.body)).to have_css('#jobs .notepad-job.done', text: job.name)
       end
 
       it 'excludes jobs for other animals' do
         other_animal = create(:domesticated_animal, owner: member)
         other_job = create(:job, owner: member, jobbable: other_animal, name: 'Walk Fido')
         get domesticated_animal_path(animal)
-        expect(Capybara.string(response.body)).to have_no_css('#jobs .job', text: other_job.name)
+        expect(Capybara.string(response.body)).to have_no_css('#jobs .notepad-job', text: other_job.name)
       end
 
       it 'excludes unlinked jobs' do
         other_job = create(:job, owner: member, name: 'Water the garden')
         get domesticated_animal_path(animal)
-        expect(Capybara.string(response.body)).to have_no_css('#jobs .job', text: other_job.name)
+        expect(Capybara.string(response.body)).to have_no_css('#jobs .notepad-job', text: other_job.name)
       end
 
-      it 'offers a job form linked to the animal' do
+      it 'prefills the shared notepad form with the animal' do
         get domesticated_animal_path(animal)
-        expect(Capybara.string(response.body)).to have_link(
-          href: new_job_path(jobbable_type: 'DomesticatedAnimal', jobbable_id: animal.id)
+        expect(Capybara.string(response.body)).to have_css(
+          "#jobs .notepad-add input[name='job[jobbable_id]'][value='#{animal.id}']", visible: :all
         )
       end
 
@@ -118,7 +118,7 @@ describe DomesticatedAnimalsController do
         job.update!(due_date: nil)
         earlier_job = create(:job, owner: member, jobbable: animal, name: 'Check water', due_date: Date.new(2026, 1, 1))
         get domesticated_animal_path(animal)
-        expect(Capybara.string(response.body).all('#jobs .job h4').map(&:text)).to eq [earlier_job.name, job.name]
+        expect(Capybara.string(response.body).all('#jobs .notepad-name').map(&:text)).to eq [earlier_job.name, job.name]
       end
     end
 
@@ -245,14 +245,12 @@ describe DomesticatedAnimalsController do
     it 'shows related jobs to visitors' do
       job = create(:job, owner: member, jobbable: animal)
       get domesticated_animal_path(animal)
-      expect(Capybara.string(response.body)).to have_css('#jobs .job', text: job.name)
+      expect(Capybara.string(response.body)).to have_css('#jobs .notepad-job', text: job.name)
     end
 
-    it 'does not offer visitors the add job link' do
+    it 'does not offer visitors the add job form' do
       get domesticated_animal_path(animal)
-      expect(Capybara.string(response.body)).to have_no_link(
-        href: new_job_path(jobbable_type: 'DomesticatedAnimal', jobbable_id: animal.id)
-      )
+      expect(Capybara.string(response.body)).to have_no_css('#jobs .notepad-add')
     end
   end
 end

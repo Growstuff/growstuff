@@ -93,11 +93,11 @@ class JobsController < DataController
 
   def render_groups(status)
     response.set_header('X-Jobs-Done-This-Week', @done_this_week.to_s)
-    render partial: 'jobs/notepad_groups', locals: { groups: @job_groups, in_garden: garden.present? }, status:
+    render partial: 'jobs/notepad_groups', locals: { groups: @job_groups, in_garden: garden.present?, in_animal: animal.present? }, status:
   end
 
   def load_notepad
-    notepad = JobsNotepad.new(@owner, garden:, pinned: pinned_ids)
+    notepad = JobsNotepad.new(@owner, garden:, animal:, pinned: pinned_ids)
     @job_groups = notepad.groups
     @done_this_week = notepad.done_this_week
   end
@@ -105,6 +105,13 @@ class JobsController < DataController
   # The garden a notepad on a garden's page is for, if it is.
   def garden
     Garden.find_by(id: params[:garden_id]) if params[:garden_id].present?
+  end
+
+  def animal
+    return if params[:animal_id].blank?
+    raise ActiveRecord::RecordNotFound unless Feature.enabled?(:domesticated_animals, current_member)
+
+    current_member.domesticated_animals.find(params[:animal_id])
   end
 
   # The jobs the page has crossed off since it loaded, which stay where they are
