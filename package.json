@@ -29,7 +29,7 @@
     "jquery-ui": "^1.14.2",
     "jquery-ujs": "^1.2.3",
     "leaflet": "^1.9.4",
-    "leaflet.markercluster": "^1.5.3",
+    "leaflet.markercluster": "^2.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sass": "^1.108.2",
