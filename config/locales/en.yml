@@ -2054,7 +2054,18 @@ en:
     missing_unlock: Didn't receive unlock instructions?
     continue_with: Continue with %{provider}
     delete_help: Delete your account from %{site_name}.
-    delete_password: Password required to delete
+    delete_password: Current password
+    delete_password_incorrect: Incorrect password
+    delete_account_button: Delete my account
+    delete_confirm_with: Confirm with %{provider}
+    delete_oauth_help: Confirm your identity with a connected sign-in method, then click Delete my account. Confirming your identity does not delete your account.
+    delete_providers:
+      bluesky: Bluesky
+      mastodon: Mastodon / Fedi
+      github: GitHub
+    delete_confirmed: Your identity is confirmed for 10 minutes. Click Delete my account to finish deleting your account.
+    delete_confirmation_failed: We could not confirm your identity. Sign in with an account already connected to this member and try again. Your account has not been deleted.
+    delete_confirmation_required: Enter your current password or confirm with a connected sign-in method. Confirmations expire after 10 minutes and can only be used once. Your account has not been deleted.
     delete: Delete
     save: Save
     reconfirm_email: If you change your email address you will have to reconfirm.
