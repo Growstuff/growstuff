@@ -9,6 +9,7 @@ Rails.application.routes.draw do
   resources :garden_types
   resources :plant_parts
   resources :domesticated_animals, except: :index
+  resource :animal_prompt_dismissal, only: :create, controller: 'domesticated_animals/prompt_dismissals'
 
   devise_for :members, controllers: {
     confirmations:      "confirmations",

@@ -1,6 +1,11 @@
 ---
 en:
   domesticated_animals:
+    prompt:
+      title: Add your pets and animals
+      description: Keep profiles and photos for your pets and animals, and plan their care with jobs.
+      dismiss: Dismiss
+      dismissed: We won't show the pets and animals prompt again. You can still add animals from your profile.
     title: Animals
     singular: Animal
     add: Add an animal
@@ -2410,6 +2415,9 @@ en:
     signup:
       error: Failed to complete signup
     stats:
+      animals:
+        one: "%{count} animal"
+        other: "%{count} animals"
       followers:
         one: "%{count} follower"
         other: "%{count} followers"

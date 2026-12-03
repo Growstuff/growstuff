@@ -35,6 +35,9 @@
   - if @nursery || (@own_gardens && !@owner.nursery_declined?)
     = render 'gardens/nursery_panel', owner: @owner, nursery: @nursery
 
+  - if @own_gardens && domesticated_animals_enabled? && !@owner.animals_prompt_dismissed? && @owner.domesticated_animals.empty?
+    = render 'domesticated_animals/prompt'
+
   %section.gardens-section
     .gardens-section-header
       %h2 Gardens
