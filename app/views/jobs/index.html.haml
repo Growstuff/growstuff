@@ -20,9 +20,10 @@
     = render 'jobs/ideas_modal'
 
 .row
-  %div{ class: @weather_forecast ? 'col-lg-8' : 'col-12' }
+  .col-12
     - if @job_groups
-      = render 'jobs/notepad', owner: @owner, groups: @job_groups, done_this_week: @done_this_week, ideas_banner: false
+      = render 'jobs/notepad', owner: @owner, groups: @job_groups, done_this_week: @done_this_week,
+                              ideas_banner: false, forecast: @weather_forecast
     - else
       .row
         .col-md-3
@@ -58,6 +59,3 @@
               - @jobs.each do |a|
                 = render 'jobs/card', job: a
             = will_paginate @jobs
-  - if @weather_forecast
-    %aside.jobs-forecast.col-lg-4.order-first.order-lg-last
-      = render 'weather/forecast', forecast: @weather_forecast
