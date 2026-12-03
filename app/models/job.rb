@@ -93,6 +93,9 @@ class Job < ApplicationRecord
   private
 
   def set_garden_from_planting
+    # Template jobs follow the planting when it moves, rather than belonging to its old garden too.
+    return if crop_job_step
+
     self.garden ||= planting.garden if planting
   end
 
