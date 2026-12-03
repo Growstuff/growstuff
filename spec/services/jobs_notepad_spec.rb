@@ -25,6 +25,22 @@ describe JobsNotepad do
     expect(names).not_to include('Someone else\'s')
   end
 
+  context 'with a legacy domesticated animal link' do
+    before do
+      # The old type is intentionally not allowed on newly created jobs.
+      elsewhere.update_columns(jobbable_type: 'DomesticatedAnimal', jobbable_id: in_berries.id) # rubocop:disable Rails/SkipsModelValidations
+    end
+
+    it 'keeps the job in the notepad' do
+      expect(names).to include('Sharpen the secateurs')
+    end
+
+    it 'treats the legacy link as missing rather than loading an unrelated job' do
+      job = notepad.groups.flat_map(&:jobs).find { |entry| entry.id == elsewhere.id }
+      expect(job.jobbable).to be_nil
+    end
+  end
+
   context 'with a garden' do
     let(:garden) { berries }
 

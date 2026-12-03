@@ -86,7 +86,7 @@ describe WeatherForecast do
     {
       frost: { temp_min_c: 0 }, heat: { temp_max_c: 32 }, heavy_rain: { rainfall_mm: 20 },
       strong_wind: { wind_gust_kmh: 50 }, thunderstorm: { weather_code: 95 }, hail: { weather_code: 99 },
-      freezing_rain: { weather_code: 66 }, snow: { snowfall_cm: 1 }, fog: { weather_code: 45 }
+      freezing_rain: { weather_code: 66 }, snow: { snowfall_cm: 1 }
     }.each do |hazard, measurements|
       context "with #{hazard}" do
         let(:values) { measurements }
@@ -114,6 +114,28 @@ describe WeatherForecast do
     end
   end
 
+  describe '.cached_for' do
+    subject(:forecast) { described_class.cached_for(member, cache:) }
+
+    let(:member) { build(:london_member) }
+    let(:cache) { ActiveSupport::Cache::MemoryStore.new }
+    let(:client) { instance_double(OpenMeteoForecastClient, daily: [day]) }
+
+    it 'returns a previously fetched outlook' do
+      described_class.for(member, client:, cache:)
+      expect(forecast.days).to eq [day]
+    end
+
+    it 'does not make external requests on a cache miss' do
+      expect(OpenMeteoForecastClient).not_to receive(:new)
+      forecast
+    end
+
+    it 'returns no outlook on a cache miss' do
+      expect(forecast).to be_nil
+    end
+  end
+
   describe '#rainfall_mm' do
     it 'totals the forecast rainfall' do
       expect(described_class.new('Greenwich', [day, day]).rainfall_mm).to eq 4
@@ -138,8 +160,32 @@ describe WeatherForecast do
   end
 
   describe '#condition' do
+    [0, 1, 2, 3, 45, 48, 51, 53, 55, 61, 63, 65, 80, 81, 82].each do |code|
+      context "with non-extreme weather code #{code}" do
+        it 'does not model a condition' do
+          expect(described_class.new('Greenwich', []).condition(weather_code: code)).to be_nil
+        end
+      end
+    end
+
+    it 'recognizes heavy thunderstorms' do
+      expect(described_class.new('Greenwich', []).condition(weather_code: 97)).to eq :thunderstorm
+    end
+
     it 'handles missing weather codes' do
-      expect(described_class.new('Greenwich', []).condition({})).to eq :unknown
+      expect(described_class.new('Greenwich', []).condition({})).to be_nil
+    end
+  end
+
+  describe '#conditions' do
+    it 'omits fog rather than substituting unknown conditions' do
+      forecast = described_class.new('Adelaide', [day.merge(weather_code: 45), day.merge(weather_code: 48)])
+      expect(forecast.conditions).to be_empty
+    end
+
+    it 'does not turn fog into a hazard' do
+      forecast = described_class.new('Adelaide', [day.merge(weather_code: 45)])
+      expect(forecast.hazards).to be_empty
     end
   end
 end
