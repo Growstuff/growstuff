@@ -3,6 +3,37 @@
 require 'rails_helper'
 
 describe Member do
+  describe '#usable_password?' do
+    subject(:usable_password) { member.usable_password? }
+
+    let(:member) { build(:member) }
+
+    it 'recognizes a password signup' do
+      expect(usable_password).to be true
+    end
+
+    context 'with an OAuth-generated password' do
+      let(:member) { create(:member, settings: { 'password_set' => false }) }
+
+      it 'does not offer the unknown password' do
+        expect(usable_password).to be false
+      end
+
+      it 'recognizes a subsequently chosen password' do
+        member.update!(password: 'a-new-password', password_confirmation: 'a-new-password')
+        expect(member.reload).to be_usable_password
+      end
+    end
+
+    context 'with a legacy email-less OAuth signup' do
+      let(:member) { build(:member, email: nil, settings: { 'username' => 'confirmed' }) }
+
+      it 'does not offer the unknown password' do
+        expect(usable_password).to be false
+      end
+    end
+  end
+
   context 'valid member' do
     let!(:member) { create(:member, login_name: 'hinemoa') }
 
