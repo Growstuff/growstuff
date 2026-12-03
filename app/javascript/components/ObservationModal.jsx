@@ -17,7 +17,7 @@ const CHOICES = WHEN_CHOICES.filter(([choice]) => choice !== 'yesterday');
 export default function ObservationModal({planting, kinds, observation, onClose, onSaved}) {
   const editing = Boolean(observation);
   const today = localToday();
-  const [kind, setKind] = useState(editing ? (observation.kind || 'other') : '');
+  const [kind, setKind] = useState((editing && observation.kind) || 'other');
   const [when, setWhen] = useState(!editing || observation.observed_on === today ? 'today' : 'other');
   const [customDate, setCustomDate] = useState(editing ? observation.observed_on : today);
   const [description, setDescription] = useState((editing && observation.description) || '');
