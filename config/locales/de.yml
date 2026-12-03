@@ -1,5 +1,39 @@
 ---
 de:
+  weather_forecast:
+    title: Vorhersage für %{place}
+    period: "%{from} – %{to}"
+    temperature: Tiefst- / Höchsttemperatur
+    temperature_range: "%{low}–%{high} °C"
+    rainfall: Regen insgesamt
+    rainfall_amount: "%{amount} mm"
+    missing: Nicht verfügbar
+    unavailable: Die Wettervorhersage ist vorübergehend nicht verfügbar. Bitte versuche es später erneut.
+    caution: Vorhersagen können sich ändern. Beachte die amtlichen Warnungen deines örtlichen Wetterdienstes.
+    source: Vorhersage von Open-Meteo
+    conditions:
+      clear: Klarer Himmel
+      partly_cloudy: Teilweise bewölkt
+      overcast: Bedeckt
+      fog: Nebel
+      drizzle: Nieselregen
+      freezing_rain: Gefrierender Regen
+      rain: Regen
+      snow: Schnee
+      showers: Schauer
+      thunderstorm: Gewitter
+      hail: Gewitter mit Hagel
+      unknown: Wetterlage nicht verfügbar
+    hazards:
+      frost: Frost möglich
+      heat: Hohe Temperaturen
+      heavy_rain: Starkregen möglich
+      strong_wind: Starke Böen möglich
+      thunderstorm: Gewitter möglich
+      hail: Hagel möglich
+      snow: Schnee möglich
+      freezing_rain: Glätte möglich
+      fog: Nebel möglich
   likes:
     description_html: '%{member} gefällt %{item}'
   shared:

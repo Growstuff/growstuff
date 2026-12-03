@@ -1,0 +1,39 @@
+.weather-forecast{ class: local_assigns.fetch(:daily, true) ? 'weather-forecast--daily' : 'weather-forecast--summary' }
+  %h2.weather-forecast-title= t('weather_forecast.title', place: forecast.place_name)
+  - if forecast.available?
+    %p.weather-forecast-period
+      - from = l(forecast.days.first[:date], format: :short)
+      - to = l(forecast.days.last[:date], format: :short)
+      = t('weather_forecast.period', from: from, to: to)
+    .weather-forecast-figures
+      %div
+        %span.weather-forecast-label= t('weather_forecast.temperature')
+        %strong= forecast_temperature(forecast.temperature_range)
+      %div
+        %span.weather-forecast-label= t('weather_forecast.rainfall')
+        %strong= forecast_rainfall(forecast.rainfall_mm)
+    %p.weather-forecast-outlook= forecast_outlook(forecast)
+    - if forecast.hazards.any?
+      %ul.weather-forecast-hazards
+        - forecast.hazards.each do |hazard|
+          %li
+            = icon('fas', 'triangle-exclamation', 'aria-hidden': true)
+            = t("weather_forecast.hazards.#{hazard}")
+    - if local_assigns.fetch(:daily, true)
+      %ul.weather-forecast-days
+        - forecast.days.each do |day|
+          - condition = forecast.condition(day)
+          %li.weather-forecast-day
+            %time{ datetime: day[:date].iso8601 }= l(day[:date], format: '%a %-d')
+            %span.weather-forecast-condition
+              = forecast_condition_icon(condition)
+              = t("weather_forecast.conditions.#{condition}")
+            %span.weather-forecast-temperature
+              = forecast_temperature([day[:temp_min_c], day[:temp_max_c]]) if day[:temp_min_c] && day[:temp_max_c]
+            %span.weather-forecast-rain= forecast_rainfall(day[:rainfall_mm])
+    %p.weather-forecast-note= t('weather_forecast.caution')
+    %p.weather-forecast-credit
+      = link_to t('weather_forecast.source'), 'https://open-meteo.com/'
+      = link_to 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'
+  - else
+    %p.weather-forecast-unavailable= t('weather_forecast.unavailable')

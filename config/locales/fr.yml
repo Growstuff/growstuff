@@ -1,5 +1,39 @@
 ---
 fr:
+  weather_forecast:
+    title: Prévisions pour %{place}
+    period: "%{from} – %{to}"
+    temperature: Minimale / maximale
+    temperature_range: "%{low}–%{high} °C"
+    rainfall: Pluie cumulée
+    rainfall_amount: "%{amount} mm"
+    missing: Non disponible
+    unavailable: Les prévisions sont temporairement indisponibles. Veuillez réessayer plus tard.
+    caution: Les prévisions peuvent changer. Consultez votre service météorologique local pour les alertes officielles.
+    source: Prévisions par Open-Meteo
+    conditions:
+      clear: Ciel dégagé
+      partly_cloudy: Partiellement nuageux
+      overcast: Couvert
+      fog: Brouillard
+      drizzle: Bruine
+      freezing_rain: Pluie verglaçante
+      rain: Pluie
+      snow: Neige
+      showers: Averses
+      thunderstorm: Orages
+      hail: Orages avec grêle
+      unknown: Conditions indisponibles
+    hazards:
+      frost: Gel possible
+      heat: Températures élevées
+      heavy_rain: Fortes pluies possibles
+      strong_wind: Fortes rafales possibles
+      thunderstorm: Orages possibles
+      hail: Grêle possible
+      snow: Neige possible
+      freezing_rain: Verglas possible
+      fog: Brouillard possible
   likes:
     description_html: '%{member} a aimé %{item}'
   shared:
