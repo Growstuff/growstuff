@@ -1911,7 +1911,18 @@ fr:
     missing_unlock: Vous n’avez pas reçu les instructions de déverrouillage ?
     continue_with: Continuer avec %{provider}
     delete_help: Supprimez votre compte sur %{site_name}.
-    delete_password: Mot de passe requis pour supprimer le compte
+    delete_password: Mot de passe actuel
+    delete_password_incorrect: Mot de passe incorrect
+    delete_account_button: Supprimer mon compte
+    delete_confirm_with: Confirmer avec %{provider}
+    delete_oauth_help: Confirmez votre identité avec un mode de connexion associé, puis cliquez sur « Supprimer mon compte ». La confirmation de votre identité ne supprime pas votre compte.
+    delete_providers:
+      bluesky: Bluesky
+      mastodon: Mastodon / Fédivers
+      github: GitHub
+    delete_confirmed: Votre identité est confirmée pour 10 minutes. Cliquez sur « Supprimer mon compte » pour terminer la suppression de votre compte.
+    delete_confirmation_failed: Nous n’avons pas pu confirmer votre identité. Connectez-vous avec un compte déjà associé à votre compte Growstuff et réessayez. Votre compte n’a pas été supprimé.
+    delete_confirmation_required: Saisissez votre mot de passe actuel ou confirmez votre identité avec un mode de connexion associé. Les confirmations expirent au bout de 10 minutes et ne peuvent être utilisées qu’une seule fois. Votre compte n’a pas été supprimé.
     delete: Supprimer
     save: Enregistrer
     reconfirm_email: Si vous modifiez votre adresse e-mail, vous devrez la confirmer à nouveau.

@@ -1905,7 +1905,18 @@ zh:
     missing_unlock: 没有收到解锁邮件？
     continue_with: 使用%{provider}继续
     delete_help: 删除您在%{site_name}的账户。
-    delete_password: 删除账户需要输入密码
+    delete_password: 当前密码
+    delete_password_incorrect: 密码不正确
+    delete_account_button: 删除我的账户
+    delete_confirm_with: 使用%{provider}验证身份
+    delete_oauth_help: 请使用已关联的登录方式验证身份，然后点击“删除我的账户”。验证身份不会删除您的账户。
+    delete_providers:
+      bluesky: Bluesky
+      mastodon: Mastodon / 联邦宇宙
+      github: GitHub
+    delete_confirmed: 您的身份已验证，有效期为10分钟。点击“删除我的账户”即可完成账户删除。
+    delete_confirmation_failed: 无法验证您的身份。请使用已关联到您的Growstuff账户的账户登录，然后重试。您的账户尚未删除。
+    delete_confirmation_required: 请输入当前密码，或使用已关联的登录方式验证身份。身份验证在10分钟后过期，且只能使用一次。您的账户尚未删除。
     delete: 删除
     save: 保存
     reconfirm_email: 更改电子邮箱地址后，您需要重新确认。
