@@ -1909,7 +1909,18 @@ de:
     missing_unlock: Keine Entsperranleitung erhalten?
     continue_with: Mit %{provider} fortfahren
     delete_help: Lösche dein Konto bei %{site_name}.
-    delete_password: Zum Löschen ist dein Passwort erforderlich
+    delete_password: Aktuelles Passwort
+    delete_password_incorrect: Falsches Passwort
+    delete_account_button: Mein Konto löschen
+    delete_confirm_with: Mit %{provider} bestätigen
+    delete_oauth_help: Bestätige deine Identität mit einer verknüpften Anmeldemethode und klicke dann auf „Mein Konto löschen“. Die Bestätigung deiner Identität löscht dein Konto noch nicht.
+    delete_providers:
+      bluesky: Bluesky
+      mastodon: Mastodon / Fediverse
+      github: GitHub
+    delete_confirmed: Deine Identität ist für 10 Minuten bestätigt. Klicke auf „Mein Konto löschen“, um dein Konto endgültig zu löschen.
+    delete_confirmation_failed: Wir konnten deine Identität nicht bestätigen. Melde dich mit einem Konto an, das bereits mit deinem Growstuff-Konto verknüpft ist, und versuche es erneut. Dein Konto wurde nicht gelöscht.
+    delete_confirmation_required: Gib dein aktuelles Passwort ein oder bestätige deine Identität mit einer verknüpften Anmeldemethode. Bestätigungen laufen nach 10 Minuten ab und können nur einmal verwendet werden. Dein Konto wurde nicht gelöscht.
     delete: Löschen
     save: Speichern
     reconfirm_email: Wenn du deine E-Mail-Adresse änderst, musst du sie erneut bestätigen.
