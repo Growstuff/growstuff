@@ -30,6 +30,7 @@ class Growstuff::OauthSignupAction
     Member.new do |m|
       m.tos_agreement = tos_agreement
       m.settings = m.settings.merge('username' => 'unconfirmed') # they confirm it on the home page
+      m.settings['password_set'] = false # the generated password is never shown to the member
       m.email = auth.info.email.presence
       m.email_optional = m.email.blank? && Authentication::EMAIL_OPTIONAL_PROVIDERS.include?(auth.provider)
       m.password = Devise.friendly_token[0, 20]
