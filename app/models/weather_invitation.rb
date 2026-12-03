@@ -31,6 +31,13 @@ class WeatherInvitation
     @member.location_place
   end
 
+  # A live outlook, independent of whether the historical climate is loaded.
+  def forecast
+    return @forecast if defined?(@forecast)
+
+    @forecast = WeatherForecast.for(@member)
+  end
+
   # Whether the front page shows it: the weather feature is switched on.
   def self.enabled?(member = nil)
     Feature.enabled?(:planting_weather, member)

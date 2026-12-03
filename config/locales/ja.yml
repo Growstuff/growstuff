@@ -1,5 +1,39 @@
 ---
 ja:
+  weather_forecast:
+    title: "%{place}の天気予報"
+    period: "%{from}～%{to}"
+    temperature: 最低 / 最高気温
+    temperature_range: "%{low}～%{high} °C"
+    rainfall: 合計降雨量
+    rainfall_amount: "%{amount} mm"
+    missing: データなし
+    unavailable: 天気予報を一時的に取得できません。しばらくしてからもう一度お試しください。
+    caution: 予報は変わることがあります。公式の警報・注意報は地域の気象機関でご確認ください。
+    source: Open-Meteoの天気予報
+    conditions:
+      clear: 晴れ
+      partly_cloudy: 晴れ時々曇り
+      overcast: 曇り
+      fog: 霧
+      drizzle: 霧雨
+      freezing_rain: 着氷性の雨
+      rain: 雨
+      snow: 雪
+      showers: にわか雨
+      thunderstorm: 雷雨
+      hail: ひょうを伴う雷雨
+      unknown: 天気のデータなし
+    hazards:
+      frost: 霜のおそれ
+      heat: 高温
+      heavy_rain: 大雨のおそれ
+      strong_wind: 強い突風のおそれ
+      thunderstorm: 雷雨のおそれ
+      hail: ひょうのおそれ
+      snow: 雪のおそれ
+      freezing_rain: 凍結のおそれ
+      fog: 霧のおそれ
   activerecord:
     models:
       post: 投稿

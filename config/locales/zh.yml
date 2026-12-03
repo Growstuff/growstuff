@@ -1,5 +1,39 @@
 ---
 zh:
+  weather_forecast:
+    title: "%{place}的天气预报"
+    period: "%{from}至%{to}"
+    temperature: 最低 / 最高气温
+    temperature_range: "%{low}至%{high} °C"
+    rainfall: 总降雨量
+    rainfall_amount: "%{amount} mm"
+    missing: 暂无数据
+    unavailable: 暂时无法获取天气预报，请稍后重试。
+    caution: 预报可能变化。请查看当地气象部门发布的官方预警。
+    source: Open-Meteo天气预报
+    conditions:
+      clear: 晴
+      partly_cloudy: 多云
+      overcast: 阴
+      fog: 雾
+      drizzle: 毛毛雨
+      freezing_rain: 冻雨
+      rain: 雨
+      snow: 雪
+      showers: 阵雨
+      thunderstorm: 雷暴
+      hail: 雷暴伴有冰雹
+      unknown: 暂无天气状况数据
+    hazards:
+      frost: 可能有霜冻
+      heat: 高温
+      heavy_rain: 可能有强降雨
+      strong_wind: 可能有强阵风
+      thunderstorm: 可能有雷暴
+      hail: 可能有冰雹
+      snow: 可能有降雪
+      freezing_rain: 可能结冰
+      fog: 可能有雾
   likes:
     description_html: '%{member}赞了%{item}'
   shared:

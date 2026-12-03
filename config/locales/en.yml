@@ -1,5 +1,39 @@
 ---
 en:
+  weather_forecast:
+    title: Forecast for %{place}
+    period: "%{from} – %{to}"
+    temperature: Low / high
+    temperature_range: "%{low}–%{high} °C"
+    rainfall: Total rain
+    rainfall_amount: "%{amount} mm"
+    missing: Not available
+    unavailable: The forecast is temporarily unavailable. Please try again later.
+    caution: Forecasts can change. Check your local weather service for official warnings.
+    source: Forecast by Open-Meteo
+    conditions:
+      clear: Clear skies
+      partly_cloudy: Partly cloudy
+      overcast: Overcast
+      fog: Fog
+      drizzle: Drizzle
+      freezing_rain: Freezing rain
+      rain: Rain
+      snow: Snow
+      showers: Showers
+      thunderstorm: Thunderstorms
+      hail: Thunderstorms with hail
+      unknown: Conditions unavailable
+    hazards:
+      frost: Frost possible
+      heat: High temperatures
+      heavy_rain: Heavy rain possible
+      strong_wind: Strong gusts possible
+      thunderstorm: Thunderstorms possible
+      hail: Hail possible
+      snow: Snow possible
+      freezing_rain: Icy conditions possible
+      fog: Fog possible
   likes:
     description_html: '%{member} liked %{item}'
   shared:

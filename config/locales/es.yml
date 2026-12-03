@@ -1,5 +1,39 @@
 ---
 es:
+  weather_forecast:
+    title: Pronóstico para %{place}
+    period: "%{from} – %{to}"
+    temperature: Mínima / máxima
+    temperature_range: "%{low}–%{high} °C"
+    rainfall: Lluvia total
+    rainfall_amount: "%{amount} mm"
+    missing: No disponible
+    unavailable: El pronóstico no está disponible temporalmente. Vuelve a intentarlo más tarde.
+    caution: El pronóstico puede cambiar. Consulta los avisos oficiales de tu servicio meteorológico local.
+    source: Pronóstico de Open-Meteo
+    conditions:
+      clear: Cielo despejado
+      partly_cloudy: Parcialmente nublado
+      overcast: Cubierto
+      fog: Niebla
+      drizzle: Llovizna
+      freezing_rain: Lluvia engelante
+      rain: Lluvia
+      snow: Nieve
+      showers: Chubascos
+      thunderstorm: Tormentas eléctricas
+      hail: Tormentas con granizo
+      unknown: Condiciones no disponibles
+    hazards:
+      frost: Posibles heladas
+      heat: Temperaturas altas
+      heavy_rain: Posibles lluvias intensas
+      strong_wind: Posibles rachas fuertes
+      thunderstorm: Posibles tormentas eléctricas
+      hail: Posible granizo
+      snow: Posible nieve
+      freezing_rain: Posible formación de hielo
+      fog: Posible niebla
   likes:
     description_html: 'A %{member} le gustó %{item}'
   shared:

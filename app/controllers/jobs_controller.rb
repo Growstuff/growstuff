@@ -12,6 +12,7 @@ class JobsController < DataController
       @jobs = listed_jobs.paginate(page: params[:page], per_page: 30)
     end
 
+    @weather_forecast = WeatherForecast.for(current_member) if current_member && request.format.html? && !request.xhr?
     @filename = "Growstuff-#{specifics}Jobs-#{Time.zone.now.to_fs(:number)}.csv"
     respond_with(@jobs)
   end
