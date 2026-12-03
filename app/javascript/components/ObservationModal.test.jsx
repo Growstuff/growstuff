@@ -28,9 +28,22 @@ const body = (fetch) => JSON.parse(fetch.mock.calls[0][1].body).observation;
 describe('ObservationModal', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('will not save until a kind is chosen', () => {
+  it('selects Other by default', () => {
     setup();
-    expect(screen.getByRole('button', {name: 'Add observation'})).toBeDisabled();
+    expect(screen.getByLabelText('Other')).toBeChecked();
+  });
+
+  it('allows saving without choosing a kind', () => {
+    setup();
+    expect(screen.getByRole('button', {name: 'Add observation'})).toBeEnabled();
+  });
+
+  it('saves a note without choosing a kind', async () => {
+    const fetch = stubFetch({ok: true, data: {garden: {id: 1}}});
+    setup();
+    await userEvent.type(screen.getByLabelText(/Note/), 'New leaves');
+    await userEvent.click(screen.getByRole('button', {name: 'Add observation'}));
+    expect(body(fetch)).toEqual({kind: null, description: 'New leaves'});
   });
 
   it('saves the kind and note for today, leaving the time to the server', async () => {

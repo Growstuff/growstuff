@@ -12,7 +12,7 @@ describe 'Noting an observation on a planting', :js do
   def choose_kind_and_save(kind, note)
     within '[role=dialog]' do
       expect(page).to have_content 'Add observation to lettuce'
-      expect(page).to have_button 'Add observation', disabled: true
+      expect(page).to have_button 'Add observation', disabled: false
       find('label', text: kind).click
       fill_in 'Note', with: note
       click_button 'Add observation'
