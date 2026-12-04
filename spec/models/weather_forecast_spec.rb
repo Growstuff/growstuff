@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-describe WeatherForecast do
+describe WeatherForecast, flipper: :planting_weather do
   let(:day) do
     { date: Date.new(2026, 12, 3), temp_min_c: 4, temp_max_c: 18, rainfall_mm: 2, weather_code: 0, wind_gust_kmh: 10 }
   end
@@ -47,6 +47,17 @@ describe WeatherForecast do
       end
 
       it 'has no outlook' do
+        expect(forecast).to be_nil
+      end
+    end
+
+    context 'when the weather feature is off', flipper: [] do
+      it 'does not call the external API' do
+        expect(client).not_to receive(:daily)
+        forecast
+      end
+
+      it 'returns no forecast' do
         expect(forecast).to be_nil
       end
     end
@@ -133,6 +144,17 @@ describe WeatherForecast do
 
     it 'returns no outlook on a cache miss' do
       expect(forecast).to be_nil
+    end
+
+    context 'when the feature is disabled after fetching a forecast' do
+      before do
+        described_class.for(member, client:, cache:)
+        Flipper.disable(:planting_weather)
+      end
+
+      it 'does not expose the cached forecast' do
+        expect(forecast).to be_nil
+      end
     end
   end
 

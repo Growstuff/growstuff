@@ -1,5 +1,6 @@
 .weather-forecast{ class: local_assigns.fetch(:daily, true) ? 'weather-forecast--daily' : 'weather-forecast--summary' }
-  %h2.weather-forecast-title= t('weather_forecast.title', place: forecast.place_name)
+  = content_tag local_assigns.fetch(:heading, :h2), t('weather_forecast.title', place: forecast.place_name),
+                                                  class: 'weather-forecast-title'
   - if forecast.available?
     %p.weather-forecast-period
       - from = l(forecast.days.first[:date], format: :short)

@@ -263,8 +263,23 @@ $climate-soil-year: #6b4423;
   .weather-invitation-body {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 1.5rem;
     padding: 1.25rem 1.5rem;
+  }
+
+  .weather-invitation-history {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .weather-invitation-forecast {
+    background: rgba($green, 0.035);
+    border: $figure-line;
+    border-radius: $card-radius;
+    min-width: 0;
+    padding: 1.1rem;
   }
 
   .weather-invitation-intro {
@@ -279,7 +294,7 @@ $climate-soil-year: #6b4423;
   .weather-invitation-cards {
     display: grid;
     gap: 0.75rem;
-    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   }
 
   .weather-invitation-card {
@@ -342,5 +357,29 @@ $climate-soil-year: #6b4423;
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem 1.25rem;
+    margin-top: auto;
+  }
+
+  @include media-breakpoint-up(xl) {
+    .weather-invitation-body--combined {
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) minmax(18rem, 1fr);
+
+      .weather-invitation-cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .weather-invitation-card {
+        flex-direction: column;
+      }
+
+      .weather-invitation-title {
+        font-size: 1rem;
+      }
+
+      .weather-invitation-note {
+        font-size: 0.85rem;
+      }
+    }
   }
 }
