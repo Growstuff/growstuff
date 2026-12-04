@@ -1,32 +1,35 @@
--# A live outlook for the member's place, with climate headlines as a fallback.
+-# History and forecast are distinct, alongside one another when both are ready.
 - state = invitation.state
 - forecast = invitation.forecast
 .record-page.weather-invitation
   %section
     .section-header
       %h2= t('home.weather_invitation.title')
-    .weather-invitation-body
-      = render 'weather/forecast', forecast: forecast, daily: false if forecast
-      - unless forecast&.available?
+    .weather-invitation-body{ class: ('weather-invitation-body--combined' if state == :ready && forecast&.available?) }
+      .weather-invitation-history
         %p.weather-invitation-intro
           = frost_icon(:late_possible) if state == :loading
           = weather_invitation_intro(invitation)
-        .weather-invitation-cards
-          - weather_invitation_cards(invitation).each do |card|
-            .weather-invitation-card
-              .weather-invitation-icon{ class: "weather-invitation-icon--#{state == :ready ? card[:measure] : 'none'}" }
-                = weather_invitation_icon(card[:measure])
-              %div
-                .weather-invitation-label= card[:label]
-                .weather-invitation-title= card[:title]
-                .weather-invitation-note= card[:note]
-      .weather-invitation-actions
-        - case state
-        - when :ready
-          = link_to t('home.weather_invitation.see'), place_path(current_member.location), class: 'btn btn-success'
-        - when :no_location
-          - label = t('home.weather_invitation.add_location')
-          = render 'home/dashboard/location_picker', label: label, button_class: 'btn btn-success'
-        - else
-          - label = t('home.weather_invitation.change_location')
-          = render 'home/dashboard/location_picker', label: label, button_class: 'btn btn-link p-0'
+        - if state == :ready || !forecast&.available?
+          .weather-invitation-cards
+            - weather_invitation_cards(invitation).each do |card|
+              .weather-invitation-card
+                .weather-invitation-icon{ class: "weather-invitation-icon--#{state == :ready ? card[:measure] : 'none'}" }
+                  = weather_invitation_icon(card[:measure])
+                %div
+                  .weather-invitation-label= card[:label]
+                  .weather-invitation-title= card[:title]
+                  .weather-invitation-note= card[:note]
+        .weather-invitation-actions
+          - case state
+          - when :ready
+            = link_to t('home.weather_invitation.see'), place_path(current_member.location), class: 'btn btn-success'
+          - when :no_location
+            - label = t('home.weather_invitation.add_location')
+            = render 'home/dashboard/location_picker', label: label, button_class: 'btn btn-success'
+          - else
+            - label = t('home.weather_invitation.change_location')
+            = render 'home/dashboard/location_picker', label: label, button_class: 'btn btn-link p-0'
+      - if forecast
+        .weather-invitation-forecast
+          = render 'weather/forecast', forecast: forecast, daily: false, heading: :h3

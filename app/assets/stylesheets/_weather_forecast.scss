@@ -105,8 +105,31 @@
 }
 
 .weather-invitation .weather-forecast--summary {
+  background: transparent;
   border: 0;
   padding: 0;
+
+  .weather-forecast-figures {
+    gap: 0.75rem;
+
+    > div {
+      background: $white;
+      border: 1px solid #dfe8d4;
+      border-radius: $card-radius;
+      flex: 1;
+      padding: 0.6rem 0.75rem;
+    }
+  }
+
+  .weather-forecast-note {
+    font-size: 0.8rem;
+    line-height: 1.5;
+    margin-bottom: 0.6rem;
+  }
+
+  .weather-forecast-credit {
+    font-size: 0.75rem;
+  }
 }
 
 .notepad .notepad-heading {
