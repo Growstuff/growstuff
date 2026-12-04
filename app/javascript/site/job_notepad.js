@@ -57,6 +57,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (body) {
       kept.forEach(function (id) { body.append('keep[]', id); });
       if (groups.dataset.gardenId) body.append('garden_id', groups.dataset.gardenId);
+      if (groups.dataset.animalId) body.append('animal_id', groups.dataset.animalId);
     }
     return fetch(url, {
       method: body ? 'POST' : 'GET',
@@ -105,6 +106,7 @@ document.addEventListener('DOMContentLoaded', function () {
     kept.clear();
     const url = new URL(hideDoneButton.dataset.url, window.location.origin);
     if (groups.dataset.gardenId) url.searchParams.set('garden_id', groups.dataset.gardenId);
+    if (groups.dataset.animalId) url.searchParams.set('animal_id', groups.dataset.animalId);
     send(url.toString(), null).catch(reload);
   });
 
@@ -279,11 +281,13 @@ document.addEventListener('DOMContentLoaded', function () {
   const link = document.getElementById('notepad-link');
   const typeField = document.getElementById('notepad-jobbable-type');
   const idField = document.getElementById('notepad-jobbable-id');
+  const defaultType = typeField.value;
+  const defaultId = idField.value;
   let adding = false;
 
   const clearLink = function () {
-    typeField.value = '';
-    idField.value = '';
+    typeField.value = defaultType;
+    idField.value = defaultId;
     link.hidden = true;
   };
 
@@ -450,7 +454,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const found = mention();
       if (found) {
         const rest = box.value.slice(box.selectionStart).replace(/^\s+/, '');
-        const text = box.value.slice(0, found.start) + item.crop_name + ' ';
+        const text = box.value.slice(0, found.start) + (item.name || item.crop_name) + ' ';
         box.value = text + rest;
         box.setSelectionRange(text.length, text.length);
       }
@@ -466,11 +470,13 @@ document.addEventListener('DOMContentLoaded', function () {
         option.id = list.id + '-' + i;
         option.setAttribute('role', 'option');
         option.className = 'notepad-suggestion';
-        const icon = document.createElement('img');
-        icon.className = 'notepad-suggestion-icon';
-        icon.src = item.icon_url;
-        icon.alt = '';
-        option.appendChild(icon);
+        if (item.icon_url) {
+          const icon = document.createElement('img');
+          icon.className = 'notepad-suggestion-icon';
+          icon.src = item.icon_url;
+          icon.alt = '';
+          option.appendChild(icon);
+        }
         [['kind', 'span', kinds[kindOf(item)]], ['', 'span', item.label], ['', 'small', item.detail]].forEach(function (part) {
           if (!part[2]) return;
           const el = document.createElement(part[1]);
@@ -539,7 +545,7 @@ document.addEventListener('DOMContentLoaded', function () {
   };
 
   // Linking a job being added: the link is shown in a chip, until it is added.
-  suggestions(input, document.getElementById('notepad-suggestions'), function (item) {
+  if (!groups.dataset.animalId) suggestions(input, document.getElementById('notepad-suggestions'), function (item) {
     typeField.value = item.jobbable_type;
     idField.value = item.jobbable_id;
     link.querySelector('.notepad-link-text').textContent = kinds[kindOf(item)] + ': ' + item.label;

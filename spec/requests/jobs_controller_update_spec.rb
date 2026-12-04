@@ -95,6 +95,29 @@ describe JobsController, '#update' do
     end
   end
 
+  context 'when changing a job on an animal\'s notepad', flipper: :domesticated_animals do
+    let(:animal) { create(:domesticated_animal, owner: member) }
+    let(:job) { create(:job, owner: member, jobbable: animal) }
+
+    it 'keeps the response scoped to that animal' do
+      create(:job, owner: member, name: 'Elsewhere')
+      patch job_path(job), params: { job: { finished: '1' }, animal_id: animal.id }, headers: headers
+      expect(Capybara.string(response.body)).to have_no_css('.notepad-name', text: 'Elsewhere')
+    end
+
+    it 'refreshes the animal list when hiding completed jobs' do
+      create(:job, owner: member, name: 'Elsewhere')
+      get member_jobs_path(member), params: { animal_id: animal.id }, headers: headers
+      expect(Capybara.string(response.body)).to have_no_css('.notepad-name', text: 'Elsewhere')
+    end
+
+    it 'does not expose another member\'s animal notepad' do
+      other_animal = create(:domesticated_animal)
+      get member_jobs_path(member), params: { animal_id: other_animal.id }, headers: headers
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
   context 'when renaming a job from the notepad' do
     before { patch job_path(job), params: { job: { name: 'Sow the beans' } }, headers: }
 
