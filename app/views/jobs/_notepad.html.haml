@@ -28,12 +28,7 @@
   = render 'jobs/ideas', owner: owner unless garden || !local_assigns.fetch(:ideas_banner, true)
 
   %button.btn.btn-sm.btn-outline-secondary.notepad-hide-done{ id: 'notepad-hide-done', type: 'button', hidden: true, data: { url: member_jobs_path(owner) } }= t('jobs.pad.hide_done')
-  #notepad-groups{ data: { celebrations: job_celebrations.to_json, garden_id: garden&.id } }
-    = render 'jobs/notepad_groups', groups:, in_garden: garden.present?, forecast: local_assigns[:forecast]
-  - if local_assigns[:forecast]&.available?
-    %p.notepad-forecast-credit
-      = link_to t('weather_forecast.source'), 'https://open-meteo.com/'
-      = link_to 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'
+  #notepad-groups{ data: { celebrations: job_celebrations.to_json, garden_id: garden&.id } }= render 'jobs/notepad_groups', groups:, in_garden: garden.present?
   -# The snail keeps the jobs pages company; on a garden's page the list is just the list.
   - unless garden
     .notepad-snail

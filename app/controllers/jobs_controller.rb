@@ -12,6 +12,7 @@ class JobsController < DataController
       @jobs = listed_jobs.paginate(page: params[:page], per_page: 30)
     end
 
+    @weather_forecast = WeatherForecast.for(current_member) if current_member && request.format.html? && !request.xhr?
     @filename = "Growstuff-#{specifics}Jobs-#{Time.zone.now.to_fs(:number)}.csv"
     respond_with(@jobs)
   end
@@ -93,21 +94,13 @@ class JobsController < DataController
 
   def render_groups(status)
     response.set_header('X-Jobs-Done-This-Week', @done_this_week.to_s)
-    render partial: 'jobs/notepad_groups',
-           locals: { groups: @job_groups, in_garden: garden.present?, forecast: @weather_forecast }, status:
+    render partial: 'jobs/notepad_groups', locals: { groups: @job_groups, in_garden: garden.present? }, status:
   end
 
   def load_notepad
     notepad = JobsNotepad.new(@owner, garden:, pinned: pinned_ids)
     @job_groups = notepad.groups
     @done_this_week = notepad.done_this_week
-    return if garden || !current_member
-
-    @weather_forecast = if request.xhr?
-                          WeatherForecast.cached_for(current_member)
-                        else
-                          WeatherForecast.for(current_member)
-                        end
   end
 
   # The garden a notepad on a garden's page is for, if it is.
