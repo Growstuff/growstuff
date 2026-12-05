@@ -1,4 +1,9 @@
-// The home page's outlook. Jobs use the smaller inline summaries below.
+// The jobs outlook sits at the upper right on desktop and above the list on
+// small screens. The same outlook on the home page omits the daily rows.
+.jobs-forecast {
+  margin-bottom: 1.5rem;
+}
+
 .weather-forecast {
   background: $white;
   border: 1px solid #dfe8d4;
@@ -107,45 +112,4 @@
 .weather-invitation .weather-forecast--summary {
   border: 0;
   padding: 0;
-}
-
-.notepad .notepad-heading {
-  flex-wrap: wrap;
-
-  .notepad-weather {
-    align-items: baseline;
-    color: $ink-muted;
-    display: inline-flex;
-    flex-wrap: wrap;
-    font-size: 0.8rem;
-    gap: 0.3rem 0.75rem;
-    justify-content: flex-end;
-    margin-left: auto;
-    text-align: right;
-  }
-
-  .notepad-weather-condition {
-    i {
-      margin-right: 0.2rem;
-    }
-  }
-
-  .notepad-weather-caution {
-    color: inherit;
-  }
-
-  @include media-breakpoint-down(sm) {
-    .notepad-weather {
-      flex-basis: 100%;
-    }
-  }
-}
-
-.notepad-forecast-credit {
-  color: $ink-muted;
-  display: flex;
-  flex-wrap: wrap;
-  font-size: 0.75rem;
-  gap: 0.5rem;
-  margin: 0.75rem 1.1rem;
 }

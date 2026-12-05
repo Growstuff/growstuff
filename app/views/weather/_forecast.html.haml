@@ -12,8 +12,7 @@
       %div
         %span.weather-forecast-label= t('weather_forecast.rainfall')
         %strong= forecast_rainfall(forecast.rainfall_mm)
-    - if (outlook = forecast_outlook(forecast)).present?
-      %p.weather-forecast-outlook= outlook
+    %p.weather-forecast-outlook= forecast_outlook(forecast)
     - if forecast.hazards.any?
       %ul.weather-forecast-hazards
         - forecast.hazards.each do |hazard|
@@ -26,10 +25,9 @@
           - condition = forecast.condition(day)
           %li.weather-forecast-day
             %time{ datetime: day[:date].iso8601 }= l(day[:date], format: '%a %-d')
-            - if condition
-              %span.weather-forecast-condition
-                = forecast_condition_icon(condition)
-                = t("weather_forecast.conditions.#{condition}")
+            %span.weather-forecast-condition
+              = forecast_condition_icon(condition)
+              = t("weather_forecast.conditions.#{condition}")
             %span.weather-forecast-temperature
               = forecast_temperature([day[:temp_min_c], day[:temp_max_c]]) if day[:temp_min_c] && day[:temp_max_c]
             %span.weather-forecast-rain= forecast_rainfall(day[:rainfall_mm])

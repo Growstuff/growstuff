@@ -23,9 +23,9 @@ describe OpenMeteoForecastClient do
     end
   end
 
-  it 'requests enough days to cover next weekend in the location’s timezone' do
+  it 'requests a week in the location’s timezone' do
     days
-    expect(params.slice('forecast_days', 'timezone')).to eq('forecast_days' => '14', 'timezone' => 'auto')
+    expect(params.slice('forecast_days', 'timezone')).to eq('forecast_days' => '7', 'timezone' => 'auto')
   end
 
   it 'requests metric units explicitly' do

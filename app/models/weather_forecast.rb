@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-# An outlook for the signed-in member's place, shared by the jobs and
+# A seven-day outlook for the signed-in member's place, shared by the jobs and
 # home pages. Cache by coarse weather cell, not by member or precise address.
 class WeatherForecast
-  CACHE_VERSION = 2
+  CACHE_VERSION = 1
   attr_reader :place_name, :days
 
   def self.for(member, client: OpenMeteoForecastClient.new, cache: Rails.cache)
@@ -24,16 +24,6 @@ class WeatherForecast
     @days = days
   end
 
-  # Notepad edits only need the outlook already fetched for the page. Never
-  # make adding or crossing off a job wait for a fresh external request.
-  def self.cached_for(member, cache: Rails.cache)
-    return unless member&.located?
-
-    latitude, longitude = WeatherReading.grid_point(member.latitude, member.longitude)
-    days = cache.read(['weather-forecast', CACHE_VERSION, latitude, longitude])
-    new(member.location_place, days) if days
-  end
-
   def available?
     days.any?
   end
@@ -50,17 +40,24 @@ class WeatherForecast
   end
 
   def conditions
-    days.filter_map { |day| condition(day) }.uniq
+    days.map { |day| condition(day) }.uniq
   end
 
-  # Only model significant weather events. Routine conditions, fog and missing
-  # codes deliberately have no label rather than dominating a whole section.
+  # WMO weather codes as returned by Open-Meteo, with a safe unknown state.
   def condition(day)
     case day[:weather_code]
+    when 0 then :clear
+    when 1, 2 then :partly_cloudy
+    when 3 then :overcast
+    when 45, 48 then :fog
+    when 51, 53, 55 then :drizzle
     when 56, 57, 66, 67 then :freezing_rain
+    when 61, 63, 65 then :rain
     when 71, 73, 75, 77, 85, 86 then :snow
-    when 95, 97 then :thunderstorm
+    when 80, 81, 82 then :showers
+    when 95 then :thunderstorm
     when 96, 99 then :hail
+    else :unknown
     end
   end
 
@@ -72,7 +69,7 @@ class WeatherForecast
     risks << :heat if days.any? { |day| day[:temp_max_c] && day[:temp_max_c] >= 32 }
     risks << :heavy_rain if days.any? { |day| day[:rainfall_mm] && day[:rainfall_mm] >= 20 }
     risks << :strong_wind if days.any? { |day| day[:wind_gust_kmh] && day[:wind_gust_kmh] >= 50 }
-    risks.concat(conditions)
+    risks.concat(conditions & %i(thunderstorm hail snow freezing_rain fog))
     risks << :snow if days.any? { |day| day[:snowfall_cm]&.positive? }
     risks.uniq
   end
