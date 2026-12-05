@@ -24,7 +24,7 @@ class OpenMeteoForecastClient
 
   def daily(latitude:, longitude:)
     response = @connection.get('/v1/forecast', latitude:, longitude:, daily: VARIABLES.keys.join(','),
-                                             forecast_days: 14, timezone: 'auto', temperature_unit: 'celsius',
+                                             forecast_days: 7, timezone: 'auto', temperature_unit: 'celsius',
                                              wind_speed_unit: 'kmh', precipitation_unit: 'mm')
     raise Error, "Open-Meteo answered #{response.status}" unless response.success?
 
@@ -40,7 +40,7 @@ class OpenMeteoForecastClient
     raise Error, 'Missing daily forecast' unless daily.is_a?(Hash) && daily['time'].is_a?(Array)
     raise Error, 'Invalid daily forecast' unless VARIABLES.keys.all? { |key| daily[key].nil? || daily[key].is_a?(Array) }
 
-    daily['time'].first(14).each_with_index.map do |date, index|
+    daily['time'].first(7).each_with_index.map do |date, index|
       raise Error, 'Invalid forecast date' unless date.is_a?(String)
 
       values = VARIABLES.to_h do |key, name|
