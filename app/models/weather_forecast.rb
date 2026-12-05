@@ -7,7 +7,7 @@ class WeatherForecast
   attr_reader :place_name, :days
 
   def self.for(member, client: OpenMeteoForecastClient.new, cache: Rails.cache)
-    return unless member&.located? && Feature.enabled?(:planting_weather, member)
+    return unless member&.located?
 
     latitude, longitude = WeatherReading.grid_point(member.latitude, member.longitude)
     key = ['weather-forecast', CACHE_VERSION, latitude, longitude]
@@ -27,7 +27,7 @@ class WeatherForecast
   # Notepad edits only need the outlook already fetched for the page. Never
   # make adding or crossing off a job wait for a fresh external request.
   def self.cached_for(member, cache: Rails.cache)
-    return unless member&.located? && Feature.enabled?(:planting_weather, member)
+    return unless member&.located?
 
     latitude, longitude = WeatherReading.grid_point(member.latitude, member.longitude)
     days = cache.read(['weather-forecast', CACHE_VERSION, latitude, longitude])

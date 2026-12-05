@@ -101,7 +101,7 @@ class JobsController < DataController
     notepad = JobsNotepad.new(@owner, garden:, pinned: pinned_ids)
     @job_groups = notepad.groups
     @done_this_week = notepad.done_this_week
-    return if garden || !current_member || !WeatherInvitation.enabled?(current_member)
+    return if garden || !current_member
 
     @weather_forecast = if request.xhr?
                           WeatherForecast.cached_for(current_member)
