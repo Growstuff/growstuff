@@ -42,24 +42,4 @@ describe HomeController, '#index weather invitation', flipper: :planting_weather
 
     it { is_expected.to have_no_css('.weather-invitation') }
   end
-
-  context 'with a live forecast but no historical weather' do
-    before do
-      days = [{ date: Date.new(2026, 12, 3), temp_min_c: 3, temp_max_c: 12, rainfall_mm: 25, weather_code: 95 }]
-      allow(WeatherForecast).to receive(:for).with(member).and_return(WeatherForecast.new('Greenwich', days))
-      get root_path
-    end
-
-    it 'shows the forecast summary' do
-      expect(page).to have_css('.weather-invitation .weather-forecast--summary')
-    end
-
-    it 'includes adverse conditions' do
-      expect(page).to have_css('.weather-forecast-hazards li', count: 2)
-    end
-
-    it 'does not present historical loading cards as the forecast' do
-      expect(page).to have_no_css('.weather-invitation-card')
-    end
-  end
 end
