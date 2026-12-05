@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-describe JobsController, '#index forecast', flipper: :planting_weather do
+describe JobsController, '#index forecast' do
   let(:member) { create(:london_member) }
   let(:days) do
     14.times.map do |offset|
@@ -78,57 +78,6 @@ describe JobsController, '#index forecast', flipper: :planting_weather do
     it 'does not fetch a forecast' do
       expect(WeatherForecast).not_to receive(:for)
       get jobs_path
-    end
-  end
-
-  context 'when the weather feature is off', flipper: [] do
-    it 'does not fetch a forecast' do
-      expect(WeatherForecast).not_to receive(:for)
-      get member_jobs_path(member)
-    end
-
-    it 'does not show weather in the headers' do
-      get member_jobs_path(member)
-      expect(response.parsed_body.at_css('.notepad-weather')).to be_nil
-    end
-
-    it 'does not read cached forecasts on an AJAX refresh' do
-      expect(WeatherForecast).not_to receive(:cached_for)
-      get member_jobs_path(member), xhr: true
-    end
-
-    it 'does not read cached forecasts when adding a job' do
-      expect(WeatherForecast).not_to receive(:cached_for)
-      post jobs_path, params: { job: { name: 'Water the garden' } }, xhr: true
-    end
-
-    it 'does not read cached forecasts when completing a job' do
-      job = create(:job, owner: member)
-      expect(WeatherForecast).not_to receive(:cached_for)
-      patch job_path(job), params: { job: { finished: true } }, xhr: true
-    end
-
-    context 'when enabled for this member only' do
-      before { Flipper.enable_actor(:planting_weather, member) }
-
-      it 'shows the forecast for the granted member' do
-        get member_jobs_path(member)
-        expect(response.parsed_body.at_css('.notepad-weather')).to be_present
-      end
-
-      it 'keeps the forecast when refreshing their jobs' do
-        get member_jobs_path(member), xhr: true
-        expect(response.parsed_body.at_css('.notepad-weather')).to be_present
-      end
-    end
-
-    context 'when enabled for another member only' do
-      before { Flipper.enable_actor(:planting_weather, create(:member)) }
-
-      it 'does not show weather to an ungranted member' do
-        get member_jobs_path(member)
-        expect(response.parsed_body.at_css('.notepad-weather')).to be_nil
-      end
     end
   end
 

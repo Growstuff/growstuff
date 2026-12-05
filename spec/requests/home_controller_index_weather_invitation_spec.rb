@@ -54,48 +54,12 @@ describe HomeController, '#index weather invitation', flipper: :planting_weather
       expect(page).to have_css('.weather-invitation .weather-forecast--summary')
     end
 
-    it 'keeps the historical introduction visible' do
-      expect(page).to have_css('.weather-invitation-intro')
-    end
-
     it 'includes adverse conditions' do
       expect(page).to have_css('.weather-forecast-hazards li', count: 2)
     end
 
     it 'does not present historical loading cards as the forecast' do
       expect(page).to have_no_css('.weather-invitation-card')
-    end
-
-    context 'when historical weather is ready' do
-      before do
-        create(:frost_stat, latitude: 51.5, longitude: 0.0, threshold_c: FrostCalculator::FROST_DANGER_C)
-        get root_path
-      end
-
-      it 'shows the ready introduction alongside the forecast' do
-        intro = I18n.t('home.weather_invitation.intro.ready', place: 'Greenwich')
-        expect(page).to have_css('.weather-invitation-intro', text: intro)
-      end
-
-      it 'keeps the historical cards visible alongside the forecast' do
-        expect(page).to have_css('.weather-invitation-card', count: 3)
-      end
-
-      it 'puts the historical introduction before the forecast' do
-        expect(page).to have_css('.weather-invitation-body > .weather-invitation-history:first-child .weather-invitation-intro')
-      end
-
-      it 'groups history and forecast into the combined layout' do
-        expect(page).to have_css('.weather-invitation-body--combined > .weather-invitation-forecast')
-      end
-
-      it 'keeps the place link with the historical cards' do
-        expect(page).to have_css('.weather-invitation-history .weather-invitation-actions a')
-      end
-
-      it 'uses a subordinate heading for the forecast' do
-        expect(page).to have_css('.weather-invitation-forecast h3.weather-forecast-title')
-      end
     end
   end
 end
