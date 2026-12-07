@@ -47,6 +47,12 @@ describe Comment do
     it_behaves_like 'a thing that can be commented on'
   end
 
+  describe 'on a day' do
+    let(:commentable) { DayUpdate.from_key(DayUpdate.key(create(:member).id, Date.new(2026, 10, 12))) }
+
+    it_behaves_like 'a thing that can be commented on'
+  end
+
   describe 'on something that cannot be commented on' do
     subject(:comment) { build(:comment, commentable: create(:crop)) }
 

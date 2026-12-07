@@ -10,6 +10,12 @@ describe 'paths to things that can be commented on', type: :request do
     expect(response).to redirect_to(planting_path(observation.planting, anchor: "observation-#{observation.id}"))
   end
 
+  it 'takes a day to its owner' do
+    day = DayUpdate.from_key(DayUpdate.key(create(:member).id, Date.new(2026, 10, 12)))
+    get polymorphic_path(day)
+    expect(response).to redirect_to(member_path(day.owner))
+  end
+
   it 'takes a job to its owner\'s jobs' do
     job = create(:job)
     get polymorphic_path(job)

@@ -31,10 +31,13 @@ class CommentsController < ApplicationController
   end
 
   def create
-    @comment = Comment.new(comment_params)
-    @commentable = @comment.commentable
-    @comment.author = current_member
-    @comment.save
+    # A day's row is only made along with its first comment, so it goes if the comment can't be saved.
+    Comment.transaction do
+      @comment = Comment.new(comment_attributes)
+      @commentable = @comment.commentable
+      @comment.author = current_member
+      raise ActiveRecord::Rollback unless @comment.save
+    end
     return render_json(@comment) if request.format.json?
 
     respond_with @comment, location: commentable_location(@commentable)
@@ -87,6 +90,14 @@ class CommentsController < ApplicationController
     when 'Observation'
       Observation.find(params[:comment][:commentable_id])
     end
+  end
+
+  # A day is asked for by its key, as it may not have a row yet.
+  def comment_attributes
+    attributes = comment_params
+    return attributes unless attributes[:commentable_type] == 'DayUpdate'
+
+    attributes.merge(commentable_id: DayUpdate.from_key(attributes[:commentable_id]).id)
   end
 
   def comment_params

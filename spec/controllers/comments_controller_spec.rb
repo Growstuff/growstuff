@@ -146,6 +146,36 @@ describe CommentsController do
     end
   end
 
+  describe 'POST create as JSON on a day' do
+    let(:owner) { create(:member) }
+    let(:key) { DayUpdate.key(owner.id, Date.new(2026, 10, 12)) }
+    let(:params) { { comment: { body: 'What a day', commentable_id: key, commentable_type: 'DayUpdate' } } }
+
+    context 'with a comment' do
+      it 'makes the day\'s row' do
+        expect { post :create, params:, format: :json }.to change(DayUpdate, :count).by(1)
+      end
+
+      it 'puts the comment on it' do
+        post :create, params:, format: :json
+        expect(Comment.last.commentable).to eq DayUpdate.last
+      end
+
+      it 'puts a second comment on the same row' do
+        post :create, params:, format: :json
+        expect { post :create, params:, format: :json }.not_to change(DayUpdate, :count)
+      end
+    end
+
+    context 'when it cannot be saved' do
+      before { owner.blocks.create!(blocked: member) }
+
+      it 'makes no row for the day' do
+        expect { post :create, params:, format: :json }.not_to change(DayUpdate, :count)
+      end
+    end
+  end
+
   describe "GET edit" do
     let(:post) { create(:post) }
 
