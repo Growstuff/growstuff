@@ -132,6 +132,35 @@ describe NeighboursHelper do
     end
   end
 
+  describe '#entry_thread' do
+    subject(:thread) { helper.entry_thread(entry) }
+
+    let(:member) { create(:member) }
+    let(:planting) { create(:planting) }
+    let(:comment) { create(:comment, commentable: planting) }
+    let(:entry) do
+      Neighbours::Entry.new(owner: planting.owner, day: Time.zone.today, items: [item_for(planting, 'planting')], comments: [comment])
+    end
+
+    before { allow(helper).to receive(:current_member).and_return(member) }
+
+    it 'says what the comments are on, and how many there are' do
+      expect(thread).to include(commentableType: 'Planting', commentableId: planting.id, total: 1)
+    end
+
+    it 'has the comments as the feed draws them' do
+      expect(thread[:comments].pluck(:author)).to eq [comment.author.login_name]
+    end
+
+    it 'says who is writing' do
+      expect(thread[:member][:name]).to eq member.login_name
+    end
+
+    it 'says where the rest are' do
+      expect(thread[:allUrl]).to eq "#{planting_path(planting)}#comments"
+    end
+  end
+
   describe '#entry_lines' do
     subject(:sentence) { helper.entry_lines(entry).first.last }
 

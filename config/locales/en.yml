@@ -2592,6 +2592,12 @@ en:
       privacy: We only use your city, never your exact location. Press × to stop suggesting someone.
       title: Who to follow
       why: 'Grows the same crops: %{crops}'
+    thread:
+      all: View all comments
+      earlier: View earlier comments
+      error: Your comment could not be posted.
+      placeholder: Write a comment
+      post: Post
   notifier_mailer:
     crop_request:
       approve_or_reject: approve or reject this request

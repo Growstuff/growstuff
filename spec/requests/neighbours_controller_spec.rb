@@ -53,6 +53,34 @@ describe NeighboursController do
     end
   end
 
+  describe 'a planting that was commented on' do
+    before do
+      planting = create(:planting, owner: friend, garden: friend.gardens.first, planted_at: Time.zone.today)
+      create(:comment, commentable: planting, body: 'Lovely tomatoes')
+    end
+
+    it 'has the thread of comments' do
+      get neighbours_path
+      expect(response.body).to include('data-react-component="FeedComments"')
+    end
+
+    it 'has the comment in it' do
+      get neighbours_path
+      expect(response.body).to include('Lovely tomatoes')
+    end
+  end
+
+  describe 'a new comment' do
+    let(:planting) { create(:planting, owner: friend, garden: friend.gardens.first, planted_at: Time.zone.today) }
+
+    it 'shows at once, not when the page was last cached' do
+      get neighbours_path
+      create(:comment, commentable: planting, body: 'Just now')
+      get neighbours_path
+      expect(response.body).to include('Just now')
+    end
+  end
+
   describe 'a photo of a seed packet' do
     before do
       seed = create(:seed, owner: friend)

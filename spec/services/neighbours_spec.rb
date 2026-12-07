@@ -251,6 +251,63 @@ describe Neighbours do
       end
     end
 
+    describe 'comments' do
+      let(:entry) { neighbours.feed.flat_map(&:updates).find { |candidate| candidate.owner == friend } }
+
+      context 'with a planting that was commented on' do
+        let!(:comment) { create(:comment, commentable: planting) }
+
+        it 'is about the planting' do
+          expect(entry.subject).to eq planting
+        end
+
+        it 'has its comments' do
+          expect(entry.comments).to eq [comment]
+        end
+      end
+
+      context 'when they did two things in a day' do
+        before { create(:harvest, owner: friend, harvested_at: planting.planted_at) }
+
+        it 'is about neither' do
+          expect(entry.subject).to be_nil
+        end
+      end
+
+      context 'when all they did was add a photo of a planting' do
+        let(:entry) { neighbours.feed.flat_map(&:updates).find { |candidate| candidate.photos.any? } }
+
+        before { planting.photos << create(:photo, owner: friend) }
+
+        it 'is about the planting' do
+          expect(entry.subject).to eq planting
+        end
+      end
+
+      context 'with an observation' do
+        let(:observation) { create(:observation, planting:, author: friend) }
+        let(:entry) { neighbours.feed.flat_map(&:updates).find { |candidate| candidate.items.any? { |item| item.type == 'observation' } } }
+
+        before { observation }
+
+        it 'is about the observation' do
+          expect(entry.subject).to eq observation
+        end
+      end
+
+      context 'with a rearranged layout and nothing else' do
+        let(:entry) do
+          neighbours.feed.flat_map(&:updates).find { |candidate| candidate.items.any? { |item| item.type == 'garden_layout' } }
+        end
+
+        before { friend.gardens.first.update!(layout_saved_at: Time.zone.local(2026, 10, 12, 9, 30)) }
+
+        it 'is about nothing' do
+          expect(entry.subject).to be_nil
+        end
+      end
+    end
+
     it 'has gardens whose layout was saved' do
       garden = friend.gardens.first
       garden.update!(layout_saved_at: Time.zone.local(2026, 10, 12, 9, 30))

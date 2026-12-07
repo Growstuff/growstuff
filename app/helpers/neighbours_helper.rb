@@ -183,6 +183,20 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
     crops.filter_map { |crop| { crop:, url: crop.thumbnail_url } if crop.thumbnail_url }.first(PICTURES_SHOWN)
   end
 
+  THREAD_SHOWN = 30
+
+  # What the comments under an entry need to show: the latest of them, how many there are, where
+  # the rest are, and who is writing.
+  def entry_thread(entry)
+    subject = entry.subject
+    comments = entry.comments.to_a
+    { commentableType: subject.class.name, commentableId: subject.id,
+      comments: comments.last(THREAD_SHOWN).map { |comment| comment_json(comment) }, total: comments.size,
+      allUrl: polymorphic_path(subject, anchor: 'comments'),
+      member: { name: current_member.login_name, avatar: avatar_uri(current_member, 64) },
+      labels: t('neighbours.thread') }
+  end
+
   # "Added the front and back of a carrot seed packet", for each seed packet.
   def packet_lines(entry)
     entry.packets.group_by(&:subject).map do |seed, items|
