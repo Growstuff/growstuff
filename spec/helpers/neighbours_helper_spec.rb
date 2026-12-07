@@ -3,6 +3,10 @@
 require 'rails_helper'
 
 describe NeighboursHelper do
+  def item_for(record, type)
+    Neighbours::Item.new(type:, record:, at: nil, subject: nil)
+  end
+
   describe '#subject_path' do
     it 'is the owner\'s list of jobs, for a job' do
       job = create(:job)
@@ -18,6 +22,28 @@ describe NeighboursHelper do
   describe '#subject_label' do
     it 'names the job' do
       expect(helper.subject_label(build(:job, name: 'Net the berries'))).to eq 'the job Net the berries'
+    end
+  end
+
+  describe '#entry_lines' do
+    subject(:sentence) { helper.entry_lines(entry).first.last }
+
+    let(:planting) { create(:planting) }
+    let(:entry) do
+      Neighbours::Entry.new(owner: planting.owner, day: Time.zone.today, items: [item_for(observation, 'observation')])
+    end
+    let(:observation) { create(:observation, planting:, kind: 'flowering') }
+
+    it 'says what was observed, and of which crop' do
+      expect(sentence).to eq "Observed <a href=\"#{planting_path(planting)}\">#{planting.crop.name}</a> (flowering)"
+    end
+
+    context 'without a kind' do
+      let(:observation) { create(:observation, planting:, kind: nil) }
+
+      it 'leaves the kind out' do
+        expect(sentence).to eq "Observed <a href=\"#{planting_path(planting)}\">#{planting.crop.name}</a>"
+      end
     end
   end
 
