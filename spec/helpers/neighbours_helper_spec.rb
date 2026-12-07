@@ -244,6 +244,21 @@ describe NeighboursHelper do
     end
   end
 
+  describe '#entry_lines for a comment' do
+    let(:owner) { create(:member) }
+    let(:day) { Date.new(2026, 10, 12) }
+    let(:comment) { create(:comment, commentable: DayUpdate.from_key(DayUpdate.key(owner.id, day))) }
+    let(:entry) { Neighbours::Entry.new(owner: comment.author, day: Time.zone.today, items: [item_for(comment, 'comment')]) }
+    let(:sentence) { helper.entry_lines(entry).first.last }
+
+    context 'when it is on someone\'s day' do
+      it 'says whose day, and which' do
+        said = I18n.t('neighbours.comment_on.day_update', owner: owner.login_name, date: l(day, format: '%-d %b'))
+        expect(sentence).to include(ERB::Util.html_escape(said))
+      end
+    end
+  end
+
   describe '#season_start' do
     it 'is the first of the month a season begins in' do
       expect(helper.season_start(Date.new(2026, 10, 20))).to eq Date.new(2026, 9, 1)

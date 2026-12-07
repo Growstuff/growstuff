@@ -216,7 +216,7 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
     words[:subject] = thing.subject if thing.is_a?(Post)
     words[:name] = thing.name if thing.is_a?(Job)
     words[:date] = l(thing.day, format: '%-d %b') if thing.is_a?(DayUpdate)
-    t("neighbours.comment_on.#{thing.class.name.downcase}", **words)
+    t("neighbours.comment_on.#{thing.class.name.underscore}", **words)
   end
 
   # "Added the front and back of a carrot seed packet", for each seed packet.
