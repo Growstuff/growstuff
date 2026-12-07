@@ -565,4 +565,14 @@ describe Member do
       expect(ClimateRequest.count).to eq 0
     end
   end
+
+  describe 'destroying a member whose day was commented on' do
+    let(:member) { create(:member) }
+
+    before { create(:comment, commentable: DayUpdate.from_key(DayUpdate.key(member.id, Date.new(2026, 10, 12)))) }
+
+    it 'removes their days' do
+      expect { member.destroy }.to change(DayUpdate, :count).by(-1)
+    end
+  end
 end

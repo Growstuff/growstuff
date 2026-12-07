@@ -7,7 +7,7 @@
 class DayUpdate < ApplicationRecord
   include Commentable
 
-  belongs_to :owner, class_name: 'Member'
+  belongs_to :owner, class_name: 'Member', inverse_of: :day_updates
 
   validates :day, presence: true, comparison: { less_than_or_equal_to: -> { Time.zone.today } }
   validates :day, uniqueness: { scope: :owner_id }
