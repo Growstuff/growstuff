@@ -10,20 +10,19 @@ class DayUpdate < ApplicationRecord
   belongs_to :owner, class_name: 'Member', inverse_of: :day_updates
 
   validates :day, presence: true, comparison: { less_than_or_equal_to: -> { Time.zone.today } }
-  validates :day, uniqueness: { scope: :owner_id }
 
   def self.key(owner_id, day)
     "#{owner_id}:#{day.iso8601}"
   end
 
   # The row for a key, made if this is the first use of it. An unknown member or a muddled day is not found.
+  # Safe to call at the same time as another request for the same key, and inside a transaction: the
+  # database's unique index decides, and the loser finds the winner's row.
   def self.from_key(key)
     owner_id, day = key.to_s.split(':', 2)
     owner = Member.find(owner_id)
     date = Date.iso8601(day.to_s)
-    find_or_create_by!(owner:, day: date)
-  rescue ActiveRecord::RecordNotUnique
-    find_by!(owner:, day: date)
+    find_by(owner:, day: date) || create_or_find_by!(owner:, day: date)
   rescue Date::Error, ActiveRecord::RecordInvalid
     raise ActiveRecord::RecordNotFound, "No day for #{key.inspect}"
   end
