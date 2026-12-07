@@ -266,6 +266,8 @@
 // The comments under an entry, as on Facebook: round avatars, each comment in a
 // grey bubble with when beneath it, and a box to write one.
 .feed-comments {
+  // Comments and the box to write one stay a readable width on a wide feed.
+  max-width: 40rem;
   margin-top: 10px;
   padding-top: 8px;
   border-top: 1px solid #ece7dd;
@@ -287,7 +289,7 @@
 
   .feed-comments-list { padding: 0; margin: 0 0 8px; list-style: none; }
 
-  .feed-comment { display: flex; gap: 8px; margin-bottom: 6px; }
+  .feed-comment { display: flex; gap: 8px; margin-bottom: 6px; overflow-wrap: anywhere; }
 
   .feed-comment-avatar { flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; }
 
