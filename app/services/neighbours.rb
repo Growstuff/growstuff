@@ -36,11 +36,15 @@ class Neighbours
   Suggestion = Struct.new(:member, :crops, :followed_by, keyword_init: true)
   # One person's day: what they did, newest first, with how they are connected.
   # A photo item is about what it shows: its subject, a planting, harvest, seed
-  # or garden.
-  Item = Struct.new(:type, :record, :at, :subject, keyword_init: true)
+  # or garden. A photo of a seed packet says which side, front or back.
+  Item = Struct.new(:type, :record, :at, :subject, :side, keyword_init: true)
   Entry = Struct.new(:owner, :day, :tag, :items, keyword_init: true) do
     def photos
-      items.select { |item| item.type == 'photo' }
+      items.select { |item| item.type == 'photo' && item.side.nil? }
+    end
+
+    def packets
+      items.select { |item| item.type == 'photo' && item.side }
     end
 
     def others
@@ -304,8 +308,17 @@ class Neighbours
       scope = scope.includes(:garden, planting: [:crop, :garden, { histories: :garden }]) if type == 'transplant'
       [type, scope.index_by(&:id)]
     end
-    records['photo_subjects'] = photo_subjects(records.fetch('photo', {}).keys)
+    photo_ids = records.fetch('photo', {}).keys
+    records['photo_subjects'] = photo_subjects(photo_ids)
+    records['packet_sides'] = packet_sides(photo_ids)
     records
+  end
+
+  # Which side of a seed packet each photo of one is of: { photo id => 'front' }.
+  def packet_sides(photo_ids)
+    return {} if photo_ids.empty?
+
+    PhotoAssociation.of_packets.where(photo_id: photo_ids).pluck(:photo_id, :label).to_h
   end
 
   # What each photo is of: the first of a planting, harvest, seed or garden it
@@ -330,7 +343,9 @@ class Neighbours
     return unless record
 
     at = row.event_at.in_time_zone unless midnight?(row.event_at)
-    Item.new(type: row.event_type, record:, at:, subject: records['photo_subjects'][row.id])
+    subject = records['photo_subjects'][row.id]
+    side = records['packet_sides'][row.id] if subject.is_a?(Seed)
+    Item.new(type: row.event_type, record:, at:, subject:, side:)
   end
 
   # Dates come through the timeline as midnight, in whatever zone the database

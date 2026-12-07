@@ -53,6 +53,23 @@ describe NeighboursController do
     end
   end
 
+  describe 'a photo of a seed packet' do
+    before do
+      seed = create(:seed, owner: friend)
+      seed.photo_associations.create!(photo: create(:photo, owner: friend), label: 'front')
+    end
+
+    it 'shows it as a packet' do
+      get neighbours_path
+      expect(response.body).to include('neighbours-packet')
+    end
+
+    it 'does not show it as a polaroid' do
+      get neighbours_path
+      expect(response.body).not_to include('neighbours-polaroid')
+    end
+  end
+
   describe 'a planting with a photo of its own' do
     before do
       planting = create(:planting, owner: friend, garden: friend.gardens.first, planted_at: Time.zone.today)

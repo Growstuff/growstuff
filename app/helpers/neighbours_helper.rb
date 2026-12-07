@@ -62,7 +62,7 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
   def group_icon(kind)
     case kind
     when 'planting' then planting_icon
-    when 'seed', 'seed_trade' then seed_icon
+    when 'seed', 'seed_trade', 'seed_packet' then seed_icon
     when 'harvest' then harvest_icon
     when 'transplant', 'planted_out' then growing_icon
     when 'planting_finished', 'seed_finished', 'job_finished' then finished_icon
@@ -81,10 +81,11 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
       .map { |(kind, garden), items| [kind, garden, items] }
   end
 
-  # What someone did in a day, as [kind, sentence] lines: each group of things.
-  # Photos are not here, the polaroids say that.
+  # What someone did in a day, as [kind, sentence] lines: each group of things,
+  # then each seed packet they photographed. Other photos are not here, the
+  # polaroids say that.
   def entry_lines(entry)
-    entry_groups(entry).map { |kind, garden, items| [kind, group_sentence(kind, garden, items)] }
+    entry_groups(entry).map { |kind, garden, items| [kind, group_sentence(kind, garden, items)] } + packet_lines(entry)
   end
 
   # The record an entry's like button is for: the one thing they did, or the
@@ -154,11 +155,13 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
 
   # Pictures someone took for an entry, photos first, each linking to the thing
   # it is of (the planting, rather than the photo) when there is one. Things
-  # with no photo of their own are not here, whatever their crop looks like.
+  # with no photo of their own are not here, whatever their crop looks like, and
+  # nor are photos of seed packets, which are shown as packets.
   def entry_images(entry)
     photos = entry.photos.map { |item| image_of(item.record, item.subject || item.record) }
+    shown_as_packets = entry.packets.map { |item| item.record.id }
     records = entry.others.map(&:record).select { |record| record.respond_to?(:default_photo) && record.default_photo }
-    others = records.map { |record| image_of(record, record) }
+    others = records.reject { |record| shown_as_packets.include?(record.default_photo.id) }.map { |record| image_of(record, record) }
     (photos + others).uniq { |image| image[:url] }.select { |image| image[:url] }.first(PICTURES_SHOWN)
   end
 
@@ -178,6 +181,15 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
     records = entry.others.map(&:record).select { |record| record.respond_to?(:crop) && record.respond_to?(:default_photo) }
     crops = records.reject(&:default_photo).map(&:crop).uniq
     crops.filter_map { |crop| { crop:, url: crop.thumbnail_url } if crop.thumbnail_url }.first(PICTURES_SHOWN)
+  end
+
+  # "Added the front and back of a carrot seed packet", for each seed packet.
+  def packet_lines(entry)
+    entry.packets.group_by(&:subject).map do |seed, items|
+      sides = items.map(&:side).uniq.sort_by { |side| PhotoAssociation::LABELS['Seed'].index(side) }
+      crop = link_to(seed.crop.name, seed_path(seed))
+      ['seed_packet', t('neighbours.group.seed_packet_html', crop:, sides: t("neighbours.packet_sides.#{sides.join('_')}"))]
+    end
   end
 
   def image_of(photographed, link)
