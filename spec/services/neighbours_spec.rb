@@ -225,7 +225,7 @@ describe Neighbours do
       2.times { planting.photos << create(:photo, owner: friend) }
 
       entry = neighbours.feed.flat_map(&:updates).find { |candidate| candidate.photos.any? }
-      expect(entry.photo_groups.map { |subject, count, alone| [subject, count, alone] }).to eq [[planting, 2, false]]
+      expect(entry.photo_subjects).to eq [planting]
     end
 
     it 'says a photo is of the job it is attached to' do
@@ -233,7 +233,7 @@ describe Neighbours do
       job.photos << create(:photo, owner: friend)
 
       entry = neighbours.feed.flat_map(&:updates).find { |candidate| candidate.photos.any? }
-      expect(entry.photo_groups.map { |subject, count, alone| [subject, count, alone] }).to eq [[job, 1, false]]
+      expect(entry.photo_subjects).to eq [job]
     end
 
     it 'has gardens whose layout was saved' do

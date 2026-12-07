@@ -19,12 +19,6 @@ describe NeighboursHelper do
     end
   end
 
-  describe '#subject_label' do
-    it 'names the job' do
-      expect(helper.subject_label(build(:job, name: 'Net the berries'))).to eq 'the job Net the berries'
-    end
-  end
-
   describe '#polaroid_caption' do
     let(:crop) { build(:crop, name: 'carrot') }
 
@@ -116,6 +110,28 @@ describe NeighboursHelper do
     end
   end
 
+  describe '#entry_likeable' do
+    let(:planting) { create(:planting) }
+    let(:photo) { create(:photo, owner: planting.owner) }
+
+    def entry_of(*items)
+      Neighbours::Entry.new(owner: planting.owner, day: Time.zone.today, items:)
+    end
+
+    it 'is the one thing they did' do
+      expect(helper.entry_likeable(entry_of(item_for(planting, 'planting')))).to eq planting
+    end
+
+    it 'is the photo, when that is all there is of one thing' do
+      item = Neighbours::Item.new(type: 'photo', record: photo, at: nil, subject: planting)
+      expect(helper.entry_likeable(entry_of(item))).to eq photo
+    end
+
+    it 'is nothing when they did several things' do
+      expect(helper.entry_likeable(entry_of(item_for(planting, 'planting'), item_for(create(:planting), 'planting')))).to be_nil
+    end
+  end
+
   describe '#entry_lines' do
     subject(:sentence) { helper.entry_lines(entry).first.last }
 
@@ -127,6 +143,17 @@ describe NeighboursHelper do
 
     it 'says what was observed, and of which crop' do
       expect(sentence).to eq "Observed <a href=\"#{planting_path(planting)}\">#{planting.crop.name}</a> (flowering)"
+    end
+
+    context 'with a photo as well' do
+      let(:photo_item) { Neighbours::Item.new(type: 'photo', record: create(:photo, owner: planting.owner), at: nil, subject: planting) }
+      let(:entry) do
+        Neighbours::Entry.new(owner: planting.owner, day: Time.zone.today, items: [item_for(observation, 'observation'), photo_item])
+      end
+
+      it 'has no line for the photo' do
+        expect(helper.entry_lines(entry).size).to eq 1
+      end
     end
 
     context 'without a kind' do

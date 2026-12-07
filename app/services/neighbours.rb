@@ -47,10 +47,10 @@ class Neighbours
       items.reject { |item| item.type == 'photo' }
     end
 
-    # Photos of the same thing, together: [subject, how many]. A photo with
-    # nothing to say what it shows is its own group.
-    def photo_groups
-      photos.group_by { |item| item.subject || item.record }.map { |subject, group| [subject, group.size, group.first.subject.nil?] }
+    # What the photos show, each once. A photo with nothing to say what it shows
+    # stands for itself.
+    def photo_subjects
+      photos.map { |item| item.subject || item.record }.uniq
     end
   end
   Day = Struct.new(:day, :updates, keyword_init: true)
