@@ -58,6 +58,14 @@ describe('FeedComments', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  it('does not post on the Enter Safari sends after composing', async () => {
+    const fetch = stubReply(true, 201, comment(9, 'nice'));
+    thread();
+    await userEvent.type(screen.getByRole('textbox'), 'nice');
+    fireEvent.keyDown(screen.getByRole('textbox'), {key: 'Enter', keyCode: 229});
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it('cannot post a blank comment', () => {
     thread();
     expect(screen.getByRole('button', {name: 'Post'})).toBeDisabled();
