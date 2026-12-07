@@ -2108,6 +2108,8 @@ en:
     harvesting_now: harvesting now
     weeks_until_finished: "%{number} weeks"
     weeks_until_harvest: "%{number} weeks until harvest"
+  day_updates:
+    string: "%{owner}'s update for %{date}"
   devise_views:
     resend_confirmation: Resend confirmation instructions
     confirmation_help: Enter either your login name or your email address to resend the confirmation email.

@@ -169,6 +169,9 @@ Rails.application.routes.draw do
     observation = Observation.find(params[:id])
     Rails.application.routes.url_helpers.planting_path(observation.planting, anchor: "observation-#{observation.id}")
   }
+  get '/updates/:id', as: :day_update, to: redirect { |params, _request|
+    Rails.application.routes.url_helpers.member_path(DayUpdate.find(params[:id]).owner)
+  }
   get '/jobs/:slug', to: redirect { |params, _request|
     Rails.application.routes.url_helpers.member_jobs_path(Job.friendly.find(params[:slug]).owner)
   }

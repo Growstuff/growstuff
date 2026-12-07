@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -689,6 +689,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_000000) do
     t.index ["public_food_key"], name: "index_crops_on_public_food_key"
     t.index ["requester_id"], name: "index_crops_on_requester_id"
     t.index ["slug"], name: "index_crops_on_slug", unique: true
+  end
+
+  create_table "day_updates", force: :cascade do |t|
+    t.integer "comments_count", default: 0
+    t.datetime "created_at", null: false
+    t.date "day", null: false
+    t.bigint "owner_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["owner_id", "day"], name: "index_day_updates_on_owner_id_and_day", unique: true
   end
 
   create_table "domesticated_animals", force: :cascade do |t|
@@ -1466,6 +1475,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_000000) do
   add_foreign_key "crop_job_templates", "crops"
   add_foreign_key "crop_job_templates", "members", column: "creator_id"
   add_foreign_key "crops", "ecocrop_data", column: "ecocrop_data_id", on_delete: :nullify
+  add_foreign_key "day_updates", "members", column: "owner_id"
   add_foreign_key "domesticated_animals", "members", column: "owner_id"
   add_foreign_key "harvests", "plantings"
   add_foreign_key "job_idea_dismissals", "members"

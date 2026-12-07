@@ -4,8 +4,8 @@ class Comment < ApplicationRecord
   include AnimalTaggable
 
   belongs_to :author, class_name: 'Member', inverse_of: :comments
-  # What can be commented on. Observations and jobs have no page of their own: see the resolves in routes.
-  COMMENTABLE_TYPES = %w(Post Photo Planting Harvest Seed Observation Job).freeze
+  # What can be commented on. Observations, jobs and days have no page of their own: see the redirects in routes.
+  COMMENTABLE_TYPES = %w(Post Photo Planting Harvest Seed Observation Job DayUpdate).freeze
 
   belongs_to :commentable, polymorphic: true, counter_cache: true
   validates :commentable_type, inclusion: { in: COMMENTABLE_TYPES }
