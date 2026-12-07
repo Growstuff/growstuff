@@ -38,9 +38,10 @@ import UseMyLocation from './components/UseMyLocation';
 import SeedLibrary from './components/SeedLibrary';
 import ScientificNames from './components/ScientificNames';
 import SeedStack from './components/SeedStack';
+import FeedComments from './components/FeedComments';
 import {mountIslands, registerIslands} from './islands';
 
-registerIslands({AlternateNames, AnimalDialog, ApiTokenCopy, AuthDialog, CardPhotoDialog, CropFilterPicker, EmailStep, FediConnect, FeedMore, FirstStepsPlanter, GardenCards, GardenLayout, GardenPicker, GardenPlanter, GrowingTable, HarvestChart, JobPicker, LocationPicker, NurseryChip, NurseryPlanter, PhotoDialog, PhotoPicker, PlantPicker, PlantingPicker, PlantingActions, PlantingOrigin, PlantingRating, PostEditor, RecordDialog, ScientificNames, SeasonSuggestions, SeedLibrary, SeedStack, UseMyLocation});
+registerIslands({AlternateNames, AnimalDialog, ApiTokenCopy, AuthDialog, CardPhotoDialog, CropFilterPicker, EmailStep, FediConnect, FeedComments, FeedMore, FirstStepsPlanter, GardenCards, GardenLayout, GardenPicker, GardenPlanter, GrowingTable, HarvestChart, JobPicker, LocationPicker, NurseryChip, NurseryPlanter, PhotoDialog, PhotoPicker, PlantPicker, PlantingPicker, PlantingActions, PlantingOrigin, PlantingRating, PostEditor, RecordDialog, ScientificNames, SeasonSuggestions, SeedLibrary, SeedStack, UseMyLocation});
 
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', () => mountIslands());

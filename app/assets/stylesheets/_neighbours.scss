@@ -262,3 +262,63 @@
 
   .yes { font-weight: 600; color: #fff; background: $green; border-color: $green; }
 }
+
+// The comments under an entry, as on Facebook: round avatars, each comment in a
+// grey bubble with when beneath it, and a box to write one.
+.feed-comments {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #ece7dd;
+
+  .feed-comments-more {
+    display: block;
+    padding: 0;
+    margin-bottom: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #5b6b52;
+    text-decoration: none;
+    cursor: pointer;
+    background: none;
+    border: 0;
+
+    &:hover { text-decoration: underline; }
+  }
+
+  .feed-comments-list { padding: 0; margin: 0 0 8px; list-style: none; }
+
+  .feed-comment { display: flex; gap: 8px; margin-bottom: 6px; }
+
+  .feed-comment-avatar { flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; }
+
+  .feed-comment-bubble {
+    padding: 6px 12px;
+    font-size: 0.9rem;
+    background: #f1efe9;
+    border-radius: 14px;
+
+    a { color: inherit; text-decoration: none; }
+
+    .feed-comment-body > :last-child { margin-bottom: 0; }
+  }
+
+  .feed-comment-when { padding-left: 12px; font-size: 0.72rem; color: #7b7b73; }
+
+  .feed-comment-form {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+
+    textarea {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      resize: none;
+      border: 1px solid #ddd6c8;
+      border-radius: 14px;
+    }
+  }
+
+  .feed-comments-error { margin: 4px 0 0 40px; font-size: 0.8rem; color: #a33; }
+}
