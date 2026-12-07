@@ -13,8 +13,8 @@
     - if lines.one?
       - kind, sentence = lines.first
       = render 'line', kind:, sentence:
-    - else
-      %p.neighbours-entry-text= t('.did_things_html', count: entry.items.size)
+    - elsif lines.many?
+      %p.neighbours-entry-text= t('.did_things_html', count: entry.others.size)
       %ul.neighbours-entry-list
         - lines.each do |kind, sentence|
           %li= render 'line', kind:, sentence:
@@ -32,5 +32,5 @@
             %strong= card[:crop].name
     - entry.others.select { |item| item.type == 'garden_layout' }.each do |item|
       = render 'layout', garden: item.record, owner:
-    - if lines.one? && entry.others.size <= 1 && (liked = (entry.others.first || entry.photos.first).record).respond_to?(:liked_by?)
+    - if (liked = entry_likeable(entry))
       .neighbours-entry-actions= render 'likes/likes', object: liked

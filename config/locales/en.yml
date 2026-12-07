@@ -2539,13 +2539,6 @@ en:
     layout:
       crop: "%{crop} ×%{count}"
       label: "%{garden}: its layout"
-    photos:
-      added:
-        one: Added a photo
-        other: Added %{count} photos
-      of_html:
-        one: Photo of %{subject}
-        other: "%{count} photos of %{subject}"
     posts:
       activity: Most recent activity
       comments: Comments
@@ -2589,12 +2582,6 @@ en:
         body_html: This page is new and we'd love you to try it out. %{link} and tell us what works, what doesn't, and what you'd like to see.
         feedback_link: Send us your feedback
         title: Welcome to your friends and neighbours feed
-    subject:
-      garden: the garden %{name}
-      harvest: a %{crop} harvest
-      job: the job %{name}
-      planting: a %{crop} planting
-      seed: "%{crop} seeds"
     suggestions:
       followed_by: Followed by %{people}
       privacy: We only use your city, never your exact location. Press × to stop suggesting someone.

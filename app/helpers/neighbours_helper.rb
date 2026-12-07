@@ -69,7 +69,6 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
     when 'job' then icon('fas', 'calendar-days')
     when 'garden_layout' then garden_icon
     when 'observation' then icon('fas', 'eye')
-    when 'photo' then photo_icon
     end
   end
 
@@ -82,11 +81,20 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
       .map { |(kind, garden), items| [kind, garden, items] }
   end
 
-  # What someone did in a day, as [kind, sentence] lines: each group of things,
-  # then each photo group.
+  # What someone did in a day, as [kind, sentence] lines: each group of things.
+  # Photos are not here, the polaroids say that.
   def entry_lines(entry)
-    entry_groups(entry).map { |kind, garden, items| [kind, group_sentence(kind, garden, items)] } +
-      entry.photo_groups.map { |subject, count, alone| ['photo', photo_group_text(subject, count, alone)] }
+    entry_groups(entry).map { |kind, garden, items| [kind, group_sentence(kind, garden, items)] }
+  end
+
+  # The record an entry's like button is for: the one thing they did, or the
+  # photos of one thing. Nothing when they did several, or it cannot be liked.
+  def entry_likeable(entry)
+    return if entry.others.size > 1
+    return if entry.others.none? && !entry.photo_subjects.one?
+
+    record = (entry.others.first || entry.photos.first).record
+    record if record.respond_to?(:liked_by?)
   end
 
   # "Harvested tomato and basil", "Planted out kale into The Deck".
@@ -172,16 +180,6 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
     crops.filter_map { |crop| { crop:, url: crop.thumbnail_url } if crop.thumbnail_url }.first(PICTURES_SHOWN)
   end
 
-  # "Photo of a tomato planting", "3 photos of a tomato planting": the item
-  # rather than the photo is the interesting part, so that is what links.
-  def photo_group_text(subject, count, alone)
-    if alone
-      link_to t('neighbours.photos.added', count:), subject_path(subject)
-    else
-      t('neighbours.photos.of_html', count:, subject: link_to(subject_label(subject), subject_path(subject)))
-    end
-  end
-
   def image_of(photographed, link)
     { url: photographed.thumbnail_url, link:, caption: polaroid_caption(link) }
   end
@@ -250,13 +248,5 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
     # No comma before the last one: "basil, rocket and tomato".
     and_word = t('support.array.two_words_connector')
     safe_join([safe_join(links.first(links.size - 1), t('support.array.words_connector')), links.last], and_word)
-  end
-
-  def subject_label(subject)
-    case subject
-    when Garden then t('neighbours.subject.garden', name: subject.name)
-    when Job then t('neighbours.subject.job', name: subject.name)
-    else t("neighbours.subject.#{subject.class.name.downcase}", crop: subject.crop.name)
-    end
   end
 end
