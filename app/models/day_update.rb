@@ -28,6 +28,15 @@ class DayUpdate < ApplicationRecord
     raise ActiveRecord::RecordNotFound, "No day for #{key.inspect}"
   end
 
+  # Whether the feed has anything to show of the day: it has comments, or the owner did something in it.
+  # A day either side is allowed for, as dates come through the timeline at midnight in the database's zone.
+  def worth_commenting_on?
+    return true if comments_count.positive?
+
+    window = (day - 1).beginning_of_day..(day + 1).end_of_day
+    TimelineService.query(Neighbours::FEED_KINDS - %i(day_update)).exists?(owner_id:, event_at: window)
+  end
+
   # What a comment on it says it is on, and who to tell.
   def to_s
     I18n.t('day_updates.string', owner: owner.login_name, date: I18n.l(day, format: :long))

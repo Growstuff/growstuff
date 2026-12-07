@@ -81,12 +81,16 @@ class CommentsController < ApplicationController
     model.respond_to?(:friendly) ? model.friendly.find(id) : model.find(id)
   end
 
-  # A day is asked for by its key, as it may not have a row yet.
+  # A day is asked for by its key, as it may not have a row yet. The comment was authorised before this,
+  # with the key as it came, so no Ability rule can depend on a comment's commentable_id.
   def comment_attributes
     attributes = comment_params
     return attributes unless attributes[:commentable_type] == 'DayUpdate'
 
-    attributes.merge(commentable_id: DayUpdate.from_key(attributes[:commentable_id]).id)
+    day = DayUpdate.from_key(attributes[:commentable_id])
+    raise ActiveRecord::RecordNotFound, 'Nothing to comment on that day' unless day.worth_commenting_on?
+
+    attributes.merge(commentable_id: day.id)
   end
 
   def comment_params

@@ -148,10 +148,13 @@ describe CommentsController do
 
   describe 'POST create as JSON on a day' do
     let(:owner) { create(:member) }
-    let(:key) { DayUpdate.key(owner.id, Date.new(2026, 10, 12)) }
+    let(:day) { Date.new(2026, 10, 12) }
+    let(:key) { DayUpdate.key(owner.id, day) }
     let(:params) { { comment: { body: 'What a day', commentable_id: key, commentable_type: 'DayUpdate' } } }
 
-    context 'with a comment' do
+    context 'when they did something that day' do
+      before { create(:planting, owner:, planted_at: day) }
+
       it 'makes the day\'s row' do
         expect { post :create, params:, format: :json }.to change(DayUpdate, :count).by(1)
       end
@@ -168,7 +171,21 @@ describe CommentsController do
     end
 
     context 'when it cannot be saved' do
-      before { owner.blocks.create!(blocked: member) }
+      before do
+        create(:planting, owner:, planted_at: day)
+        owner.blocks.create!(blocked: member)
+      end
+
+      it 'makes no row for the day' do
+        expect { post :create, params:, format: :json }.not_to change(DayUpdate, :count)
+      end
+    end
+
+    context 'when they did nothing that day' do
+      it 'is not found' do
+        post :create, params:, format: :json
+        expect(response).to have_http_status(:not_found)
+      end
 
       it 'makes no row for the day' do
         expect { post :create, params:, format: :json }.not_to change(DayUpdate, :count)
