@@ -8,7 +8,7 @@ describe 'Animal form' do
   before { Feature.find(:domesticated_animals).enable_member(member) }
 
   context 'when prompted to add animals' do
-    before { visit member_gardens_path(member) }
+    before { visit member_path(member) }
 
     it 'opens the animal form in a dialog' do
       within('#animals-prompt') { click_link I18n.t('domesticated_animals.add') }
@@ -17,7 +17,7 @@ describe 'Animal form' do
 
     it 'keeps the prompt dismissed after revisiting' do
       within('#animals-prompt') { click_button I18n.t('domesticated_animals.prompt.dismiss') }
-      visit member_gardens_path(member)
+      visit member_path(member)
       expect(page).to have_no_css('#animals-prompt')
     end
   end
