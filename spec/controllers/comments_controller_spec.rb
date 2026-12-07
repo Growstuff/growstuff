@@ -90,6 +90,20 @@ describe CommentsController do
       end
     end
 
+    %i(seed job observation).each do |kind|
+      describe "with valid #{kind} params" do
+        let(:commentable) { create(kind) }
+
+        before do
+          get :new, params: { comment: { commentable_id: commentable.to_param, commentable_type: commentable.class.name } }
+        end
+
+        it "picks up the #{kind} from params" do
+          expect(assigns(:commentable)).to eq(commentable)
+        end
+      end
+    end
+
     it "dies if no post specified" do
       get :new
       expect(response).not_to be_successful

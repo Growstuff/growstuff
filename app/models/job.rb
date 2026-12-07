@@ -10,6 +10,7 @@ class Job < ApplicationRecord
   belongs_to :jobbable, polymorphic: true, optional: true
   # The template step this job was made from, if it was.
   belongs_to :crop_job_step, optional: true
+  has_many :comments, as: :commentable, dependent: :destroy
 
   JOBBABLE_TYPES = %w(Crop Planting Seed DomesticatedAnimal).freeze
   # What each action can be about: plant a crop or the seeds of it, harvest a crop
@@ -59,6 +60,15 @@ class Job < ApplicationRecord
 
   def to_s
     name
+  end
+
+  # What a comment on it says it is on, and who to tell.
+  def subject
+    name
+  end
+
+  def author
+    owner
   end
 
   # The planting a job is about, if it is about one. The form, Copy and the API

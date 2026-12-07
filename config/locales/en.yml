@@ -3761,6 +3761,7 @@ en:
       germination: Germination
       other: Other
       wilting: Wilting
+    string: "%{kind} on %{planting}"
     wind:
       from: from the %{direction}
       gusts: Gusts up to %{speed} km/h
