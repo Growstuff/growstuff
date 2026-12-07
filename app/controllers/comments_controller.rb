@@ -38,9 +38,9 @@ class CommentsController < ApplicationController
       @comment.author = current_member
       raise ActiveRecord::Rollback unless @comment.save
     end
-    return render_json(@comment) if request.format.json?
-
-    respond_with @comment, location: commentable_location(@commentable)
+    respond_with(@comment, location: commentable_location(@commentable)) do |format|
+      format.json { render_json(@comment) }
+    end
   end
 
   def update
@@ -71,25 +71,14 @@ class CommentsController < ApplicationController
     polymorphic_path(commentable, anchor: 'comments')
   end
 
+  # A day is not found here: it is asked for by its key, and only when the comment is made.
   def find_commentable
-    return unless params[:comment]
+    type = params.dig(:comment, :commentable_type)
+    return unless (Comment::COMMENTABLE_TYPES - %w(DayUpdate)).include?(type)
 
-    case params[:comment][:commentable_type]
-    when 'Photo'
-      Photo.find(params[:comment][:commentable_id])
-    when 'Post'
-      Post.find(params[:comment][:commentable_id])
-    when 'Planting'
-      Planting.friendly.find(params[:comment][:commentable_id])
-    when 'Harvest'
-      Harvest.friendly.find(params[:comment][:commentable_id])
-    when 'Seed'
-      Seed.friendly.find(params[:comment][:commentable_id])
-    when 'Job'
-      Job.friendly.find(params[:comment][:commentable_id])
-    when 'Observation'
-      Observation.find(params[:comment][:commentable_id])
-    end
+    model = type.constantize
+    id = params[:comment][:commentable_id]
+    model.respond_to?(:friendly) ? model.friendly.find(id) : model.find(id)
   end
 
   # A day is asked for by its key, as it may not have a row yet.
