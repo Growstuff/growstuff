@@ -28,6 +28,12 @@ describe DayUpdate do
       expect(described_class.from_key(key)).to have_attributes(owner: member, day:)
     end
 
+    it 'finds the row another request made first' do
+      first = described_class.from_key(key)
+      allow(described_class).to receive(:find_by).and_return(nil)
+      expect(described_class.from_key(key)).to eq first
+    end
+
     it 'is not found for a day that makes no sense' do
       expect { described_class.from_key("#{member.id}:someday") }.to raise_error(ActiveRecord::RecordNotFound)
     end
