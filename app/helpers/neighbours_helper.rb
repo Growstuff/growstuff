@@ -68,6 +68,7 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
     when 'planting_finished', 'seed_finished', 'job_finished' then finished_icon
     when 'job' then icon('fas', 'calendar-days')
     when 'garden_layout' then garden_icon
+    when 'comment' then comment_icon
     when 'observation' then icon('fas', 'eye')
     end
   end
@@ -82,10 +83,11 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
   end
 
   # What someone did in a day, as [kind, sentence] lines: each group of things,
-  # then each seed packet they photographed. Other photos are not here, the
-  # polaroids say that.
+  # then each seed packet they photographed and comment they made. Other
+  # photos are not here, the polaroids say that.
   def entry_lines(entry)
-    entry_groups(entry).map { |kind, garden, items| [kind, group_sentence(kind, garden, items)] } + packet_lines(entry)
+    groups = entry_groups(entry).map { |kind, garden, items| [kind, group_sentence(kind, garden, items)] }
+    groups + packet_lines(entry) + remark_lines(entry)
   end
 
   # The record an entry's like button is for: the one thing they did, or the
@@ -195,6 +197,29 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
       allUrl: polymorphic_path(subject, anchor: 'comments'),
       member: { name: current_member.login_name, avatar: avatar_uri(current_member, 64) },
       labels: t('neighbours.thread') }
+  end
+
+  REMARK_EXCERPT = 140
+
+  # "Commented on kate's tomato planting: “Lovely and sweet”", for each comment.
+  def remark_lines(entry)
+    entry.remarks.map do |item|
+      comment = item.record
+      thing = comment.commentable
+      what = link_to(commented_on(thing), polymorphic_path(thing, anchor: 'comments'))
+      excerpt = truncate(Nokogiri::HTML.fragment(comment_html(comment)).text.squish, length: REMARK_EXCERPT)
+      ['comment', t('neighbours.group.comment_html', what:, excerpt:)]
+    end
+  end
+
+  # Whose thing a comment is on, in a few words: "kate's tomato planting".
+  def commented_on(thing)
+    owner = thing.is_a?(Post) || thing.is_a?(Observation) ? thing.author : thing.owner
+    crop = thing.is_a?(Observation) ? thing.planting.crop : (thing.crop if thing.respond_to?(:crop))
+    words = { owner: owner.login_name, crop: crop&.name }
+    words[:title] = thing.title if thing.is_a?(Post)
+    words[:name] = thing.name if thing.is_a?(Job)
+    t("neighbours.comment_on.#{thing.class.name.downcase}", **words)
   end
 
   # "Added the front and back of a carrot seed packet", for each seed packet.

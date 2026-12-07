@@ -14,7 +14,7 @@
       - kind, sentence = lines.first
       = render 'line', kind:, sentence:
     - elsif lines.many?
-      %p.neighbours-entry-text= t('.did_things_html', count: entry.others.size + entry.packets.size)
+      %p.neighbours-entry-text= t('.did_things_html', count: entry.others.size + entry.packets.size + entry.remarks.size)
       %ul.neighbours-entry-list
         - lines.each do |kind, sentence|
           %li= render 'line', kind:, sentence:
