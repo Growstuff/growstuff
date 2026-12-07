@@ -164,16 +164,13 @@ Rails.application.routes.draw do
   end
 
   resources :comments
-  # Observations and jobs have no page of their own, so a link to one goes to where it is shown.
+  # Observations have no page of their own, so a link to one goes to where it is shown.
   get '/observations/:id', as: :observation, to: redirect { |params, _request|
     observation = Observation.find(params[:id])
     Rails.application.routes.url_helpers.planting_path(observation.planting, anchor: "observation-#{observation.id}")
   }
   get '/updates/:id', as: :day_update, to: redirect { |params, _request|
     Rails.application.routes.url_helpers.member_path(DayUpdate.find(params[:id]).owner)
-  }
-  get '/jobs/:slug', to: redirect { |params, _request|
-    Rails.application.routes.url_helpers.member_jobs_path(Job.friendly.find(params[:slug]).owner)
   }
   resources :forums
 
@@ -216,6 +213,10 @@ Rails.application.routes.draw do
     post :hide, on: :collection
   end
   resources :jobs, param: :slug, except: :show
+  # Jobs have no page of their own either. After the routes above, so as not to catch /jobs/new.
+  get '/jobs/:slug', to: redirect { |params, _request|
+    Rails.application.routes.url_helpers.member_jobs_path(Job.friendly.find(params[:slug]).owner)
+  }
   resources :conversations do
     collection do
       delete 'destroy_multiple'
