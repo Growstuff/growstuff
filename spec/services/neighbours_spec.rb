@@ -263,6 +263,17 @@ describe Neighbours do
         end
       end
 
+      context 'when what they commented on has gone' do
+        before do
+          create(:comment, author: friend, commentable: thing)
+          Planting.where(id: thing.id).delete_all
+        end
+
+        it 'leaves the comment out' do
+          expect(types).not_to include('comment')
+        end
+      end
+
       context 'when someone nearby, not followed, commented' do
         before { create(:comment, author: gardener(latitude: -41.3, longitude: 174.8), commentable: thing) }
 
