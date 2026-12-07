@@ -25,6 +25,69 @@ describe NeighboursHelper do
     end
   end
 
+  describe 'pictures in an entry' do
+    let(:crop) { create(:crop) }
+    let(:planting) { create(:planting, crop:) }
+    let(:entry) { Neighbours::Entry.new(owner: planting.owner, day: Time.zone.today, items: [item_for(planting, 'planting')]) }
+
+    before { Rails.cache.clear }
+
+    # A crop's photos are photos of its plantings, here another gardener's.
+    def add_crop_photo
+      other = create(:planting, crop:)
+      other.photos << create(:photo, owner: other.owner)
+    end
+
+    context 'with a planting that has no photo of its own, and a crop that has one' do
+      before { add_crop_photo }
+
+      it 'has no gardener photo' do
+        expect(helper.entry_images(entry)).to be_empty
+      end
+
+      it 'has the crop and its photo as a card' do
+        expect(helper.entry_crop_cards(entry)).to eq [{ crop:, url: crop.thumbnail_url }]
+      end
+    end
+
+    context 'with a planting that has a photo of its own' do
+      let(:photo) { create(:photo, owner: planting.owner) }
+
+      before do
+        add_crop_photo
+        planting.photos << photo
+      end
+
+      it 'has the planting photo as a gardener photo' do
+        expect(helper.entry_images(entry).pluck(:link)).to eq [planting]
+      end
+
+      it 'has no crop card' do
+        expect(helper.entry_crop_cards(entry)).to be_empty
+      end
+    end
+
+    context 'with a crop that has no photo' do
+      it 'has no crop card' do
+        expect(helper.entry_crop_cards(entry)).to be_empty
+      end
+    end
+
+    context 'with two plantings of the same crop' do
+      let(:other) { create(:planting, crop:) }
+      let(:entry) do
+        Neighbours::Entry.new(owner: planting.owner, day: Time.zone.today,
+                              items: [item_for(planting, 'planting'), item_for(other, 'planting')])
+      end
+
+      before { add_crop_photo }
+
+      it 'has one card for the crop' do
+        expect(helper.entry_crop_cards(entry).size).to eq 1
+      end
+    end
+  end
+
   describe '#entry_lines' do
     subject(:sentence) { helper.entry_lines(entry).first.last }
 

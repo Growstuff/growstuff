@@ -299,7 +299,7 @@ class Neighbours
   def load_records(rows)
     records = rows.group_by(&:event_type).to_h do |type, group|
       scope = EVENT_MODELS.fetch(type).where(id: group.map(&:id))
-      scope = scope.includes(:crop) if %w(planting harvest seed planting_finished seed_finished).include?(type)
+      scope = scope.includes(:crop, :photos) if %w(planting harvest seed planting_finished seed_finished).include?(type)
       scope = scope.includes(planting: :crop) if type == 'observation'
       scope = scope.includes(:garden, planting: [:crop, :garden, { histories: :garden }]) if type == 'transplant'
       [type, scope.index_by(&:id)]

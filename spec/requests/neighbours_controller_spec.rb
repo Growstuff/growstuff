@@ -33,6 +33,38 @@ describe NeighboursController do
     expect(response.parsed_body['html']).not_to include('neighbours-day')
   end
 
+  describe 'a planting with no photo of its own' do
+    let(:crop) { create(:crop) }
+
+    before do
+      other = create(:planting, crop:)
+      other.photos << create(:photo, owner: other.owner)
+      create(:planting, owner: friend, garden: friend.gardens.first, crop:, planted_at: Time.zone.today)
+    end
+
+    it 'shows the crop photo as a crop card' do
+      get neighbours_path
+      expect(response.body).to include('neighbours-crop-card')
+    end
+
+    it 'does not show it as a polaroid' do
+      get neighbours_path
+      expect(response.body).not_to include('neighbours-polaroid')
+    end
+  end
+
+  describe 'a planting with a photo of its own' do
+    before do
+      planting = create(:planting, owner: friend, garden: friend.gardens.first, planted_at: Time.zone.today)
+      planting.photos << create(:photo, owner: friend)
+    end
+
+    it 'shows the photo as a polaroid' do
+      get neighbours_path
+      expect(response.body).to include('neighbours-polaroid')
+    end
+  end
+
   it 'is not for visitors' do
     sign_out member
     get neighbours_feed_path

@@ -1,6 +1,7 @@
 - owner = entry.owner
 - lines = entry_lines(entry)
 - images = entry_images(entry)
+- crop_cards = entry_crop_cards(entry)
 %article.neighbours-entry
   = link_to image_tag(avatar_uri(owner, 48), alt: '', width: 48, height: 48, class: 'neighbours-avatar'), member_path(owner)
   .neighbours-entry-body
@@ -20,8 +21,14 @@
     - if images.any?
       .neighbours-entry-photos{ class: ('one' if images.one?) }
         - images.each do |image|
-          = link_to subject_path(image[:link]) do
+          = link_to subject_path(image[:link]), class: 'neighbours-polaroid' do
             = image_tag image[:url], alt: ''
+    - if crop_cards.any?
+      .neighbours-entry-crops
+        - crop_cards.each do |card|
+          = link_to crop_path(card[:crop]), class: 'neighbours-crop-card' do
+            = image_tag card[:url], alt: ''
+            %strong= card[:crop].name
     - entry.others.select { |item| item.type == 'garden_layout' }.each do |item|
       = render 'layout', garden: item.record, owner:
     - if lines.one? && entry.others.size <= 1 && (liked = (entry.others.first || entry.photos.first).record).respond_to?(:liked_by?)

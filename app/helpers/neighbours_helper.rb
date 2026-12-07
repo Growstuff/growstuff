@@ -144,13 +144,23 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
     neighbours_feed_path(scope: neighbours.scope, offset: neighbours.next_offset, after: neighbours.feed.last.day.iso8601)
   end
 
-  # Pictures for an entry, photos first, each linking to the thing it is of
-  # (the planting, rather than the photo) when there is one.
+  # Pictures someone took for an entry, photos first, each linking to the thing
+  # it is of (the planting, rather than the photo) when there is one. Things
+  # with no photo of their own are not here, whatever their crop looks like.
   def entry_images(entry)
     photos = entry.photos.map { |item| { url: item.record.thumbnail_url, link: item.subject || item.record } }
-    records = entry.others.map(&:record).select { |record| record.respond_to?(:thumbnail_url) }
+    records = entry.others.map(&:record).select { |record| record.respond_to?(:default_photo) && record.default_photo }
     others = records.map { |record| { url: record.thumbnail_url, link: record } }
     (photos + others).uniq { |image| image[:url] }.select { |image| image[:url] }.first(PICTURES_SHOWN)
+  end
+
+  # The crop's photo for each crop in an entry that has a thing with no photo of
+  # its own, as [{ crop:, url: }], one to a crop. These are not the gardener's
+  # pictures, so they are shown apart from #entry_images.
+  def entry_crop_cards(entry)
+    records = entry.others.map(&:record).select { |record| record.respond_to?(:crop) && record.respond_to?(:default_photo) }
+    crops = records.reject(&:default_photo).map(&:crop).uniq
+    crops.filter_map { |crop| { crop:, url: crop.thumbnail_url } if crop.thumbnail_url }.first(PICTURES_SHOWN)
   end
 
   # "Photo of a tomato planting", "3 photos of a tomato planting": the item
