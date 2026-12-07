@@ -383,6 +383,8 @@ class Neighbours
 
     record = records.dig(row.event_type, row.id)
     return unless record
+    # A comment on something that has gone has nothing to say.
+    return if row.event_type == 'comment' && record.commentable.nil?
 
     at = row.event_at.in_time_zone unless midnight?(row.event_at)
     subject = records['photo_subjects'][row.id]
