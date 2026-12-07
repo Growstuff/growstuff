@@ -31,6 +31,8 @@ class CommentsController < ApplicationController
   end
 
   def create
+    raise ActiveRecord::RecordNotFound, 'Nothing of that kind to comment on' unless commentable_type_known?
+
     # A day's row is only made along with its first comment, so it goes if the comment can't be saved.
     Comment.transaction do
       @comment = Comment.new(comment_attributes)
@@ -69,6 +71,11 @@ class CommentsController < ApplicationController
     return nil unless commentable
 
     polymorphic_path(commentable, anchor: 'comments')
+  end
+
+  # Asked before the type is used to find anything, as a type that is not a class would raise.
+  def commentable_type_known?
+    Comment::COMMENTABLE_TYPES.include?(params.dig(:comment, :commentable_type))
   end
 
   # A day is not found here: it is asked for by its key, and only when the comment is made.
