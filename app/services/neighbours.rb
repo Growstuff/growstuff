@@ -4,7 +4,7 @@
 # to follow, and the ones nearby, and what they have all been doing lately.
 # Nearby widens in rings, close by first and then further out, until there are
 # enough people to show.
-class Neighbours # rubocop:disable Metrics/ClassLength
+class Neighbours
   include SeasonsHelper
 
   SCOPES = %w(auto following nearby anywhere me).freeze
@@ -29,7 +29,7 @@ class Neighbours # rubocop:disable Metrics/ClassLength
   FEED_CACHE_FOR = 5.minutes
   # What each kind of thing commented on needs to be named in the feed.
   COMMENTED_THING_NEEDS = { 'Planting' => %i(crop owner), 'Harvest' => %i(crop owner), 'Seed' => %i(crop owner), 'Job' => %i(owner),
-                            'Photo' => %i(owner), 'Post' => %i(author),
+                            'Photo' => %i(owner), 'Post' => %i(author), 'DayUpdate' => %i(owner),
                             'Observation' => [:author, { planting: :crop }] }.freeze
 
   # One band of distance: :near, :region or :anywhere. A ring that was
@@ -41,30 +41,9 @@ class Neighbours # rubocop:disable Metrics/ClassLength
   # One person's day: what they did, newest first, with how they are connected.
   # A photo item is about what it shows: its subject, a planting, harvest, seed
   # or garden. A photo of a seed packet says which side, front or back.
-  Item = Struct.new(:type, :record, :at, :subject, :side, keyword_init: true) do
-    # What a comment on this would be on: the thing itself, the planting for a move, what a photo is
-    # of when that can be commented on. Nothing for a rearranged layout.
-    def thing
-      case type
-      when 'transplant' then record.planting
-      when 'photo' then Comment::COMMENTABLE_TYPES.include?(subject.class.name) ? subject : record
-      when 'garden_layout', 'comment' then nil
-      else record
-      end
-    end
-  end
-  # `comments` are the ones on its #subject, oldest first.
+  Item = Struct.new(:type, :record, :at, :subject, :side, keyword_init: true)
+  # `comments` are the ones on its day, oldest first.
   Entry = Struct.new(:owner, :day, :tag, :items, :comments, keyword_init: true) do
-    # The one thing the entry's comments are on: what they did, or if all they did was add photos, what
-    # the photos are of. Nothing when it is several things, as with the like button.
-    def subject
-      return @subject if defined?(@subject)
-
-      things = items.reject { |item| item.type == 'photo' }.filter_map(&:thing)
-      things = items.filter_map(&:thing) if things.empty?
-      @subject = things.uniq.one? ? things.first : nil
-    end
-
     def photos
       items.select { |item| item.type == 'photo' && item.side.nil? }
     end
@@ -344,16 +323,13 @@ class Neighbours # rubocop:disable Metrics/ClassLength
     entries.compact.group_by(&:day).map { |day, updates| Day.new(day:, updates:) }
   end
 
-  # Gives each entry the comments on what it is about, loading those for the whole page at once.
+  # Gives each entry the comments on its day, loading those for the whole page at once. A day only has a
+  # row once someone has commented on it.
   def attach_comments(entries)
-    subjects = entries.filter_map(&:subject).uniq
-    return if subjects.empty?
-
-    comments = subjects.group_by { |subject| subject.class.name }.flat_map do |type, group|
-      Comment.where(commentable_type: type, commentable_id: group.map(&:id)).includes(:author).order(:created_at, :id).to_a
-    end
-    found = comments.group_by { |comment| [comment.commentable_type, comment.commentable_id] }
-    entries.each { |entry| entry.comments = found.fetch([entry.subject.class.name, entry.subject.id], []) if entry.subject }
+    days = DayUpdate.where(owner_id: entries.map { |entry| entry.owner.id }.uniq, day: entries.map(&:day).uniq)
+      .index_by { |update| [update.owner_id, update.day] }
+    found = Comment.where(commentable: days.values).includes(:author).order(:created_at, :id).group_by(&:commentable_id)
+    entries.each { |entry| entry.comments = found.fetch(days[[entry.owner.id, entry.day]]&.id, []) }
   end
 
   def load_records(rows)

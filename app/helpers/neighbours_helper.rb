@@ -185,16 +185,13 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
     crops.filter_map { |crop| { crop:, url: crop.thumbnail_url } if crop.thumbnail_url }.first(PICTURES_SHOWN)
   end
 
-  THREAD_SHOWN = 30
-
-  # What the comments under an entry need to show: the latest of them, how many there are, where
-  # the rest are, and who is writing.
+  # What the comments under an entry need to show: those on its day, and who is writing. The day has
+  # no row until someone comments, so it is asked for by its key.
   def entry_thread(entry)
-    subject = entry.subject
     comments = entry.comments.to_a
-    { commentableType: subject.class.name, commentableId: subject.id,
-      comments: comments.last(THREAD_SHOWN).map { |comment| comment_json(comment) }, total: comments.size,
-      allUrl: polymorphic_path(subject, anchor: 'comments'),
+    { commentableType: 'DayUpdate', commentableId: DayUpdate.key(entry.owner.id, entry.day),
+      comments: comments.map { |comment| comment_json(comment) }, total: comments.size,
+      allUrl: member_path(entry.owner),
       member: { name: current_member.login_name, avatar: avatar_uri(current_member, 64) },
       labels: t('neighbours.thread') }
   end
@@ -219,6 +216,7 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
     words = { owner: owner.login_name, crop: crop&.name }
     words[:subject] = thing.subject if thing.is_a?(Post)
     words[:name] = thing.name if thing.is_a?(Job)
+    words[:date] = l(thing.day, format: '%-d %b') if thing.is_a?(DayUpdate)
     t("neighbours.comment_on.#{thing.class.name.downcase}", **words)
   end
 

@@ -137,15 +137,20 @@ describe NeighboursHelper do
 
     let(:member) { create(:member) }
     let(:planting) { create(:planting) }
-    let(:comment) { create(:comment, commentable: planting) }
+    let(:day) { Date.new(2026, 10, 12) }
+    let(:comment) { create(:comment, commentable: DayUpdate.from_key(DayUpdate.key(planting.owner.id, day))) }
     let(:entry) do
-      Neighbours::Entry.new(owner: planting.owner, day: Time.zone.today, items: [item_for(planting, 'planting')], comments: [comment])
+      Neighbours::Entry.new(owner: planting.owner, day:, items: [item_for(planting, 'planting')], comments: [comment])
     end
 
     before { allow(helper).to receive(:current_member).and_return(member) }
 
-    it 'says what the comments are on, and how many there are' do
-      expect(thread).to include(commentableType: 'Planting', commentableId: planting.id, total: 1)
+    it 'is on the day, asked for by its key' do
+      expect(thread).to include(commentableType: 'DayUpdate', commentableId: "#{planting.owner.id}:2026-10-12")
+    end
+
+    it 'says how many comments there are' do
+      expect(thread).to include(total: 1)
     end
 
     it 'has the comments as the feed draws them' do
@@ -156,33 +161,12 @@ describe NeighboursHelper do
       expect(thread[:member][:name]).to eq member.login_name
     end
 
-    it 'says where the rest are' do
-      expect(thread[:allUrl]).to eq "#{planting_path(planting)}#comments"
-    end
-  end
+    context 'when the day has not been commented on' do
+      let(:entry) { Neighbours::Entry.new(owner: planting.owner, day:, items: [item_for(planting, 'planting')]) }
 
-  describe '#commented_on' do
-    let(:owner) { create(:member, login_name: 'kate') }
-    let(:crop) { create(:crop, name: 'tomato') }
-
-    def thing_of(kind)
-      case kind
-      when :photo then create(:photo, owner:)
-      when :post then create(:post, author: owner, subject: 'Spring')
-      when :job then create(:job, owner:, name: 'Net the berries')
-      when :observation then create(:observation, author: owner, planting: create(:planting, owner:, crop:))
-      else create(kind, owner:, crop:)
+      it 'has no comments' do
+        expect(thread).to include(comments: [], total: 0)
       end
-    end
-
-    %i(planting harvest seed photo post observation job).each do |kind|
-      it "names the owner of a #{kind}" do
-        expect(helper.commented_on(thing_of(kind))).to start_with("kate's")
-      end
-    end
-
-    it 'names the post' do
-      expect(helper.commented_on(thing_of(:post))).to end_with('post, Spring')
     end
   end
 
