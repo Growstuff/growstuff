@@ -48,7 +48,9 @@ class NewFeatures
     Feature.new(added_on: Date.new(2026, 11, 19), title: 'Photo import from Mastodon', path: :new_photo,
                 description: 'Import photos from Mastodon or another Fediverse server.'),
     Feature.new(added_on: Date.new(2026, 11, 19), title: 'Sign in with Mastodon, GitHub or Bluesky', path: :edit_member_registration,
-                description: 'Connect your Mastodon, GitHub or Bluesky account, and use it to sign in to Growstuff.')
+                description: 'Connect your Mastodon, GitHub or Bluesky account, and use it to sign in to Growstuff.'),
+    Feature.new(added_on: Date.new(2026, 12, 8), title: 'Animals', path: :new_domesticated_animal,
+                description: 'Add your chickens and other animals, then keep their photos and jobs together.')
   ].freeze
 
   # The features added after `date`, oldest first, and in the order they are listed for the same day.
