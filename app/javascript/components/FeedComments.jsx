@@ -40,8 +40,9 @@ export default function FeedComments({commentableType, commentableId, comments: 
   }
 
   function enterToPost(event) {
-    // Enter that confirms an input method's candidate is not the end of the comment.
-    if (event.nativeEvent.isComposing) return;
+    // Enter that confirms an input method's candidate is not the end of the comment. Safari has finished
+    // composing by the time of the key press, but still gives it the key code 229.
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (event.key === 'Enter' && !event.shiftKey) submit(event);
   }
 
