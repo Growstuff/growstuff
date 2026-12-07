@@ -161,6 +161,31 @@ describe NeighboursHelper do
     end
   end
 
+  describe '#commented_on' do
+    let(:owner) { create(:member, login_name: 'kate') }
+    let(:crop) { create(:crop, name: 'tomato') }
+
+    def thing_of(kind)
+      case kind
+      when :photo then create(:photo, owner:)
+      when :post then create(:post, author: owner, subject: 'Spring')
+      when :job then create(:job, owner:, name: 'Net the berries')
+      when :observation then create(:observation, author: owner, planting: create(:planting, owner:, crop:))
+      else create(kind, owner:, crop:)
+      end
+    end
+
+    %i(planting harvest seed photo post observation job).each do |kind|
+      it "names the owner of a #{kind}" do
+        expect(helper.commented_on(thing_of(kind))).to start_with("kate's")
+      end
+    end
+
+    it 'names the post' do
+      expect(helper.commented_on(thing_of(:post))).to end_with('post, Spring')
+    end
+  end
+
   describe 'the comments someone made' do
     subject(:sentence) { helper.entry_lines(entry).first.last }
 

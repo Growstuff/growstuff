@@ -2511,7 +2511,7 @@ en:
       observation: "%{owner}'s note on a %{crop} planting"
       photo: "%{owner}'s photo"
       planting: "%{owner}'s %{crop} planting"
-      post: "%{owner}'s post, %{title}"
+      post: "%{owner}'s post, %{subject}"
       seed: "%{owner}'s %{crop} seeds"
     day:
       from: from %{time}
