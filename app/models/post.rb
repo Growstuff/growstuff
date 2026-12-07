@@ -7,13 +7,13 @@ class Post < ApplicationRecord
 
   friendly_id :author_date_subject, use: %i(slugged finders)
   include PhotoCapable
+  include Commentable
 
   #
   # Relationships
   belongs_to :author, class_name: 'Member', inverse_of: :posts
   belongs_to :forum, optional: true
   belongs_to :card_photo, class_name: 'Photo', optional: true, inverse_of: false
-  has_many :comments, as: :commentable, dependent: :destroy
   has_many :crop_posts, dependent: :delete_all
   has_many :crops, through: :crop_posts
   has_many :notifications, as: :notifiable, dependent: :destroy

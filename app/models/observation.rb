@@ -2,13 +2,14 @@
 
 # Something a grower noticed about a planting, and when: it flowered, it wilted, a disease turned up.
 class Observation < ApplicationRecord
+  include Commentable
+
   KINDS = %w(germination disease_observed flowering fruiting wilting).freeze
   # The kinds that are trouble, to be picked out on the timeline.
   PROBLEM_KINDS = %w(disease_observed wilting).freeze
 
   belongs_to :planting
   belongs_to :author, class_name: 'Member'
-  has_many :comments, as: :commentable, dependent: :destroy
 
   # No kind is "other".
   enum :kind, KINDS.index_with(&:itself), validate: { allow_nil: true }

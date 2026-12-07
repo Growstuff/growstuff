@@ -5,12 +5,12 @@ class Job < ApplicationRecord
   include Ownable
   include Finishable
   include PhotoCapable
+  include Commentable
 
   belongs_to :garden, optional: true
   belongs_to :jobbable, polymorphic: true, optional: true
   # The template step this job was made from, if it was.
   belongs_to :crop_job_step, optional: true
-  has_many :comments, as: :commentable, dependent: :destroy
 
   JOBBABLE_TYPES = %w(Crop Planting Seed DomesticatedAnimal).freeze
   # What each action can be about: plant a crop or the seeds of it, harvest a crop
