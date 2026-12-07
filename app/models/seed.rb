@@ -32,6 +32,7 @@ class Seed < ApplicationRecord
   belongs_to :parent_planting, class_name: 'Planting',
                                optional: true, inverse_of: :child_seeds # parent
   has_many :stall_seeds, dependent: :destroy
+  has_many :comments, as: :commentable, dependent: :destroy
   has_many :child_plantings, class_name: 'Planting',
                              foreign_key: 'parent_seed_id', dependent: :nullify,
                              inverse_of: :parent_seed # children
@@ -220,6 +221,15 @@ class Seed < ApplicationRecord
 
   def to_s
     I18n.t('seeds.string', crop: crop.name, owner:)
+  end
+
+  # What a comment on it says it is on, and who to tell.
+  def subject
+    to_s
+  end
+
+  def author
+    owner
   end
 
   def self.homepage_records(limit)

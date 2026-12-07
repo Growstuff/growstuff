@@ -15,6 +15,44 @@ describe Comment do
     end
   end
 
+  shared_examples 'a thing that can be commented on' do
+    it 'tells its author' do
+      expect { create(:comment, commentable:) }.to change(Notification, :count).by(1)
+    end
+
+    it 'counts the comment' do
+      expect { create(:comment, commentable:) }.to change { commentable.reload.comments_count }.by(1)
+    end
+
+    it 'has a subject and an author for the notification' do
+      expect([commentable.subject, commentable.author]).to match [be_present, be_a(Member)]
+    end
+  end
+
+  describe 'on a seed' do
+    let(:commentable) { create(:seed) }
+
+    it_behaves_like 'a thing that can be commented on'
+  end
+
+  describe 'on an observation' do
+    let(:commentable) { create(:observation) }
+
+    it_behaves_like 'a thing that can be commented on'
+  end
+
+  describe 'on a job' do
+    let(:commentable) { create(:job) }
+
+    it_behaves_like 'a thing that can be commented on'
+  end
+
+  describe 'on something that cannot be commented on' do
+    subject(:comment) { build(:comment, commentable: create(:crop)) }
+
+    it { is_expected.not_to be_valid }
+  end
+
   context "notifications" do
     it "sends a notification when a comment is posted on a post" do
       expect do

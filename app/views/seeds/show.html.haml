@@ -80,6 +80,11 @@
             -# One line. The "+ add" on the heading bar is the invitation.
             %p.text-muted.mb-0= t('seeds.ui.no_photos')
 
+        %section#comments.comments
+          = render 'comments/comments', commentable: @seed
+          - if can? :create, Comment
+            = render 'comments/inline_form', commentable: @seed
+
     .col-md-4.col-12
       %section.seed-crop
         .section-header

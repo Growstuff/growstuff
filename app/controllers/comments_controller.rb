@@ -69,6 +69,12 @@ class CommentsController < ApplicationController
       Planting.friendly.find(params[:comment][:commentable_id])
     when 'Harvest'
       Harvest.friendly.find(params[:comment][:commentable_id])
+    when 'Seed'
+      Seed.friendly.find(params[:comment][:commentable_id])
+    when 'Job'
+      Job.friendly.find(params[:comment][:commentable_id])
+    when 'Observation'
+      Observation.find(params[:comment][:commentable_id])
     end
   end
 

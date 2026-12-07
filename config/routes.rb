@@ -164,6 +164,14 @@ Rails.application.routes.draw do
   end
 
   resources :comments
+  # Observations and jobs have no page of their own, so a link to one goes to where it is shown.
+  get '/observations/:id', as: :observation, to: redirect { |params, _request|
+    observation = Observation.find(params[:id])
+    Rails.application.routes.url_helpers.planting_path(observation.planting, anchor: "observation-#{observation.id}")
+  }
+  get '/jobs/:slug', to: redirect { |params, _request|
+    Rails.application.routes.url_helpers.member_jobs_path(Job.friendly.find(params[:slug]).owner)
+  }
   resources :forums
 
   resources :follows, only: %i(create destroy)

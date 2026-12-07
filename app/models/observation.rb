@@ -8,6 +8,7 @@ class Observation < ApplicationRecord
 
   belongs_to :planting
   belongs_to :author, class_name: 'Member'
+  has_many :comments, as: :commentable, dependent: :destroy
 
   # No kind is "other".
   enum :kind, KINDS.index_with(&:itself), validate: { allow_nil: true }
@@ -21,4 +22,11 @@ class Observation < ApplicationRecord
   def problem?
     PROBLEM_KINDS.include?(kind)
   end
+
+  # "Flowering on a tomato planting", for what a comment on it says it is on.
+  def subject
+    I18n.t('observations.string', kind: I18n.t("observations.kinds.#{kind || 'other'}"), planting:)
+  end
+
+  alias to_s subject
 end
