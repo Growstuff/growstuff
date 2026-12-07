@@ -91,12 +91,13 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
   end
 
   # The record an entry's like button is for: the one thing they did, or the
-  # photos of one thing. Nothing when they did several, or it cannot be liked.
+  # photos of one thing. Nothing when the entry is about more than one thing,
+  # or the one thing cannot be liked.
   def entry_likeable(entry)
-    return if entry.others.size > 1
-    return if entry.others.none? && !entry.photo_subjects.one?
+    return if entry.packets.any? || entry.remarks.any?
+    return if (entry.others.map(&:record) + entry.photo_subjects).uniq.size > 1
 
-    record = (entry.others.first || entry.photos.first).record
+    record = (entry.others.first || entry.photos.first)&.record
     record if record.respond_to?(:liked_by?)
   end
 

@@ -127,6 +127,16 @@ describe NeighboursHelper do
       expect(helper.entry_likeable(entry_of(item))).to eq photo
     end
 
+    it 'is nothing when a photo is of another thing' do
+      item = Neighbours::Item.new(type: 'photo', record: photo, at: nil, subject: create(:harvest, owner: planting.owner))
+      expect(helper.entry_likeable(entry_of(item_for(planting, 'planting'), item))).to be_nil
+    end
+
+    it 'is nothing when there is a seed packet photo too' do
+      packet = Neighbours::Item.new(type: 'photo', record: photo, at: nil, subject: create(:seed), side: 'front')
+      expect(helper.entry_likeable(entry_of(item_for(planting, 'planting'), packet))).to be_nil
+    end
+
     it 'is nothing when they did several things' do
       expect(helper.entry_likeable(entry_of(item_for(planting, 'planting'), item_for(create(:planting), 'planting')))).to be_nil
     end
