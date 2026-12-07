@@ -5,8 +5,9 @@
 # from the things done, so there is only a row once someone has commented: until then it is known by its
 # key, the member and the day, "42:2026-10-12".
 class DayUpdate < ApplicationRecord
+  include Commentable
+
   belongs_to :owner, class_name: 'Member'
-  has_many :comments, as: :commentable, dependent: :destroy
 
   validates :day, presence: true, comparison: { less_than_or_equal_to: -> { Time.zone.today } }
   validates :day, uniqueness: { scope: :owner_id }

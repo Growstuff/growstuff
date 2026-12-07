@@ -3,6 +3,7 @@
 class Photo < ApplicationRecord
   include Likeable
   include Ownable
+  include Commentable
 
   PHOTO_CAPABLE = %w(Garden Planting Harvest Seed Post Crop Job DomesticatedAnimal).freeze
 
@@ -11,7 +12,6 @@ class Photo < ApplicationRecord
   FLICKR_REFRESHED = %i(thumbnail_url fullsize_url link_url license_name license_url date_taken).freeze
 
   has_many :photo_associations, dependent: :delete_all, inverse_of: :photo
-  has_many :comments, as: :commentable, dependent: :destroy
 
   # This doesn't work, ActiveRecord tries to use the polymoriphic photographable
   # relationship instead.

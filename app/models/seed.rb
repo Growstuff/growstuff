@@ -6,6 +6,7 @@ class Seed < ApplicationRecord
   include Finishable
   include Ownable
   include Jobbable
+  include Commentable
 
   friendly_id :seed_slug, use: %i(slugged finders)
 
@@ -32,7 +33,6 @@ class Seed < ApplicationRecord
   belongs_to :parent_planting, class_name: 'Planting',
                                optional: true, inverse_of: :child_seeds # parent
   has_many :stall_seeds, dependent: :destroy
-  has_many :comments, as: :commentable, dependent: :destroy
   has_many :child_plantings, class_name: 'Planting',
                              foreign_key: 'parent_seed_id', dependent: :nullify,
                              inverse_of: :parent_seed # children
