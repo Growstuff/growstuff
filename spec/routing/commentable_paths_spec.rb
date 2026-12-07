@@ -10,6 +10,12 @@ describe 'paths to things that can be commented on', type: :request do
     expect(response).to redirect_to(planting_path(observation.planting, anchor: "observation-#{observation.id}"))
   end
 
+  it 'does not find an observation whose planting is gone' do
+    observation = create(:observation)
+    observation.planting.owner.discard
+    expect { get polymorphic_path(observation) }.to raise_error(ActiveRecord::RecordNotFound)
+  end
+
   it 'takes a day to its owner' do
     day = DayUpdate.from_key(DayUpdate.key(create(:member).id, Date.new(2026, 10, 12)))
     get polymorphic_path(day)

@@ -274,6 +274,19 @@ describe Neighbours do
         end
       end
 
+      context 'when it was on an observation of a planting whose owner has gone' do
+        let(:observation) { create(:observation) }
+
+        before do
+          create(:comment, author: friend, commentable: observation)
+          observation.planting.owner.discard
+        end
+
+        it 'leaves the comment out' do
+          expect(types).not_to include('comment')
+        end
+      end
+
       context 'when someone nearby, not followed, commented' do
         before { create(:comment, author: gardener(latitude: -41.3, longitude: 174.8), commentable: thing) }
 
