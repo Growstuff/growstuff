@@ -25,6 +25,30 @@ describe NeighboursHelper do
     end
   end
 
+  describe '#polaroid_caption' do
+    let(:crop) { build(:crop, name: 'carrot') }
+
+    it 'names a harvest' do
+      expect(helper.polaroid_caption(build(:harvest, crop:))).to eq 'carrot harvest'
+    end
+
+    it 'names a seed packet' do
+      expect(helper.polaroid_caption(build(:seed, crop:))).to eq 'carrot seed packet'
+    end
+
+    it 'names a planting' do
+      expect(helper.polaroid_caption(build(:planting, crop:))).to eq 'carrot planting'
+    end
+
+    it 'is the garden\'s name for a garden' do
+      expect(helper.polaroid_caption(build(:garden, name: 'The Deck'))).to eq 'The Deck'
+    end
+
+    it 'is empty for a photo that is not of anything' do
+      expect(helper.polaroid_caption(build(:photo))).to be_nil
+    end
+  end
+
   describe 'pictures in an entry' do
     let(:crop) { create(:crop) }
     let(:planting) { create(:planting, crop:) }
@@ -60,6 +84,10 @@ describe NeighboursHelper do
 
       it 'has the planting photo as a gardener photo' do
         expect(helper.entry_images(entry).pluck(:link)).to eq [planting]
+      end
+
+      it 'captions the photo with what it is of' do
+        expect(helper.entry_images(entry).pluck(:caption)).to eq ["#{crop.name} planting"]
       end
 
       it 'has no crop card' do

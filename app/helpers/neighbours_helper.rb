@@ -148,10 +148,19 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
   # it is of (the planting, rather than the photo) when there is one. Things
   # with no photo of their own are not here, whatever their crop looks like.
   def entry_images(entry)
-    photos = entry.photos.map { |item| { url: item.record.thumbnail_url, link: item.subject || item.record } }
+    photos = entry.photos.map { |item| image_of(item.record, item.subject || item.record) }
     records = entry.others.map(&:record).select { |record| record.respond_to?(:default_photo) && record.default_photo }
-    others = records.map { |record| { url: record.thumbnail_url, link: record } }
+    others = records.map { |record| image_of(record, record) }
     (photos + others).uniq { |image| image[:url] }.select { |image| image[:url] }.first(PICTURES_SHOWN)
+  end
+
+  # What is written under a photo on its polaroid, as if by hand: "carrot seed packet", "lettuce harvest", or the name
+  # of the garden or job. Nothing for a photo that is not of anything.
+  def polaroid_caption(subject)
+    case subject
+    when Planting, Harvest, Seed then t("neighbours.caption.#{subject.class.name.downcase}", crop: subject.crop.name)
+    when Garden, Job then subject.name
+    end
   end
 
   # The crop's photo for each crop in an entry that has a thing with no photo of
@@ -171,6 +180,10 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
     else
       t('neighbours.photos.of_html', count:, subject: link_to(subject_label(subject), subject_path(subject)))
     end
+  end
+
+  def image_of(photographed, link)
+    { url: photographed.thumbnail_url, link:, caption: polaroid_caption(link) }
   end
 
   def group_key(item)
