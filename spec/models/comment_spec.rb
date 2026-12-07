@@ -53,6 +53,21 @@ describe Comment do
     it { is_expected.not_to be_valid }
   end
 
+  describe '.version' do
+    before { allow(Rails).to receive(:cache).and_return(ActiveSupport::Cache::MemoryStore.new) }
+
+    it 'stays the same until there is a comment' do
+      first = described_class.version
+      expect(described_class.version).to eq first
+    end
+
+    it 'changes when a comment is made' do
+      before = described_class.version
+      create(:comment)
+      expect(described_class.version).not_to eq before
+    end
+  end
+
   context "notifications" do
     it "sends a notification when a comment is posted on a post" do
       expect do
