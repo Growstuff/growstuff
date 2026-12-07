@@ -178,10 +178,10 @@ class Neighbours
   end
 
   # Names a cached piece of the page for this member. It changes with who they
-  # follow, block and have dismissed, and where they live, so those take
-  # effect at once; the rest waits for the entry to expire.
+  # follow, block and have dismissed, where they live, and any new comment, so
+  # those take effect at once; the rest waits for the entry to expire.
   def cache_key(*parts)
-    ['neighbours', member.id, scope, member.latitude, member.longitude,
+    ['neighbours', Comment.version, member.id, scope, member.latitude, member.longitude,
      Digest::SHA1.hexdigest([followed_ids, blocked_ids, dismissed_ids].map { |ids| ids.sort.join(',') }.join('|')), *parts]
   end
 

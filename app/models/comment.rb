@@ -12,6 +12,15 @@ class Comment < ApplicationRecord
   # validates :body, presence: true
   validate :author_is_not_blocked, if: -> { COMMENTABLE_TYPES.include?(commentable_type) }
 
+  VERSION_KEY = 'comments/version'
+
+  after_commit { Rails.cache.delete(VERSION_KEY) }
+
+  # Changes whenever any comment does, for caches that show them.
+  def self.version
+    Rails.cache.fetch(VERSION_KEY) { SecureRandom.hex(4) }
+  end
+
   scope :post_order, -> { order(created_at: :asc) } # for display on post page
 
   after_create do
