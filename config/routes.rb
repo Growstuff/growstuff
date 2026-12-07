@@ -167,7 +167,8 @@ Rails.application.routes.draw do
   # Observations have no page of their own, so a link to one goes to where it is shown.
   get '/observations/:id', as: :observation, to: redirect { |params, _request|
     observation = Observation.find(params[:id])
-    Rails.application.routes.url_helpers.planting_path(observation.planting, anchor: "observation-#{observation.id}")
+    planting = observation.planting || raise(ActiveRecord::RecordNotFound)
+    Rails.application.routes.url_helpers.planting_path(planting, anchor: "observation-#{observation.id}")
   }
   get '/updates/:id', as: :day_update, to: redirect { |params, _request|
     Rails.application.routes.url_helpers.member_path(DayUpdate.find(params[:id]).owner)

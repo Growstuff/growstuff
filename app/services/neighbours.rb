@@ -383,13 +383,20 @@ class Neighbours
 
     record = records.dig(row.event_type, row.id)
     return unless record
-    # A comment on something that has gone has nothing to say.
-    return if row.event_type == 'comment' && record.commentable.nil?
+    return if row.event_type == 'comment' && !commentable_shown?(record.commentable)
 
     at = row.event_at.in_time_zone unless midnight?(row.event_at)
     subject = records['photo_subjects'][row.id]
     side = records['packet_sides'][row.id] if subject.is_a?(Seed)
     Item.new(type: row.event_type, record:, at:, subject:, side:)
+  end
+
+  # What a comment was on, if it can still be shown: it has not gone, and an observation still has its
+  # planting, which goes when the planting's owner does.
+  def commentable_shown?(thing)
+    return false if thing.nil?
+
+    !thing.is_a?(Observation) || thing.planting.present?
   end
 
   # Dates come through the timeline as midnight, in whatever zone the database

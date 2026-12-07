@@ -211,7 +211,7 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
   # Whose thing a comment is on, in a few words: "kate's tomato planting".
   def commented_on(thing)
     owner = thing.is_a?(Post) || thing.is_a?(Observation) ? thing.author : thing.owner
-    crop = thing.is_a?(Observation) ? thing.planting.crop : (thing.crop if thing.respond_to?(:crop))
+    crop = thing.is_a?(Observation) ? thing.planting&.crop : (thing.crop if thing.respond_to?(:crop))
     words = { owner: owner.login_name, crop: crop&.name }
     words[:subject] = thing.subject if thing.is_a?(Post)
     words[:name] = thing.name if thing.is_a?(Job)
