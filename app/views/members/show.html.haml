@@ -154,3 +154,5 @@
                         #{time_ago_in_words(event.event_at)} ago
                     - else
                       unknown date
+    - if domesticated_animals_enabled?
+      = render 'domesticated_animals/profile', member: @member

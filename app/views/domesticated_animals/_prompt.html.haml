@@ -1,0 +1,9 @@
+%section.gardens-section#animals-prompt
+  .gardens-section-header
+    %h2= t('domesticated_animals.prompt.title')
+  .gardens-section-body
+    %p= t('domesticated_animals.prompt.description')
+    .d-flex.justify-content-between.align-items-center.gap-3
+      = button_to t('domesticated_animals.prompt.dismiss'), animal_prompt_dismissal_path, method: :post, class: 'btn btn-link'
+      = react_component 'AnimalDialog', { url: new_domesticated_animal_path, label: t('domesticated_animals.add'), title: t('domesticated_animals.new_heading'), loading_label: t('domesticated_animals.loading'), error_label: t('domesticated_animals.save_error') } do
+        = link_to t('domesticated_animals.add'), new_domesticated_animal_path, class: 'btn btn-primary'

@@ -20,7 +20,7 @@ class JobsController < DataController
     @job = Job.new(new_job_params.to_h.reverse_merge(due_date: Time.zone.today))
     @job.owner = current_member
     @job.garden = nil unless @job.garden && current_member.accessible_gardens.exists?(@job.garden.id)
-    @job.planting = nil unless @job.planting && current_member.accessible_gardens.exists?(@job.planting.garden_id)
+    @job.planting = nil if @job.planting && !current_member.accessible_gardens.exists?(@job.planting.garden_id)
 
     respond_with @job
   end
@@ -93,11 +93,11 @@ class JobsController < DataController
 
   def render_groups(status)
     response.set_header('X-Jobs-Done-This-Week', @done_this_week.to_s)
-    render partial: 'jobs/notepad_groups', locals: { groups: @job_groups, in_garden: garden.present? }, status:
+    render partial: 'jobs/notepad_groups', locals: { groups: @job_groups, in_garden: garden.present?, in_animal: animal.present? }, status:
   end
 
   def load_notepad
-    notepad = JobsNotepad.new(@owner, garden:, pinned: pinned_ids)
+    notepad = JobsNotepad.new(@owner, garden:, animal:, pinned: pinned_ids)
     @job_groups = notepad.groups
     @done_this_week = notepad.done_this_week
   end
@@ -105,6 +105,13 @@ class JobsController < DataController
   # The garden a notepad on a garden's page is for, if it is.
   def garden
     Garden.find_by(id: params[:garden_id]) if params[:garden_id].present?
+  end
+
+  def animal
+    return if params[:animal_id].blank?
+    raise ActiveRecord::RecordNotFound unless Feature.enabled?(:domesticated_animals, current_member)
+
+    current_member.domesticated_animals.find(params[:animal_id])
   end
 
   # The jobs the page has crossed off since it loaded, which stay where they are
@@ -120,7 +127,7 @@ class JobsController < DataController
 
   # What a link to "new job" can fill in ahead of time, as Copy does.
   def new_job_params
-    params.permit(:name, :description, :due_date, :garden_id, :planting_id)
+    params.permit(:name, :description, :due_date, :garden_id, :planting_id, :jobbable_type, :jobbable_id)
   end
 
   # "Repeat how many times, every how many weeks" on the form: copies of the job

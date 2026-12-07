@@ -1,0 +1,18 @@
+// Let the page show through the jobs section, while each job stays white.
+// Keep these overrides local: gardens and standalone notepads are unchanged.
+.domesticated-animal-show {
+  section#jobs {
+    background: transparent;
+    padding: 0;
+  }
+
+  .notepad {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .notepad-job {
+    background: $white;
+  }
+}

@@ -30,6 +30,7 @@ class Member < ApplicationRecord
   has_many :seeds, foreign_key: 'owner_id', dependent: :destroy, inverse_of: :owner
   has_many :harvests, foreign_key: 'owner_id', dependent: :destroy, inverse_of: :owner
   has_many :jobs, foreign_key: 'owner_id', dependent: :destroy, inverse_of: :owner
+  has_many :domesticated_animals, foreign_key: 'owner_id', dependent: :destroy, inverse_of: :owner
   has_and_belongs_to_many :roles
   has_many :notifications, foreign_key: 'recipient_id', inverse_of: :recipient
   has_many :sent_notifications, foreign_key: 'sender_id', inverse_of: :sender, class_name: "Notification"
@@ -169,6 +170,14 @@ class Member < ApplicationRecord
 
   def accept_nursery!
     update_column(:settings, settings.except('nursery_declined')) # rubocop:disable Rails/SkipsModelValidations
+  end
+
+  def animals_prompt_dismissed?
+    settings['animals_prompt_dismissed'] == true
+  end
+
+  def dismiss_animals_prompt!
+    update_column(:settings, settings.merge('animals_prompt_dismissed' => true)) # rubocop:disable Rails/SkipsModelValidations
   end
 
   AVAILABLE_LOCALES = %w[en de es fr ja zh].freeze

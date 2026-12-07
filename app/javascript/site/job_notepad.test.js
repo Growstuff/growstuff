@@ -30,7 +30,7 @@ const page = () => `
   <meta name="csrf-token" content="token-123">
   <div class="notepad">
     <form class="notepad-add" action="/jobs" method="post"
-          data-kinds='{"planting":"Planting","seed":"Seeds","crop":"Crop"}' data-suggestions-url="/jobs/suggestions">
+          data-kinds='{"planting":"Planting","seed":"Seeds","crop":"Crop","domesticatedanimal":"Animal"}' data-suggestions-url="/jobs/suggestions">
       <input type="text" name="job[name]">
       <input type="submit" value="Add" data-saving-label="Adding…">
       <input type="hidden" id="notepad-jobbable-type" name="job[jobbable_type]">
@@ -159,6 +159,43 @@ describe('a notepad on a garden\'s page', () => {
     await flush();
 
     expect(fetchMock.mock.calls[0][1].body.has('garden_id')).toBe(false);
+  });
+});
+
+describe('a notepad on an animal page', () => {
+  beforeEach(() => {
+    document.getElementById('notepad-groups').dataset.animalId = '9';
+    document.getElementById('notepad-jobbable-type').value = 'DomesticatedAnimal';
+    document.getElementById('notepad-jobbable-id').value = '9';
+  });
+
+  it('keeps mutations scoped to the animal', async () => {
+    fetchMock.mockResolvedValue(answer());
+    await start();
+    submit(document.querySelector('.notepad-tick'));
+    await flush();
+    expect(fetchMock.mock.calls[0][1].body.get('animal_id')).toBe('9');
+  });
+
+  it('retains the animal link for the next quick-added job', async () => {
+    fetchMock.mockResolvedValue(answer());
+    await start();
+    const form = document.querySelector('.notepad-add');
+    form.querySelector('input[type="text"]').value = 'Feed Clover';
+    submit(form);
+    await flush();
+    form.querySelector('input[type="text"]').value = 'Check water';
+    submit(form);
+    await flush();
+    expect(fetchMock.mock.calls[1][1].body.get('job[jobbable_id]')).toBe('9');
+  });
+
+  it('keeps the animal scope when hiding completed jobs', async () => {
+    fetchMock.mockResolvedValue(answer());
+    await start();
+    document.getElementById('notepad-hide-done').click();
+    await flush();
+    expect(fetchMock.mock.calls[0][0]).toContain('animal_id=9');
   });
 });
 
@@ -642,6 +679,30 @@ describe('@ suggestions', () => {
       await type(addBox(), 'prune the @');
 
       expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    describe('with an animal suggestion', () => {
+      beforeEach(async () => {
+        fetchMock.mockResolvedValue({ok: true, json: async () => [
+          {jobbable_type: 'DomesticatedAnimal', jobbable_id: 7, name: 'Henrietta', label: 'Henrietta', detail: 'Chicken', icon_url: null},
+        ]});
+        await start();
+        await type(addBox(), 'Feed @Hen');
+      });
+
+      it('does not render a broken image without a photo', () => {
+        expect(options().querySelector('img')).toBeNull();
+      });
+
+      it('replaces the mention with the animal name', () => {
+        press(addBox(), 'Enter');
+        expect(addBox().value).toBe('Feed Henrietta ');
+      });
+
+      it('links the selected animal to the job', () => {
+        press(addBox(), 'Enter');
+        expect(document.getElementById('notepad-jobbable-type').value).toBe('DomesticatedAnimal');
+      });
     });
 
     it('asks for the crop name typed', async () => {
