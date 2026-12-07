@@ -35,6 +35,8 @@ class CommentsController < ApplicationController
     @commentable = @comment.commentable
     @comment.author = current_member
     @comment.save
+    return render_json(@comment) if request.format.json?
+
     respond_with @comment, location: commentable_location(@commentable)
   end
 
@@ -50,6 +52,15 @@ class CommentsController < ApplicationController
   end
 
   private
+
+  # For the feed, which adds the comment to the page itself.
+  def render_json(comment)
+    if comment.persisted?
+      render json: helpers.comment_json(comment), status: :created
+    else
+      render json: { errors: comment.errors.full_messages }, status: :unprocessable_content
+    end
+  end
 
   def commentable_location(commentable)
     return nil unless commentable

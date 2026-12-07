@@ -110,6 +110,42 @@ describe CommentsController do
     end
   end
 
+  describe 'POST create as JSON' do
+    let(:planting) { create(:planting) }
+    let(:params) { { comment: { body: 'Lovely *tomatoes*', commentable_id: planting.id, commentable_type: 'Planting' } } }
+
+    context 'with a comment' do
+      before { post :create, params:, format: :json }
+
+      it 'is created' do
+        expect(response).to have_http_status(:created)
+      end
+
+      it 'is by the member' do
+        expect(Comment.last.author).to eq member
+      end
+
+      it 'says who, with the body as HTML' do
+        expect(response.parsed_body).to include('author' => member.login_name, 'body_html' => include('<em>tomatoes</em>'))
+      end
+    end
+
+    context 'when it cannot be saved' do
+      before do
+        planting.owner.blocks.create!(blocked: member)
+        post :create, params:, format: :json
+      end
+
+      it 'is refused' do
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+
+      it 'says why' do
+        expect(response.parsed_body['errors']).to be_present
+      end
+    end
+  end
+
   describe "GET edit" do
     let(:post) { create(:post) }
 
