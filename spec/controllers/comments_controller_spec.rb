@@ -146,6 +146,13 @@ describe CommentsController do
     end
   end
 
+  describe 'POST create on a kind of thing that cannot be commented on' do
+    it 'is not found' do
+      post :create, params: { comment: { body: 'Hello', commentable_id: 1, commentable_type: 'Nope' } }, format: :json
+      expect(response).to have_http_status(:not_found)
+    end
+  end
+
   describe 'POST create as JSON on a day' do
     let(:owner) { create(:member) }
     let(:day) { Date.new(2026, 10, 12) }
