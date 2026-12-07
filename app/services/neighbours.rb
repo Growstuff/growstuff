@@ -18,7 +18,7 @@ class Neighbours # rubocop:disable Metrics/ClassLength
   SUGGESTIONS_SHOWN = 4
   POSTS_SHOWN = 5
   FEED_KINDS = %i(planting harvest seed photo garden_layout transplant planned_job job_finished planting_finished seed_finished
-                  observation comment).freeze
+                  observation comment day_update).freeze
   FEED_EVENTS = 15
   FIRST_FEED_EVENTS = 300
   MAX_OFFSET = 500
@@ -336,7 +336,9 @@ class Neighbours # rubocop:disable Metrics/ClassLength
     owners = Member.where(id: rows.map(&:owner_id)).index_by(&:id)
     entries = rows.group_by { |row| [day_of(row.event_at), row.owner_id] }.map do |(day, owner_id), group|
       items = group.filter_map { |row| item_for(row, records) }
-      Entry.new(owner: owners[owner_id], day:, tag: tag_for(owner_id), items:) if owners[owner_id] && items.any?
+      # A day with comments is there with nothing in it, if what was done in it has gone.
+      kept = items.any? || group.any? { |row| row.event_type == 'day_update' }
+      Entry.new(owner: owners[owner_id], day:, tag: tag_for(owner_id), items:) if owners[owner_id] && kept
     end
     attach_comments(entries.compact)
     entries.compact.group_by(&:day).map { |day, updates| Day.new(day:, updates:) }
@@ -355,7 +357,7 @@ class Neighbours # rubocop:disable Metrics/ClassLength
   end
 
   def load_records(rows)
-    records = rows.group_by(&:event_type).to_h do |type, group|
+    records = rows.group_by(&:event_type).except('day_update').to_h do |type, group|
       scope = EVENT_MODELS.fetch(type).where(id: group.map(&:id))
       scope = scope.includes(:crop, :photos) if %w(planting harvest seed planting_finished seed_finished).include?(type)
       scope = scope.includes(planting: :crop) if type == 'observation'
@@ -401,6 +403,8 @@ class Neighbours # rubocop:disable Metrics/ClassLength
   end
 
   def item_for(row, records)
+    return if row.event_type == 'day_update'
+
     record = records.dig(row.event_type, row.id)
     return unless record
 
