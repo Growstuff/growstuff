@@ -1,10 +1,10 @@
-import {render, screen} from '@testing-library/react';
+import {fireEvent, render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 
 import FeedComments from './FeedComments';
 
-const labels = {earlier: 'View earlier comments', all: 'View all comments', placeholder: 'Write a comment', post: 'Post', error: 'Could not post'};
+const labels = {earlier: 'View earlier comments', placeholder: 'Write a comment', post: 'Post', error: 'Could not post'};
 const member = {name: 'Robin', avatar: '/robin.png'};
 
 function comment(id, text) {
@@ -13,7 +13,7 @@ function comment(id, text) {
 
 function thread(props = {}) {
   return render(
-    <FeedComments commentableType="Planting" commentableId={7} comments={[]} total={0} allUrl="/plantings/7#comments"
+    <FeedComments commentableType="Planting" commentableId={7} comments={[]}
       member={member} labels={labels} {...props} />,
   );
 }
@@ -28,31 +28,34 @@ describe('FeedComments', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('shows the latest two comments', () => {
-    thread({comments: [comment(1, 'one'), comment(2, 'two'), comment(3, 'three')], total: 3});
+    thread({comments: [comment(1, 'one'), comment(2, 'two'), comment(3, 'three')]});
     expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
       expect.stringContaining('two'), expect.stringContaining('three'),
     ]);
   });
 
   it('offers the earlier comments when there are more', () => {
-    thread({comments: [comment(1, 'one'), comment(2, 'two'), comment(3, 'three')], total: 3});
+    thread({comments: [comment(1, 'one'), comment(2, 'two'), comment(3, 'three')]});
     expect(screen.getByRole('button', {name: 'View earlier comments'})).toBeInTheDocument();
   });
 
   it('shows them all once asked', async () => {
-    thread({comments: [comment(1, 'one'), comment(2, 'two'), comment(3, 'three')], total: 3});
+    thread({comments: [comment(1, 'one'), comment(2, 'two'), comment(3, 'three')]});
     await userEvent.click(screen.getByRole('button', {name: 'View earlier comments'}));
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
   });
 
   it('has no button for earlier comments when all are showing', () => {
-    thread({comments: [comment(1, 'one')], total: 1});
+    thread({comments: [comment(1, 'one')]});
     expect(screen.queryByRole('button', {name: 'View earlier comments'})).not.toBeInTheDocument();
   });
 
-  it('links to the page for comments it was not given', () => {
-    thread({comments: [comment(1, 'one')], total: 40});
-    expect(screen.getByRole('link', {name: 'View all comments'})).toHaveAttribute('href', '/plantings/7#comments');
+  it('does not post on the Enter that confirms an input method\'s candidate', async () => {
+    const fetch = stubReply(true, 201, comment(9, 'nice'));
+    thread();
+    await userEvent.type(screen.getByRole('textbox'), 'nice');
+    fireEvent.keyDown(screen.getByRole('textbox'), {key: 'Enter', isComposing: true});
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it('cannot post a blank comment', () => {

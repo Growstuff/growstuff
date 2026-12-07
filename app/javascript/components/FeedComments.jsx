@@ -5,13 +5,11 @@ import {postJson} from '../api';
 const SHOWN = 2;
 
 // The comments under an entry in the friends and neighbours feed, as Facebook
-// does them: the latest couple, a button for the earlier ones we were given, a
-// link to the page for any beyond those, and a box to add one without leaving
-// the feed. `comments` are as CommentsHelper#comment_json draws them, oldest
-// first; `total` is how many there are, which may be more than we were given.
-export default function FeedComments({commentableType, commentableId, comments: given, total: givenTotal, allUrl, member, labels}) {
+// does them: the latest couple, a button for the earlier ones, and a box to add
+// one without leaving the feed. `comments` are as CommentsHelper#comment_json
+// draws them, oldest first.
+export default function FeedComments({commentableType, commentableId, comments: given, member, labels}) {
   const [comments, setComments] = useState(given);
-  const [total, setTotal] = useState(givenTotal);
   const [expanded, setExpanded] = useState(false);
   const [body, setBody] = useState('');
   const [busy, setBusy] = useState(false);
@@ -30,7 +28,6 @@ export default function FeedComments({commentableType, commentableId, comments: 
       const {ok, data} = await postJson('/comments.json', {comment: {body, commentable_id: commentableId, commentable_type: commentableType}});
       if (ok && data) {
         setComments((existing) => [...existing, data]);
-        setTotal((count) => count + 1);
         setBody('');
       } else {
         setError((data && data.errors && data.errors[0]) || labels.error);
@@ -43,6 +40,8 @@ export default function FeedComments({commentableType, commentableId, comments: 
   }
 
   function enterToPost(event) {
+    // Enter that confirms an input method's candidate is not the end of the comment.
+    if (event.nativeEvent.isComposing) return;
     if (event.key === 'Enter' && !event.shiftKey) submit(event);
   }
 
@@ -50,9 +49,6 @@ export default function FeedComments({commentableType, commentableId, comments: 
     <div className="feed-comments">
       {hidden > 0 && (
         <button type="button" className="feed-comments-more" onClick={() => setExpanded(true)}>{labels.earlier}</button>
-      )}
-      {total > comments.length && hidden === 0 && (
-        <a className="feed-comments-more" href={allUrl}>{labels.all}</a>
       )}
       {visible.length > 0 && (
         <ul className="feed-comments-list">

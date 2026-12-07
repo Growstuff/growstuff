@@ -2605,7 +2605,6 @@ en:
       title: Who to follow
       why: 'Grows the same crops: %{crops}'
     thread:
-      all: View all comments
       earlier: View earlier comments
       error: Your comment could not be posted.
       placeholder: Write a comment
