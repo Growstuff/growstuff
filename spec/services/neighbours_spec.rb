@@ -236,6 +236,21 @@ describe Neighbours do
       expect(entry.photo_subjects).to eq [job]
     end
 
+    context 'with a photo of a seed packet' do
+      let(:seed) { create(:seed, owner: friend) }
+      let(:entry) { neighbours.feed.flat_map(&:updates).find { |candidate| candidate.packets.any? } }
+
+      before { seed.photo_associations.create!(photo: create(:photo, owner: friend), label: 'back') }
+
+      it 'says which side it is of' do
+        expect(entry.packets.map(&:side)).to eq ['back']
+      end
+
+      it 'is not among the other photos' do
+        expect(entry.photos).to be_empty
+      end
+    end
+
     it 'has gardens whose layout was saved' do
       garden = friend.gardens.first
       garden.update!(layout_saved_at: Time.zone.local(2026, 10, 12, 9, 30))

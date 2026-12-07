@@ -2533,12 +2533,17 @@ en:
       planting_html: Planted %{things}
       seed_finished_html: Finished with %{things} seeds
       seed_html: Saved %{things} seeds
+      seed_packet_html: Added the %{sides} of a %{crop} seed packet
       seed_trade_html: Has %{things} seeds to trade
       transplant_html: Transplanted %{things} into %{garden}
       weighing: weighing %{weight}
     layout:
       crop: "%{crop} ×%{count}"
       label: "%{garden}: its layout"
+    packet_sides:
+      back: back
+      front: front
+      front_back: front and back
     posts:
       activity: Most recent activity
       comments: Comments

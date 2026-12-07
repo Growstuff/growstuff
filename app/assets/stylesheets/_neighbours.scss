@@ -103,6 +103,41 @@
   svg, i { flex: none; width: 28px; padding: 6px 0; color: #3f5e2b; text-align: center; background: #e4efdc; border-radius: 50%; }
 }
 
+// A photo of the front or back of a seed packet: a tile of kraft paper with a
+// crimped top, as a packet has, and which side it is underneath.
+.neighbours-entry-packets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.neighbours-packet {
+  display: block;
+  width: 110px;
+  padding: 14px 6px 4px;
+  color: #5b4a2c;
+  text-align: center;
+  text-decoration: none;
+  background:
+    repeating-linear-gradient(90deg, #d9c8a2 0 3px, #e9dcc3 3px 6px) top / 100% 8px no-repeat,
+    #f1e8d4;
+  border: 1px solid #c9b58c;
+  border-radius: 3px;
+  box-shadow: 0 1px 3px rgba(65, 63, 59, 0.25);
+
+  img { display: block; width: 100%; height: 130px; object-fit: cover; border-radius: 2px; }
+}
+
+.neighbours-packet-side {
+  display: block;
+  padding-top: 3px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
 // A gardener's own photos are little polaroids: a white border all round, a
 // deeper lip beneath, and a soft shadow.
 .neighbours-entry-photos {

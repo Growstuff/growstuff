@@ -156,6 +156,21 @@ describe NeighboursHelper do
       end
     end
 
+    context 'with photos of both sides of a seed packet' do
+      let(:seed) { create(:seed, owner: planting.owner) }
+      let(:entry) do
+        items = %w(back front).map do |side|
+          Neighbours::Item.new(type: 'photo', record: create(:photo, owner: seed.owner), at: nil, subject: seed, side:)
+        end
+        Neighbours::Entry.new(owner: seed.owner, day: Time.zone.today, items:)
+      end
+
+      it 'says the front and back of the packet were added, once' do
+        link = "<a href=\"#{seed_path(seed)}\">#{seed.crop.name}</a>"
+        expect(helper.entry_lines(entry).pluck(1)).to eq ["Added the front and back of a #{link} seed packet"]
+      end
+    end
+
     context 'without a kind' do
       let(:observation) { create(:observation, planting:, kind: nil) }
 

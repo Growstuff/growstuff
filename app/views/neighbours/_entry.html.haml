@@ -14,10 +14,16 @@
       - kind, sentence = lines.first
       = render 'line', kind:, sentence:
     - elsif lines.many?
-      %p.neighbours-entry-text= t('.did_things_html', count: entry.others.size)
+      %p.neighbours-entry-text= t('.did_things_html', count: entry.others.size + entry.packets.size)
       %ul.neighbours-entry-list
         - lines.each do |kind, sentence|
           %li= render 'line', kind:, sentence:
+    - if entry.packets.any?
+      .neighbours-entry-packets
+        - entry.packets.each do |item|
+          = link_to seed_path(item.subject), class: 'neighbours-packet' do
+            = image_tag item.record.thumbnail_url, alt: ''
+            %span.neighbours-packet-side= t("neighbours.packet_sides.#{item.side}")
     - if images.any?
       .neighbours-entry-photos{ class: ('one' if images.one?) }
         - images.each do |image|
