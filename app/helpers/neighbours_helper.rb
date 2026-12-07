@@ -189,10 +189,8 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
   # What the comments under an entry need to show: those on its day, and who is writing. The day has
   # no row until someone comments, so it is asked for by its key.
   def entry_thread(entry)
-    comments = entry.comments.to_a
     { commentableType: 'DayUpdate', commentableId: DayUpdate.key(entry.owner.id, entry.day),
-      comments: comments.map { |comment| comment_json(comment) }, total: comments.size,
-      allUrl: member_path(entry.owner),
+      comments: entry.comments.to_a.map { |comment| comment_json(comment) },
       member: { name: current_member.login_name, avatar: avatar_uri(current_member, 64) },
       labels: t('neighbours.thread') }
   end

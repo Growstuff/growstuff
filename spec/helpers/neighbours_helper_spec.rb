@@ -159,10 +159,6 @@ describe NeighboursHelper do
       expect(thread).to include(commentableType: 'DayUpdate', commentableId: "#{planting.owner.id}:2026-10-12")
     end
 
-    it 'says how many comments there are' do
-      expect(thread).to include(total: 1)
-    end
-
     it 'has the comments as the feed draws them' do
       expect(thread[:comments].pluck(:author)).to eq [comment.author.login_name]
     end
@@ -175,7 +171,7 @@ describe NeighboursHelper do
       let(:entry) { Neighbours::Entry.new(owner: planting.owner, day:, items: [item_for(planting, 'planting')]) }
 
       it 'has no comments' do
-        expect(thread).to include(comments: [], total: 0)
+        expect(thread).to include(comments: [])
       end
     end
   end
