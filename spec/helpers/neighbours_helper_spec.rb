@@ -161,6 +161,26 @@ describe NeighboursHelper do
     end
   end
 
+  describe 'the comments someone made' do
+    subject(:sentence) { helper.entry_lines(entry).first.last }
+
+    let(:planting) { create(:planting) }
+    let(:comment) { create(:comment, commentable: planting, body: 'Lovely *and* sweet') }
+    let(:entry) { Neighbours::Entry.new(owner: comment.author, day: Time.zone.today, items: [item_for(comment, 'comment')]) }
+
+    it 'says whose thing it was on' do
+      expect(sentence).to include(CGI.escapeHTML("#{planting.owner.login_name}'s #{planting.crop.name} planting"))
+    end
+
+    it 'says what they said, without the formatting' do
+      expect(sentence).to include('“Lovely and sweet”')
+    end
+
+    it 'links to the comments on the thing' do
+      expect(sentence).to include("href=\"#{planting_path(planting)}#comments\"")
+    end
+  end
+
   describe '#entry_lines' do
     subject(:sentence) { helper.entry_lines(entry).first.last }
 

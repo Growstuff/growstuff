@@ -2505,6 +2505,14 @@ en:
       harvest: "%{crop} harvest"
       planting: "%{crop} planting"
       seed: "%{crop} seed packet"
+    comment_on:
+      harvest: "%{owner}'s %{crop} harvest"
+      job: "%{owner}'s job, %{name}"
+      observation: "%{owner}'s note on a %{crop} planting"
+      photo: "%{owner}'s photo"
+      planting: "%{owner}'s %{crop} planting"
+      post: "%{owner}'s post, %{title}"
+      seed: "%{owner}'s %{crop} seeds"
     day:
       from: from %{time}
       today: Today · %{date}
@@ -2518,6 +2526,7 @@ en:
       empty: Nothing to show yet.
       title: Latest from your friends and neighbours
     group:
+      comment_html: "Commented on %{what}: “%{excerpt}”"
       due: for %{date}
       garden_layout_html: Rearranged the layout of %{things}
       harvest_html: Harvested %{things}

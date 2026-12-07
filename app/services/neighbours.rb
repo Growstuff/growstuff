@@ -4,7 +4,7 @@
 # to follow, and the ones nearby, and what they have all been doing lately.
 # Nearby widens in rings, close by first and then further out, until there are
 # enough people to show.
-class Neighbours
+class Neighbours # rubocop:disable Metrics/ClassLength
   include SeasonsHelper
 
   SCOPES = %w(auto following nearby anywhere me).freeze
@@ -18,15 +18,19 @@ class Neighbours
   SUGGESTIONS_SHOWN = 4
   POSTS_SHOWN = 5
   FEED_KINDS = %i(planting harvest seed photo garden_layout transplant planned_job job_finished planting_finished seed_finished
-                  observation).freeze
+                  observation comment).freeze
   FEED_EVENTS = 15
   FIRST_FEED_EVENTS = 300
   MAX_OFFSET = 500
   PHOTO_SUBJECTS = %w(Planting Harvest Seed Garden Job).freeze
   EVENT_MODELS = { 'planting' => Planting, 'harvest' => Harvest, 'seed' => Seed, 'photo' => Photo, 'garden_layout' => Garden,
                   'transplant' => PlantingHistory, 'job' => Job, 'job_finished' => Job, 'planting_finished' => Planting,
-                  'seed_finished' => Seed, 'observation' => Observation }.freeze
+                  'seed_finished' => Seed, 'observation' => Observation, 'comment' => Comment }.freeze
   FEED_CACHE_FOR = 5.minutes
+  # What each kind of thing commented on needs to be named in the feed.
+  COMMENTED_THING_NEEDS = { 'Planting' => %i(crop owner), 'Harvest' => %i(crop owner), 'Seed' => %i(crop owner), 'Job' => %i(owner),
+                            'Photo' => %i(owner), 'Post' => %i(author),
+                            'Observation' => [:author, { planting: :crop }] }.freeze
 
   # One band of distance: :near, :region or :anywhere. A ring that was
   # searched and held nobody is told apart from one never reached.
@@ -44,7 +48,7 @@ class Neighbours
       case type
       when 'transplant' then record.planting
       when 'photo' then Comment::COMMENTABLE_TYPES.include?(subject.class.name) ? subject : record
-      when 'garden_layout' then nil
+      when 'garden_layout', 'comment' then nil
       else record
       end
     end
@@ -70,7 +74,12 @@ class Neighbours
     end
 
     def others
-      items.reject { |item| item.type == 'photo' }
+      items.reject { |item| %w(photo comment).include?(item.type) }
+    end
+
+    # Comments they made, on anyone's things.
+    def remarks
+      items.select { |item| item.type == 'comment' }
     end
 
     # What the photos show, each once. A photo with nothing to say what it shows
@@ -309,7 +318,17 @@ class Neighbours
   def feed_rows
     return [] if feed_owner_ids.empty?
 
-    TimelineService.query(FEED_KINDS).where(owner_id: feed_owner_ids).offset(offset).limit(limit + 1).to_a
+    TimelineService.query(FEED_KINDS).where(owner_id: feed_owner_ids)
+      .where("event_type <> 'comment' OR owner_id IN (?)", commenter_ids)
+      .offset(offset).limit(limit + 1).to_a
+  end
+
+  # Whose comments the feed shows: the people they follow, and themselves when it is only them. Not
+  # those merely nearby, whose comments on other people's things are not news.
+  def commenter_ids
+    return [member.id] if scope == 'me'
+
+    shows_following? ? followed_ids : []
   end
 
   def days_of(rows)
@@ -340,13 +359,21 @@ class Neighbours
       scope = EVENT_MODELS.fetch(type).where(id: group.map(&:id))
       scope = scope.includes(:crop, :photos) if %w(planting harvest seed planting_finished seed_finished).include?(type)
       scope = scope.includes(planting: :crop) if type == 'observation'
+      scope = scope.includes(:commentable) if type == 'comment'
       scope = scope.includes(:garden, planting: [:crop, :garden, { histories: :garden }]) if type == 'transplant'
       [type, scope.index_by(&:id)]
     end
     photo_ids = records.fetch('photo', {}).keys
+    preload_commented_things(records.fetch('comment', {}).values)
     records['photo_subjects'] = photo_subjects(photo_ids)
     records['packet_sides'] = packet_sides(photo_ids)
     records
+  end
+
+  def preload_commented_things(comments)
+    comments.filter_map(&:commentable).group_by { |thing| thing.class.name }.each do |type, things|
+      ActiveRecord::Associations::Preloader.new(records: things, associations: COMMENTED_THING_NEEDS.fetch(type)).call
+    end
   end
 
   # Which side of a seed packet each photo of one is of: { photo id => 'front' }.

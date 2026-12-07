@@ -251,6 +251,37 @@ describe Neighbours do
       end
     end
 
+    describe 'comments people made' do
+      let(:thing) { create(:planting) }
+      let(:types) { neighbours.feed.flat_map(&:updates).flat_map(&:items).map(&:type) }
+
+      context 'when someone they follow commented on anyone\'s thing' do
+        before { create(:comment, author: friend, commentable: thing) }
+
+        it 'has the comment' do
+          expect(types).to include('comment')
+        end
+      end
+
+      context 'when someone nearby, not followed, commented' do
+        before { create(:comment, author: gardener(latitude: -41.3, longitude: 174.8), commentable: thing) }
+
+        it 'leaves the comment out' do
+          expect(types).not_to include('comment')
+        end
+      end
+
+      context 'with only themselves' do
+        subject(:neighbours) { described_class.new(member, scope: 'me') }
+
+        before { create(:comment, author: member, commentable: thing) }
+
+        it 'has their own comment' do
+          expect(types).to include('comment')
+        end
+      end
+    end
+
     describe 'comments' do
       let(:entry) { neighbours.feed.flat_map(&:updates).find { |candidate| candidate.owner == friend } }
 

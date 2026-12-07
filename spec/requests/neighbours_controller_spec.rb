@@ -70,6 +70,15 @@ describe NeighboursController do
     end
   end
 
+  describe 'a comment by someone they follow' do
+    before { create(:comment, author: friend, commentable: create(:planting)) }
+
+    it 'is in the feed' do
+      get neighbours_path
+      expect(response.body).to include('Commented on')
+    end
+  end
+
   describe 'a new comment' do
     let(:planting) { create(:planting, owner: friend, garden: friend.gardens.first, planted_at: Time.zone.today) }
 
