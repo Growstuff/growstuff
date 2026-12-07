@@ -27,8 +27,20 @@ describe ApplyCropJobTemplate do
       expect(apply.call.first.jobbable).to eq planting
     end
 
-    it 'puts the job in the planting\'s garden' do
-      expect(apply.call.first.garden).to eq planting.garden
+    it 'leaves the garden unset' do
+      expect(apply.call.first.reload.garden).to be_nil
+    end
+
+    it 'keeps the garden unset when the job is updated' do
+      job = apply.call.first
+      job.update!(finished: true)
+      expect(job.reload.garden).to be_nil
+    end
+
+    it 'shows the job on the planting\'s garden notepad' do
+      job = apply.call.first
+      jobs = JobsNotepad.new(planting.owner, garden: planting.garden).groups.flat_map(&:jobs)
+      expect(jobs).to include(job)
     end
 
     it 'records the step the job came from' do
@@ -40,6 +52,28 @@ describe ApplyCropJobTemplate do
 
       it 'makes no more jobs' do
         expect(apply.call).to be_empty
+      end
+    end
+
+    context 'when the planting is transplanted' do
+      let(:original_garden) { planting.garden }
+      let(:destination) { create(:garden, owner: planting.owner) }
+      let(:job) { apply.call.first }
+
+      before do
+        original_garden
+        job
+        planting.update!(garden: destination)
+      end
+
+      it 'shows the job on the destination garden notepad' do
+        jobs = JobsNotepad.new(planting.owner, garden: destination).groups.flat_map(&:jobs)
+        expect(jobs).to include(job)
+      end
+
+      it 'leaves the job off the original garden notepad' do
+        jobs = JobsNotepad.new(planting.owner, garden: original_garden).groups.flat_map(&:jobs)
+        expect(jobs).not_to include(job)
       end
     end
 

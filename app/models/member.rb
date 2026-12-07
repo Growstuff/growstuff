@@ -35,6 +35,7 @@ class Member < ApplicationRecord
   has_many :notifications, foreign_key: 'recipient_id', inverse_of: :recipient
   has_many :sent_notifications, foreign_key: 'sender_id', inverse_of: :sender, class_name: "Notification"
   has_many :authentications, dependent: :destroy
+  has_many :account_deletion_confirmations, dependent: :delete_all
   has_one :api_token, -> { where(provider: 'api') }, class_name: 'Authentication', dependent: :destroy
 
   def api_token?
@@ -115,6 +116,15 @@ class Member < ApplicationRecord
 
   # Set while signing someone up through a provider that gave us no email.
   attr_accessor :email_optional
+
+  # Older OAuth signups have the username setting but no explicit password flag.
+  def usable_password?
+    settings.fetch('password_set') { email.present? || !username_step? }
+  end
+
+  def remember_password_set
+    self.settings = settings.merge('password_set' => true)
+  end
 
   # Devise's validatable asks this before insisting on an email.
   def email_required?
@@ -220,6 +230,7 @@ class Member < ApplicationRecord
   # Triggers
   after_validation :geocode
   after_validation :empty_unwanted_geocodes
+  before_update :remember_password_set, if: :will_save_change_to_encrypted_password?
   # Ask for the climate of the place they have said they are, to be fetched before others.
   after_save :request_climate, if: -> { saved_change_to_latitude? || saved_change_to_longitude? }
 

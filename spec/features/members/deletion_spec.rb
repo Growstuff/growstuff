@@ -36,7 +36,7 @@ describe "member deletion", :flaky do
       visit member_path(member)
       click_link 'Edit profile'
       click_link 'Delete Account'
-      click_button "Delete"
+      click_button I18n.t('devise_views.delete_account_button')
       expect(page).to have_content "Incorrect password"
     end
 
@@ -45,7 +45,7 @@ describe "member deletion", :flaky do
       click_link 'Edit profile'
       click_link 'Delete Account'
       fill_in "current_pw_for_delete", with: "wrongpassword"
-      click_button "Delete"
+      click_button I18n.t('devise_views.delete_account_button')
       expect(page).to have_content "Incorrect password"
     end
 
@@ -54,7 +54,7 @@ describe "member deletion", :flaky do
       click_link 'Edit profile'
       click_link 'Delete Account'
       fill_in "current_pw_for_delete", with: "password1", match: :prefer_exact
-      click_button "Delete"
+      click_button I18n.t('devise_views.delete_account_button')
 
       # Assert we're signed out
       expect(page).to have_current_path(new_member_session_path)
@@ -91,7 +91,7 @@ describe "member deletion", :flaky do
         click_link 'Edit profile'
         click_link 'Delete Account'
         fill_in "current_pw_for_delete", with: "password1", match: :prefer_exact
-        click_button "Delete"
+        click_button I18n.t('devise_views.delete_account_button')
         logout
       end
 
@@ -175,7 +175,7 @@ describe "member deletion", :flaky do
       click_link 'Edit profile'
       click_link 'Delete Account'
       fill_in "current_pw_for_delete", with: "password1", match: :prefer_exact
-      click_button "Delete"
+      click_button I18n.t('devise_views.delete_account_button')
       login_as(otherwrangler)
       visit edit_crop_path(crop)
       expect(page).to have_no_content member.login_name

@@ -12,6 +12,7 @@ describe 'devise/registrations/edit.html.haml', type: "view" do
       @view.stub(:resource_name).and_return("member")
       @view.stub(:resource_class).and_return(Member)
       @view.stub(:devise_mapping).and_return(Devise.mappings[:member])
+      allow(view).to receive(:account_deletion_confirmed?).and_return(false)
     end
 
     it 'has some fields' do

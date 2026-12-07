@@ -1,15 +1,30 @@
-= form_for(resource, as: resource_name,
-    url: registration_path(resource_name) + '#delete',
-    html: { method: :delete }) do |f|
+%p= t('devise_views.delete_help', site_name: ENV.fetch('GROWSTUFF_SITE_NAME', nil))
+
+- if account_deletion_confirmed?
+  %p.alert.alert-success= t('devise_views.delete_confirmed')
+- else
+  - authentications = current_member.authentications.where(provider: Authentication.enabled_sign_in_providers)
+  - if authentications.any?
+    %p= t('devise_views.delete_oauth_help')
+  - authentications.find_each do |authentication|
+    - provider_name = t("devise_views.delete_providers.#{authentication.provider}")
+    = render "authentications/sign_in/#{authentication.provider}", tos: false, purpose: 'delete_account',
+             form_namespace: "delete_#{authentication.id}",
+             handle: authentication.name.presence || current_member.bluesky_handle,
+             identifier: authentication.uid.split('@').last,
+             label: t('devise_views.delete_confirm_with', provider: provider_name)
+
+- delete_path = registration_path(resource_name, anchor: 'delete')
+= form_for resource, as: resource_name, url: delete_path, html: { method: :delete } do |f|
   %br/
   = render 'devise/shared/error_messages', resource: resource
 
-  %p= t('devise_views.delete_help', site_name: ENV['GROWSTUFF_SITE_NAME'])
-  .row.mb-3
-    = f.label :current_password, t('devise_views.delete_password'), class: 'col-form-label col-md-2'
-    .col-md-4
-      = f.password_field :current_password, class: 'form-control', id: 'current_pw_for_delete'
+  - if current_member.usable_password?
+    .row.mb-3
+      = f.label :current_password, t('devise_views.delete_password'), class: 'col-form-label col-md-2'
+      .col-md-4
+        = f.password_field :current_password, class: 'form-control', id: 'current_pw_for_delete'
 
   .row.mb-3
-    .offset-md-2.col-md-8
-      = f.submit t('devise_views.delete'), class: 'btn btn-danger'
+    .col-12.text-end
+      = f.submit t('devise_views.delete_account_button'), class: 'btn btn-danger'

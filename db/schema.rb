@@ -10,11 +10,20 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_000100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
   enable_extension "unaccent"
+
+  create_table "account_deletion_confirmations", force: :cascade do |t|
+    t.integer "member_id", null: false
+    t.string "token_digest", null: false
+    t.datetime "expires_at", null: false
+    t.index ["expires_at"], name: "index_account_deletion_confirmations_on_expires_at"
+    t.index ["member_id"], name: "index_account_deletion_confirmations_on_member_id"
+    t.index ["token_digest"], name: "index_account_deletion_confirmations_on_token_digest", unique: true
+  end
 
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
@@ -421,13 +430,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_000100) do
   end
 
   create_table "climate_recents", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.integer "days", null: false, comment: "How many of the days had an air temperature."
-    t.date "ends_on", null: false, comment: "The last day we had weather for."
     t.float "latitude", null: false, comment: "Centre of the grid cell, in degrees."
     t.float "longitude", null: false, comment: "Centre of the grid cell, in degrees."
     t.date "starts_on", null: false, comment: "The first day of the 30."
+    t.date "ends_on", null: false, comment: "The last day we had weather for."
+    t.integer "days", null: false, comment: "How many of the days had an air temperature."
     t.float "temp_mean_c", comment: "The average of those days' mean air temperature."
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["latitude", "longitude"], name: "index_climate_recents_on_cell", unique: true
   end
@@ -1360,13 +1369,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_000100) do
     t.integer "quantity"
     t.integer "row_spacing", comment: "Centimetres between rows, as printed on the packet."
     t.date "saved_at"
-    t.string "short_code", limit: 10
     t.string "slug"
     t.integer "sow_months", default: [], null: false, comment: "The months, 1 to 12, the packet says to sow in. Empty when it says nothing.", array: true
     t.string "source"
     t.string "tradable_to", default: "nowhere"
     t.datetime "updated_at", precision: nil
     t.string "variety"
+    t.string "short_code", limit: 10
     t.index ["crop_id"], name: "index_seeds_on_crop_id"
     t.index ["owner_id", "short_code"], name: "index_seeds_on_owner_id_and_short_code", unique: true
     t.index ["owner_id"], name: "index_seeds_on_owner_id"
@@ -1440,6 +1449,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_000100) do
     t.index ["latitude", "longitude", "date"], name: "index_weather_readings_on_latitude_and_longitude_and_date", unique: true
   end
 
+  add_foreign_key "account_deletion_confirmations", "members"
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "animal_tags", "domesticated_animals"

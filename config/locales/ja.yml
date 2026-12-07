@@ -1953,7 +1953,18 @@ ja:
     missing_unlock: ロック解除メールが届きませんか？
     continue_with: "%{provider}で続ける"
     delete_help: "%{site_name}のアカウントを削除します。"
-    delete_password: 削除にはパスワードが必要です
+    delete_password: 現在のパスワード
+    delete_password_incorrect: パスワードが正しくありません
+    delete_account_button: 自分のアカウントを削除
+    delete_confirm_with: "%{provider}で本人確認"
+    delete_oauth_help: 連携済みのログイン方法で本人確認を行い、「自分のアカウントを削除」をクリックしてください。本人確認だけではアカウントは削除されません。
+    delete_providers:
+      bluesky: Bluesky
+      mastodon: Mastodon / フェディバース
+      github: GitHub
+    delete_confirmed: 本人確認が完了しました。有効期限は10分間です。「自分のアカウントを削除」をクリックすると、アカウントの削除が完了します。
+    delete_confirmation_failed: 本人確認ができませんでした。Growstuffアカウントに連携済みのアカウントでログインして、もう一度お試しください。アカウントは削除されていません。
+    delete_confirmation_required: 現在のパスワードを入力するか、連携済みのログイン方法で本人確認を行ってください。本人確認は10分間有効で、1回のみ使用できます。アカウントは削除されていません。
     delete: 削除
     save: 保存
     reconfirm_email: メールアドレスを変更した場合は、再確認が必要です。

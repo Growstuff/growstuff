@@ -1908,7 +1908,18 @@ es:
     missing_unlock: ¿No has recibido las instrucciones de desbloqueo?
     continue_with: Continuar con %{provider}
     delete_help: Elimina tu cuenta de %{site_name}.
-    delete_password: Contraseña necesaria para eliminar la cuenta
+    delete_password: Contraseña actual
+    delete_password_incorrect: Contraseña incorrecta
+    delete_account_button: Eliminar mi cuenta
+    delete_confirm_with: Confirmar con %{provider}
+    delete_oauth_help: Confirma tu identidad con un método de inicio de sesión vinculado y luego haz clic en «Eliminar mi cuenta». Confirmar tu identidad no elimina tu cuenta.
+    delete_providers:
+      bluesky: Bluesky
+      mastodon: Mastodon / Fediverso
+      github: GitHub
+    delete_confirmed: Tu identidad está confirmada durante 10 minutos. Haz clic en «Eliminar mi cuenta» para completar la eliminación de tu cuenta.
+    delete_confirmation_failed: No hemos podido confirmar tu identidad. Inicia sesión con una cuenta que ya esté vinculada a tu cuenta de Growstuff e inténtalo de nuevo. Tu cuenta no se ha eliminado.
+    delete_confirmation_required: Introduce tu contraseña actual o confirma tu identidad con un método de inicio de sesión vinculado. Las confirmaciones caducan a los 10 minutos y solo se pueden usar una vez. Tu cuenta no se ha eliminado.
     delete: Eliminar
     save: Guardar
     reconfirm_email: Si cambias tu dirección de correo electrónico, tendrás que confirmarla de nuevo.
