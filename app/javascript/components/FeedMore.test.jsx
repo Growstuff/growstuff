@@ -2,6 +2,7 @@ import {render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {describe, expect, it, vi} from 'vitest';
 
+import {registerIslands} from '../islands';
 import FeedMore from './FeedMore';
 
 function stubReplies(...replies) {
@@ -12,6 +13,14 @@ function stubReplies(...replies) {
 }
 
 describe('FeedMore', () => {
+  it('mounts the islands in a chunk', async () => {
+    registerIslands({Greeting: () => <p>Hello from an island</p>});
+    stubReplies({html: '<div data-react-component="Greeting" data-props="{}"></div>', next: null});
+    render(<FeedMore url="/feed?page=2" label="More" />);
+    await userEvent.click(screen.getByRole('button'));
+    expect(await screen.findByText('Hello from an island')).toBeInTheDocument();
+  });
+
   it('shows the button', () => {
     render(<FeedMore url="/feed?page=2" label="Show earlier days" />);
     expect(screen.getByRole('button', {name: 'Show earlier days'})).toBeInTheDocument();
