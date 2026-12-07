@@ -103,14 +103,50 @@
   svg, i { flex: none; width: 28px; padding: 6px 0; color: #3f5e2b; text-align: center; background: #e4efdc; border-radius: 50%; }
 }
 
+// A gardener's own photos are little polaroids: a white border all round, a
+// deeper lip beneath, and a soft shadow.
 .neighbours-entry-photos {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: 8px;
+  gap: 12px;
+  margin-top: 8px;
 
-  img { display: block; width: 100%; height: 130px; object-fit: cover; border-radius: 3px; }
+  img { display: block; width: 100%; height: 130px; object-fit: cover; }
 
   &.one { grid-template-columns: minmax(0, 360px); img { height: 220px; } }
+}
+
+.neighbours-polaroid {
+  display: block;
+  padding: 8px 8px 28px;
+  background: #fff;
+  border-radius: 2px;
+  box-shadow: 0 1px 4px rgba(65, 63, 59, 0.3);
+}
+
+// The crop's photo, for things with none of their own: a small card that names
+// the crop, so it is not mistaken for the gardener's picture.
+.neighbours-entry-crops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.neighbours-crop-card {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 4px 12px 4px 4px;
+  color: inherit;
+  text-decoration: none;
+  background: #f4f8f1;
+  border: 1px solid #a4c98c;
+  border-radius: 6px;
+
+  img { display: block; flex-shrink: 0; width: 44px; height: 44px; object-fit: cover; border-radius: 4px; }
+
+  strong { line-height: 1.2; }
 }
 
 .neighbours-layout {
