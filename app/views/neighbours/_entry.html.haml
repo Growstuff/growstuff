@@ -40,5 +40,4 @@
       = render 'layout', garden: item.record, owner:
     - if (liked = entry_likeable(entry))
       .neighbours-entry-actions= render 'likes/likes', object: liked
-    - if entry.subject
-      = react_component 'FeedComments', entry_thread(entry)
+    = react_component 'FeedComments', entry_thread(entry)

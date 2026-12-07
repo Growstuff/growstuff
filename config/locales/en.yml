@@ -2508,6 +2508,7 @@ en:
       planting: "%{crop} planting"
       seed: "%{crop} seed packet"
     comment_on:
+      day_update: "%{owner}'s update for %{date}"
       harvest: "%{owner}'s %{crop} harvest"
       job: "%{owner}'s job, %{name}"
       observation: "%{owner}'s note on a %{crop} planting"

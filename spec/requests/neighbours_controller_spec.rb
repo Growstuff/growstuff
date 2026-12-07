@@ -53,18 +53,22 @@ describe NeighboursController do
     end
   end
 
-  describe 'a planting that was commented on' do
-    before do
-      planting = create(:planting, owner: friend, garden: friend.gardens.first, planted_at: Time.zone.today)
-      create(:comment, commentable: planting, body: 'Lovely tomatoes')
-    end
+  describe 'an entry' do
+    before { create(:harvest, owner: friend, harvested_at: Time.zone.today) }
 
-    it 'has the thread of comments' do
+    it 'has a form for comments' do
       get neighbours_path
       expect(response.body).to include('data-react-component="FeedComments"')
     end
+  end
 
-    it 'has the comment in it' do
+  describe 'a day that was commented on' do
+    before do
+      create(:harvest, owner: friend, harvested_at: Time.zone.today)
+      create(:comment, commentable: DayUpdate.from_key(DayUpdate.key(friend.id, Time.zone.today)), body: 'Lovely tomatoes')
+    end
+
+    it 'has the comment' do
       get neighbours_path
       expect(response.body).to include('Lovely tomatoes')
     end
@@ -80,11 +84,13 @@ describe NeighboursController do
   end
 
   describe 'a new comment' do
-    let(:planting) { create(:planting, owner: friend, garden: friend.gardens.first, planted_at: Time.zone.today) }
+    let(:update) { DayUpdate.from_key(DayUpdate.key(friend.id, Time.zone.today)) }
+
+    before { create(:harvest, owner: friend, harvested_at: Time.zone.today) }
 
     it 'shows at once, not when the page was last cached' do
       get neighbours_path
-      create(:comment, commentable: planting, body: 'Just now')
+      create(:comment, commentable: update, body: 'Just now')
       get neighbours_path
       expect(response.body).to include('Just now')
     end
