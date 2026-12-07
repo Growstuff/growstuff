@@ -217,7 +217,7 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
     owner = thing.is_a?(Post) || thing.is_a?(Observation) ? thing.author : thing.owner
     crop = thing.is_a?(Observation) ? thing.planting.crop : (thing.crop if thing.respond_to?(:crop))
     words = { owner: owner.login_name, crop: crop&.name }
-    words[:title] = thing.title if thing.is_a?(Post)
+    words[:subject] = thing.subject if thing.is_a?(Post)
     words[:name] = thing.name if thing.is_a?(Job)
     t("neighbours.comment_on.#{thing.class.name.downcase}", **words)
   end
