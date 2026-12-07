@@ -45,6 +45,28 @@ describe DayUpdate do
     end
   end
 
+  describe '#worth_commenting_on?' do
+    subject(:update) { described_class.from_key(described_class.key(member.id, day)) }
+
+    context 'when they did something that day' do
+      before { create(:planting, owner: member, planted_at: day) }
+
+      it { is_expected.to be_worth_commenting_on }
+    end
+
+    context 'when they did nothing near that day' do
+      before { create(:planting, owner: member, planted_at: day - 10) }
+
+      it { is_expected.not_to be_worth_commenting_on }
+    end
+
+    context 'when it has comments, whatever became of what they did' do
+      before { create(:comment, commentable: update) }
+
+      it { is_expected.to be_worth_commenting_on }
+    end
+  end
+
   describe '#to_s' do
     it 'says whose day it is' do
       expect(described_class.from_key(described_class.key(member.id, day)).to_s).to include(member.login_name)
