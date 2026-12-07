@@ -11,31 +11,31 @@ describe DomesticatedAnimals::PromptDismissalsController do
       sign_in member
     end
 
-    it 'offers to add animals on the member\'s gardens page' do
-      get member_gardens_path(member)
+    it 'offers to add animals on the member\'s profile' do
+      get member_path(member)
       expect(Capybara.string(response.body)).to have_css("#animals-prompt a[href='#{new_domesticated_animal_path}']")
     end
 
     it 'hides the prompt when the member has an animal' do
       create(:domesticated_animal, owner: member)
-      get member_gardens_path(member)
+      get member_path(member)
       expect(Capybara.string(response.body)).to have_no_css('#animals-prompt')
     end
 
-    it 'does not prompt on another member\'s gardens page' do
-      get member_gardens_path(create(:member))
+    it 'does not prompt on another member\'s profile' do
+      get member_path(create(:member))
       expect(Capybara.string(response.body)).to have_no_css('#animals-prompt')
     end
 
     it 'does not prompt visitors' do
       sign_out member
-      get member_gardens_path(member)
+      get member_path(member)
       expect(Capybara.string(response.body)).to have_no_css('#animals-prompt')
     end
 
     it 'remembers dismissal across visits' do
       post animal_prompt_dismissal_path
-      get member_gardens_path(member)
+      get member_path(member)
       expect(Capybara.string(response.body)).to have_no_css('#animals-prompt')
     end
 
@@ -45,9 +45,9 @@ describe DomesticatedAnimals::PromptDismissalsController do
       expect(member.reload).to be_nursery_declined
     end
 
-    it 'returns to the member\'s gardens after dismissal' do
+    it 'returns to the member\'s animals after dismissal' do
       post animal_prompt_dismissal_path
-      expect(response).to redirect_to(member_gardens_path(member))
+      expect(response).to redirect_to(member_path(member, anchor: 'domesticated-animals'))
     end
 
     it 'requires authentication to dismiss' do
@@ -67,7 +67,7 @@ describe DomesticatedAnimals::PromptDismissalsController do
     before { sign_in member }
 
     it 'does not show the prompt' do
-      get member_gardens_path(member)
+      get member_path(member)
       expect(Capybara.string(response.body)).to have_no_css('#animals-prompt')
     end
 
