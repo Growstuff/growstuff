@@ -2501,6 +2501,10 @@ en:
       region:
         feed: Gardeners within 150 km
         posts: From gardeners within 150 km
+    caption:
+      harvest: "%{crop} harvest"
+      planting: "%{crop} planting"
+      seed: "%{crop} seed packet"
     day:
       from: from %{time}
       today: Today · %{date}

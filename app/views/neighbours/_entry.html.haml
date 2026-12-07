@@ -23,6 +23,7 @@
         - images.each do |image|
           = link_to subject_path(image[:link]), class: 'neighbours-polaroid' do
             = image_tag image[:url], alt: ''
+            %span.neighbours-polaroid-caption= image[:caption]
     - if crop_cards.any?
       .neighbours-entry-crops
         - crop_cards.each do |card|
