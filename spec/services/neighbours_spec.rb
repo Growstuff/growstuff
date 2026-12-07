@@ -294,6 +294,20 @@ describe Neighbours do
       expect(items.map { |item| [item.type, item.record] }).to include(['planting_finished', planting])
     end
 
+    it 'has what people observed in their plantings' do
+      observation = create(:observation, planting:, observed_at: Time.zone.local(2026, 10, 12, 9, 30))
+
+      items = neighbours.feed.flat_map(&:updates).flat_map(&:items)
+      expect(items.map { |item| [item.type, item.record] }).to include(['observation', observation])
+    end
+
+    it 'gives an observation to whoever wrote it down' do
+      observation = create(:observation, planting:, author: friend)
+
+      entry = neighbours.feed.flat_map(&:updates).find { |candidate| candidate.items.any? { |item| item.record == observation } }
+      expect(entry.owner).to eq friend
+    end
+
     it 'has seeds that were finished' do
       seed = create(:seed, owner: friend, finished: true, finished_at: Date.new(2026, 10, 5))
 

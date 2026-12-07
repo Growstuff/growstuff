@@ -52,9 +52,11 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
   # Planned and finished jobs, which have a name of their own and no page.
   JOB_TYPES = %w(job job_finished).freeze
   NAMED_TYPES = (JOB_TYPES + %w(garden_layout)).freeze
+  # Things that happened to a planting, which is what they link to.
+  PLANTING_ABOUT = %w(transplant observation).freeze
 
   GROUP_ORDER = %w(planting seed seed_trade harvest transplant planted_out planting_finished seed_finished
-                   job_finished job garden_layout).freeze
+                   observation job_finished job garden_layout).freeze
 
   # The icon that goes with each kind of thing someone did.
   def group_icon(kind)
@@ -66,6 +68,7 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
     when 'planting_finished', 'seed_finished', 'job_finished' then finished_icon
     when 'job' then icon('fas', 'calendar-days')
     when 'garden_layout' then garden_icon
+    when 'observation' then icon('fas', 'eye')
     when 'photo' then photo_icon
     end
   end
@@ -190,7 +193,7 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
   end
 
   def thing_record(item)
-    item.type == 'transplant' ? item.record.planting : item.record
+    PLANTING_ABOUT.include?(item.type) ? item.record.planting : item.record
   end
 
   def thing_name(item)
@@ -202,6 +205,7 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
     record = item.record
     case item.type
     when 'harvest' then harvest_details(record)
+    when 'observation' then observation_kind_label(record.kind).downcase if record.kind
     when 'job' then t('neighbours.group.due', date: l(record.due_date, format: '%-d %b')) if record.due_date
     end
   end
