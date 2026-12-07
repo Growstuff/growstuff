@@ -282,6 +282,39 @@ describe Neighbours do
       end
     end
 
+    describe 'a day that was commented on' do
+      let(:day) { Date.new(2026, 10, 12) }
+      let(:update) { DayUpdate.from_key(DayUpdate.key(friend.id, day)) }
+      let(:entries) { neighbours.feed.flat_map(&:updates) }
+
+      context 'with its things gone' do
+        before { create(:comment, commentable: update) }
+
+        it 'is still in the feed, with nothing in it' do
+          expect(entries.map { |entry| [entry.owner, entry.day, entry.items] }).to eq [[friend, day, []]]
+        end
+      end
+
+      context 'with its things still there' do
+        before do
+          create(:comment, commentable: update)
+          create(:harvest, owner: friend, harvested_at: day)
+        end
+
+        it 'is one entry' do
+          expect(entries.size).to eq 1
+        end
+      end
+
+      context 'when its comments have gone' do
+        before { create(:comment, commentable: update).destroy }
+
+        it 'is not in the feed' do
+          expect(entries).to be_empty
+        end
+      end
+    end
+
     describe 'comments' do
       let(:entry) { neighbours.feed.flat_map(&:updates).find { |candidate| candidate.owner == friend } }
 
