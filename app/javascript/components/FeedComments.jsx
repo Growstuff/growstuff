@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useState} from 'react';
 
 import {postJson} from '../api';
 
@@ -9,23 +9,13 @@ const SHOWN = 2;
 // link to the page for any beyond those, and a box to add one without leaving
 // the feed. `comments` are as CommentsHelper#comment_json draws them, oldest
 // first; `total` is how many there are, which may be more than we were given.
-// `collapsed` is for a photo among others: just a "Comment" button until it is
-// pressed, and the photo's place on the page gets the class "is-open" while it
-// is open, so it can have the room.
-export default function FeedComments({commentableType, commentableId, comments: given, total: givenTotal, allUrl, member, labels, collapsed = false}) {
+export default function FeedComments({commentableType, commentableId, comments: given, total: givenTotal, allUrl, member, labels}) {
   const [comments, setComments] = useState(given);
   const [total, setTotal] = useState(givenTotal);
   const [expanded, setExpanded] = useState(false);
   const [body, setBody] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  const [open, setOpen] = useState(!collapsed);
-  const element = useRef(null);
-
-  useEffect(() => {
-    const place = element.current && element.current.closest('.neighbours-photo');
-    if (place) place.classList.toggle('is-open', collapsed && open);
-  }, [collapsed, open]);
 
   const visible = expanded ? comments : comments.slice(-SHOWN);
   const hidden = comments.length - visible.length;
@@ -56,18 +46,8 @@ export default function FeedComments({commentableType, commentableId, comments: 
     if (event.key === 'Enter' && !event.shiftKey) submit(event);
   }
 
-  if (!open) {
-    return (
-      <div className="feed-comments feed-comments-closed" ref={element}>
-        <button type="button" className="feed-comments-toggle" onClick={() => setOpen(true)}>
-          {total > 0 ? `${labels.comment} (${total})` : labels.comment}
-        </button>
-      </div>
-    );
-  }
-
   return (
-    <div className="feed-comments" ref={element}>
+    <div className="feed-comments">
       {hidden > 0 && (
         <button type="button" className="feed-comments-more" onClick={() => setExpanded(true)}>{labels.earlier}</button>
       )}
@@ -94,7 +74,6 @@ export default function FeedComments({commentableType, commentableId, comments: 
         {member && <img className="feed-comment-avatar" src={member.avatar} alt="" width="32" height="32" />}
         <textarea
           rows="1"
-          autoFocus={collapsed}
           value={body}
           placeholder={labels.placeholder}
           aria-label={labels.placeholder}
