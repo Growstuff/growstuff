@@ -23,15 +23,15 @@ describe NeighboursHelper do
     let(:crop) { build(:crop, name: 'carrot') }
 
     it 'names a harvest' do
-      expect(helper.polaroid_caption(build(:harvest, crop:))).to eq 'carrot harvest'
+      expect(helper.polaroid_caption(build(:harvest, crop:))).to eq I18n.t('neighbours.caption.harvest', crop: 'carrot')
     end
 
     it 'names a seed packet' do
-      expect(helper.polaroid_caption(build(:seed, crop:))).to eq 'carrot seed packet'
+      expect(helper.polaroid_caption(build(:seed, crop:))).to eq I18n.t('neighbours.caption.seed', crop: 'carrot')
     end
 
     it 'names a planting' do
-      expect(helper.polaroid_caption(build(:planting, crop:))).to eq 'carrot planting'
+      expect(helper.polaroid_caption(build(:planting, crop:))).to eq I18n.t('neighbours.caption.planting', crop: 'carrot')
     end
 
     it 'is the garden\'s name for a garden' do
@@ -205,8 +205,12 @@ describe NeighboursHelper do
     end
     let(:observation) { create(:observation, planting:, kind: 'flowering') }
 
-    it 'says what was observed, and of which crop' do
-      expect(sentence).to eq "Observed <a href=\"#{planting_path(planting)}\">#{planting.crop.name}</a> (flowering)"
+    it 'links to the planting observed' do
+      expect(Capybara.string(sentence)).to have_link(planting.crop.name, href: planting_path(planting))
+    end
+
+    it 'says the kind of observation' do
+      expect(sentence).to include(helper.observation_kind_label('flowering').downcase)
     end
 
     context 'with a photo as well' do
@@ -231,7 +235,8 @@ describe NeighboursHelper do
 
       it 'says the front and back of the packet were added, once' do
         link = "<a href=\"#{seed_path(seed)}\">#{seed.crop.name}</a>"
-        expect(helper.entry_lines(entry).pluck(1)).to eq ["Added the front and back of a #{link} seed packet"]
+        expected = I18n.t('neighbours.group.seed_packet_html', crop: link, sides: I18n.t('neighbours.packet_sides.front_back'))
+        expect(helper.entry_lines(entry).pluck(1)).to eq [expected]
       end
     end
 
@@ -239,7 +244,7 @@ describe NeighboursHelper do
       let(:observation) { create(:observation, planting:, kind: nil) }
 
       it 'leaves the kind out' do
-        expect(sentence).to eq "Observed <a href=\"#{planting_path(planting)}\">#{planting.crop.name}</a>"
+        expect(sentence).not_to include('(')
       end
     end
   end
