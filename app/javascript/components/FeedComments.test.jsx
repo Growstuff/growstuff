@@ -4,7 +4,7 @@ import {afterEach, describe, expect, it, vi} from 'vitest';
 
 import FeedComments from './FeedComments';
 
-const labels = {earlier: 'View earlier comments', all: 'View all comments', placeholder: 'Write a comment', post: 'Post', error: 'Could not post'};
+const labels = {comment: 'Comment', earlier: 'View earlier comments', all: 'View all comments', placeholder: 'Write a comment', post: 'Post', error: 'Could not post'};
 const member = {name: 'Robin', avatar: '/robin.png'};
 
 function comment(id, text) {
@@ -26,6 +26,34 @@ function stubReply(ok, status, data) {
 
 describe('FeedComments', () => {
   afterEach(() => vi.unstubAllGlobals());
+
+  describe('collapsed', () => {
+    it('is only a button at first', () => {
+      thread({collapsed: true, comments: [comment(1, 'one')], total: 1});
+      expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    });
+
+    it('says how many comments there are', () => {
+      thread({collapsed: true, comments: [comment(1, 'one')], total: 1});
+      expect(screen.getByRole('button', {name: 'Comment (1)'})).toBeInTheDocument();
+    });
+
+    it('opens the thread when pressed', async () => {
+      thread({collapsed: true, comments: [comment(1, 'one')], total: 1});
+      await userEvent.click(screen.getByRole('button', {name: 'Comment (1)'}));
+      expect(screen.getByRole('textbox')).toBeInTheDocument();
+    });
+
+    it('gives its place on the page the room while it is open', async () => {
+      const {container} = render(
+        <div className="neighbours-photo">
+          <FeedComments commentableType="Photo" commentableId={3} comments={[]} total={0} allUrl="/photos/3" member={member} labels={labels} collapsed />
+        </div>,
+      );
+      await userEvent.click(screen.getByRole('button', {name: 'Comment'}));
+      expect(container.firstChild).toHaveClass('is-open');
+    });
+  });
 
   it('shows the latest two comments', () => {
     thread({comments: [comment(1, 'one'), comment(2, 'two'), comment(3, 'three')], total: 3});
