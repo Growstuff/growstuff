@@ -80,6 +80,36 @@ describe DomesticatedAnimalsController do
       expect(member.domesticated_animals.pluck(:name)).to eq ['Henrietta']
     end
 
+    context 'when saving what an animal is kept for' do
+      let(:goat) { attributes.merge(category: 'goat', species: 'Capra hircus', meat_animal: '1', dairy_animal: '1') }
+
+      it 'saves a meat animal' do
+        post domesticated_animals_path, params: { domesticated_animal: goat }
+        expect(member.domesticated_animals.last).to be_meat_animal
+      end
+
+      it 'saves a dairy animal' do
+        post domesticated_animals_path, params: { domesticated_animal: goat }
+        expect(member.domesticated_animals.last).to be_dairy_animal
+      end
+
+      it 'does not save a meat animal for a dog' do
+        post domesticated_animals_path, params: { domesticated_animal: goat.merge(category: 'dog') }
+        expect(member.domesticated_animals.last).not_to be_meat_animal
+      end
+
+      it 'does not save a dairy animal for a kind that is not milked' do
+        post domesticated_animals_path, params: { domesticated_animal: goat.merge(category: 'chicken') }
+        expect(member.domesticated_animals.last).not_to be_dairy_animal
+      end
+    end
+
+    it 'says on its page what an animal is kept for' do
+      animal.update!(meat_animal: true)
+      get domesticated_animal_path(animal)
+      expect(Capybara.string(response.body)).to have_css('dd', text: I18n.t('domesticated_animals.uses.meat').upcase_first)
+    end
+
     it 'shows the animal' do
       get domesticated_animal_path(animal)
       expect(response).to have_http_status(:ok)

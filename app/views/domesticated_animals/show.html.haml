@@ -34,6 +34,9 @@
                 = l(value)
               - else
                 = value
+        - if (uses = animal_uses(animal)).present?
+          %dt= t('domesticated_animals.fields.uses')
+          %dd= uses
         - if animal.description.present?
           %p= animal.description
   %section#photos
