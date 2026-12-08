@@ -85,6 +85,11 @@ describe DomesticatedAnimalsController do
       expect(response).to have_http_status(:ok)
     end
 
+    it 'links the animal back to its owner\'s animals in the breadcrumbs' do
+      get domesticated_animal_path(animal)
+      expect(Capybara.string(response.body)).to have_css(".breadcrumb a[href='#{member_domesticated_animals_path(member)}']")
+    end
+
     context 'when listing a member\'s animals' do
       let(:other) { create(:member) }
 
