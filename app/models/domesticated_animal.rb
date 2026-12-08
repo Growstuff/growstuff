@@ -23,6 +23,13 @@ class DomesticatedAnimal < ApplicationRecord
 
   normalizes :biological_sex, with: ->(value) { value.presence }
   normalizes :alignment, with: ->(value) { value.presence }
+  # The kinds of animal that are milked.
+  DAIRY_CATEGORIES = %w(goat cattle sheep).freeze
+  # Kept as company, not for meat.
+  COMPANION_CATEGORIES = %w(dog cat).freeze
+
+  before_validation :clear_uses_that_do_not_apply
+
   validates :name, :species, presence: true
   validates :name, :species, :description, length: { maximum: 255 }
   validate :death_not_before_birth
@@ -31,7 +38,22 @@ class DomesticatedAnimal < ApplicationRecord
     name
   end
 
+  def dairy_category?
+    DAIRY_CATEGORIES.include?(category)
+  end
+
+  def meat_category?
+    COMPANION_CATEGORIES.exclude?(category)
+  end
+
   private
+
+  # Dairy only means something for the kinds that are milked, and meat is not offered for cats and dogs, so
+  # each is cleared for any other kind.
+  def clear_uses_that_do_not_apply
+    self.dairy_animal = false unless dairy_category?
+    self.meat_animal = false unless meat_category?
+  end
 
   def death_not_before_birth
     return unless date_of_birth && date_of_death && date_of_death < date_of_birth
