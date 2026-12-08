@@ -28,7 +28,7 @@ describe DomesticatedAnimalsController do
     it 'does not include animals in member stats' do
       create_list(:domesticated_animal, 2, owner: member)
       get member_path(member)
-      expect(Capybara.string(response.body)).to have_no_css('#stats-collapse a[href$="#domesticated-animals"]')
+      expect(Capybara.string(response.body)).to have_no_css("#stats-collapse a[href='#{member_domesticated_animals_path(member)}']")
     end
 
     it 'does not offer animals in job suggestions' do
@@ -247,29 +247,22 @@ describe DomesticatedAnimalsController do
       end
     end
 
-    it 'shows animals below activity on the member profile' do
-      animal
-      create(:job, owner: member)
-      get member_path(member)
-      expect(Capybara.string(response.body)).to have_css('#content .row:has(#activity) + #domesticated-animals')
-    end
-
     context 'with animal stats' do
       it 'links to the animals section for two animals' do
         create_list(:domesticated_animal, 2, owner: member)
         get member_path(member)
-        expect(Capybara.string(response.body)).to have_css('#stats-collapse a[href$="#domesticated-animals"]')
+        expect(Capybara.string(response.body)).to have_css("#stats-collapse a[href='#{member_domesticated_animals_path(member)}']")
       end
 
       it 'omits the animal entry for one animal' do
         animal
         get member_path(member)
-        expect(Capybara.string(response.body)).to have_no_css('#stats-collapse a[href$="#domesticated-animals"]')
+        expect(Capybara.string(response.body)).to have_no_css("#stats-collapse a[href='#{member_domesticated_animals_path(member)}']")
       end
 
       it 'omits the animal entry without animals' do
         get member_path(member)
-        expect(Capybara.string(response.body)).to have_no_css('#stats-collapse a[href$="#domesticated-animals"]')
+        expect(Capybara.string(response.body)).to have_no_css("#stats-collapse a[href='#{member_domesticated_animals_path(member)}']")
       end
     end
 
