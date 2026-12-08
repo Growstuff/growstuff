@@ -20,10 +20,25 @@ const SOURCE_TILES = [
   {key: 'other', icon: 'question', name: 'Somewhere else, or not sure'},
 ];
 
+// The plantings of a crop, or of any variety of it: a planting says which crops it is a kind of.
+const plantingsOf = (crop, list) => list.filter((candidate) => (candidate.crop.ancestor_ids || [candidate.crop.id]).includes(crop.id));
+
 const ACTIONS = {
   harvest: {title: 'What did you harvest?', hint: 'These are your plantings. Choose the one you harvested from, or Something else for anything not listed.', elseTitle: 'What else did you harvest?', Dialog: RecordHarvestModal},
   seeds: {title: 'Which plant are you saving seeds from?', hint: 'Choose the plant you saved the seeds from.', elseTitle: 'Which seeds are you adding?', Dialog: SaveSeedsModal},
 };
+
+// One of the plantings to choose from: its photo, the crop, the garden and whether it is ready.
+function PlantingTile({candidate, onChoose}) {
+  return (
+    <button type="button" className="planting-tile" onClick={() => onChoose(candidate)}>
+      {candidate.thumbnail && <img src={candidate.thumbnail} alt="" className="planting-tile-photo" />}
+      <span className="planting-tile-name">{candidate.crop.name}</span>
+      {candidate.garden && <span className="planting-tile-garden">{candidate.garden}</span>}
+      {candidate.ready && <span className="badge text-bg-success">ready</span>}
+    </button>
+  );
+}
 
 // Asks which of your plantings you mean (or, for seeds, where they came from),
 // then opens the usual dialog (recording a harvest, or saving seeds); once
@@ -40,6 +55,7 @@ export default function PlantingFlow({action, plantings: all, crop: knownCrop, o
   const [fromPlanting, setFromPlanting] = useState(false); // seeds: yes, they were saved from one of the plantings
   const [source, setSource] = useState(null); // seeds: where the ones that were not saved from a plant came from
   const [chosenCrop, setCrop] = useState(null); // the crop chosen with no planting
+  const [searched, setSearched] = useState(null); // a harvest: the crop searched for, while choosing which of its plantings
   const crop = chosenCrop || (somethingElse ? knownCrop : null);
   const {title, hint, elseTitle, Dialog} = ACTIONS[action];
 
@@ -56,6 +72,9 @@ export default function PlantingFlow({action, plantings: all, crop: knownCrop, o
   const choose = somethingElse ? 'Which crop?' : 'Which plant?';
   const lead = action === 'seeds' ? ['Where from?', choose] : [choose];
   const stepsBefore = (current) => <Steps steps={[...lead, ...(Dialog.STEPS || [])]} current={current} />;
+  const searchedPlantings = searched ? plantingsOf(searched, plantings) : [];
+  // A crop with none of their plantings goes straight to the harvest; one with some asks which first.
+  const chooseSearched = (chosen) => (plantingsOf(chosen, plantings).length === 0 ? setCrop(chosen) : setSearched(chosen));
   const askingSource = action === 'seeds' && !fromPlanting && !somethingElse; // seeds start with: from a plant of yours?
 
   return (
@@ -82,10 +101,15 @@ export default function PlantingFlow({action, plantings: all, crop: knownCrop, o
           </div>
         </Modal>
       )}
-      {!askingSource && !planting && !somethingElse && !crop && (
+      {!askingSource && !planting && !somethingElse && !crop && !searched && (
         <Modal title={title} titleId={`${action}-picker-title`} onClose={onClose}>
           <div className="modal-body">
             {stepsBefore(lead.length)}
+            {action === 'harvest' && !knownCrop && (
+              <div className="mb-4">
+                <CropPicker id="harvest-crop" label="Which crop did you harvest?" onChoose={chooseSearched} />
+              </div>
+            )}
             {plantings.length === 0 && <p>You have nothing growing yet.</p>}
             {plantings.length > 0 && <p>{hint}</p>}
             <fieldset className={`planting-tiles${plantings.length > BIG_TILES ? ' planting-tiles-small' : ''}`}>
@@ -96,23 +120,34 @@ export default function PlantingFlow({action, plantings: all, crop: knownCrop, o
                   <span className="planting-tile-name">Something else</span>
                 </button>
               )}
-              {plantings.map((candidate) => (
-                <button
-                  key={candidate.id}
-                  type="button"
-                  className="planting-tile"
-                  onClick={() => setPlanting(candidate)}
-                >
-                  {candidate.thumbnail && <img src={candidate.thumbnail} alt="" className="planting-tile-photo" />}
-                  <span className="planting-tile-name">{candidate.crop.name}</span>
-                  {candidate.garden && <span className="planting-tile-garden">{candidate.garden}</span>}
-                  {candidate.ready && <span className="badge text-bg-success">ready</span>}
-                </button>
-              ))}
+              {plantings.map((candidate) => <PlantingTile key={candidate.id} candidate={candidate} onChoose={setPlanting} />)}
             </fieldset>
           </div>
           <div className="modal-footer">
             {action === 'seeds' && <button type="button" className="btn btn-link" onClick={() => setFromPlanting(false)}>Back</button>}
+            <button type="button" className="btn btn-link" onClick={onClose}>Cancel</button>
+          </div>
+        </Modal>
+      )}
+      {searched && !crop && !planting && (
+        <Modal title={`Which ${searched.name} did you harvest?`} titleId="harvest-searched-title" onClose={onClose}>
+          <div className="modal-body">
+            {stepsBefore(lead.length)}
+            <div className="mb-4">
+              <CropPicker id="harvest-searched-crop" label="Not the right crop? Search for another" autoFocus={false} onChoose={chooseSearched} />
+            </div>
+            <p>These are your plantings of {searched.name}, including its varieties. Choose the one you harvested from, or None of these if it is not one of them.</p>
+            <fieldset className={`planting-tiles${searchedPlantings.length > BIG_TILES ? ' planting-tiles-small' : ''}`}>
+              <legend className="visually-hidden">Your plantings of {searched.name}</legend>
+              <button type="button" className="planting-tile planting-tile-other" onClick={() => setCrop(searched)}>
+                <i className="fas fa-plus planting-tile-photo" aria-hidden="true" />
+                <span className="planting-tile-name">None of these</span>
+              </button>
+              {searchedPlantings.map((candidate) => <PlantingTile key={candidate.id} candidate={candidate} onChoose={setPlanting} />)}
+            </fieldset>
+          </div>
+          <div className="modal-footer">
+            <button type="button" className="btn btn-link" onClick={() => setSearched(null)}>Back</button>
             <button type="button" className="btn btn-link" onClick={onClose}>Cancel</button>
           </div>
         </Modal>
