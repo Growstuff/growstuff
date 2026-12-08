@@ -43,4 +43,16 @@ module DomesticatedAnimalsHelper
       title: t('domesticated_animals.weight.modal_title', animal: animal.name), labels:,
       units: AnimalWeight::UNITS, default_unit: default_weight_unit(animal) }
   end
+
+  # Animals under their group, then their kind: [[group, [[category, animals]]]], leaving out what the member has none of.
+  # The kinds in a group are in the order the groups list them, and the animals of a kind in the order given.
+  def grouped_animals(animals)
+    by_group = animals.group_by(&:group)
+    order = DomesticatedAnimal::GROUPS.values.flatten
+    DomesticatedAnimal::GROUPS.keys.filter_map do |group|
+      next unless by_group[group]
+
+      [group, by_group[group].group_by(&:category).sort_by { |category, _animals| order.index(category) }]
+    end
+  end
 end

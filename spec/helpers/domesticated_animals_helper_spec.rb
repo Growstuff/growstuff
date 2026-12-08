@@ -95,4 +95,42 @@ describe DomesticatedAnimalsHelper do
       it { is_expected.to eq 'g' }
     end
   end
+
+  describe '#grouped_animals' do
+    subject(:groups) { helper.grouped_animals(animals) }
+
+    let(:animals) do
+      [build(:domesticated_animal, name: 'Dot', category: 'dog'), build(:domesticated_animal, name: 'Clucky', category: 'chicken'),
+       build(:domesticated_animal, name: 'Daisy', category: 'duck'), build(:domesticated_animal, name: 'Bok', category: 'chicken')]
+    end
+
+    it 'lists the groups that have animals, in order' do
+      expect(groups.map(&:first)).to eq %w(birds companion_animals)
+    end
+
+    it 'lists the kinds in a group in the order of the group' do
+      expect(groups.first.last.map(&:first)).to eq %w(chicken duck)
+    end
+
+    it 'keeps the animals of a kind together, in the order given' do
+      expect(groups.first.last.first.last.map(&:name)).to eq %w(Clucky Bok)
+    end
+
+    context 'with a rabbit kept for meat' do
+      let(:animals) do
+        [build(:domesticated_animal, name: 'Stew', category: 'rabbit', meat_animal: true), build(:domesticated_animal, category: 'dog')]
+      end
+
+      it 'lists it as a farm animal, not a companion animal' do
+        kinds = groups.to_h { |group, group_kinds| [group, group_kinds.map(&:first)] }
+        expect(kinds).to eq('farm_animals' => %w(rabbit), 'companion_animals' => %w(dog))
+      end
+    end
+
+    context 'without animals' do
+      let(:animals) { [] }
+
+      it { is_expected.to be_empty }
+    end
+  end
 end

@@ -28,6 +28,14 @@ class DomesticatedAnimal < ApplicationRecord
   DAIRY_CATEGORIES = %w(goat cattle sheep).freeze
   # The kinds of animal that are kept for wool, fleece, mohair or angora.
   FIBRE_CATEGORIES = %w(sheep alpaca llama goat rabbit).freeze
+  # The headings a member's animals are listed under, each with its kinds of animal in the order to list them. Every
+  # category is in one group, though a meat animal is never listed under companion animals: see #group.
+  GROUPS = {
+    'birds'             => %w(chicken duck goose turkey quail guinea_fowl pigeon),
+    'farm_animals'      => %w(cattle sheep goat pig horse donkey alpaca llama),
+    'companion_animals' => %w(dog cat rabbit guinea_pig ferret),
+    'other'             => %w(other)
+  }.freeze
   # Kept as company, not for meat.
   COMPANION_CATEGORIES = %w(dog cat).freeze
 
@@ -39,6 +47,12 @@ class DomesticatedAnimal < ApplicationRecord
 
   def to_s
     name
+  end
+
+  # The heading to list it under. An animal kept for meat is livestock, whatever kind it is.
+  def group
+    default = GROUPS.find { |_group, categories| categories.include?(category) }.first
+    default == 'companion_animals' && meat_animal? ? 'farm_animals' : default
   end
 
   def dairy_category?
