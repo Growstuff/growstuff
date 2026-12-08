@@ -14,25 +14,28 @@
       - if can?(:update, animal)
         = link_to t('domesticated_animals.edit'), edit_domesticated_animal_path(animal),
                   class: 'btn btn-sm section-add'
-    %dl
-      - %i(species category alignment biological_sex date_of_birth date_of_death).each do |field|
-        - value = animal.public_send(field)
-        - next if value.blank?
+    .animal-profile
+      = image_tag animal_photo_url(animal), alt: '', class: 'animal-profile-photo'
+      .animal-profile-details
+        %dl
+          - %i(species category alignment biological_sex date_of_birth date_of_death).each do |field|
+            - value = animal.public_send(field)
+            - next if value.blank?
 
-        %dt= t("domesticated_animals.fields.#{field}")
-        %dd
-          - if field == :category
-            = t("domesticated_animals.categories.#{value}")
-          - elsif field == :alignment
-            = t("domesticated_animals.alignments.#{value}")
-          - elsif field == :biological_sex
-            = t("domesticated_animals.sexes.#{value}")
-          - elsif value.is_a?(Date)
-            = l(value)
-          - else
-            = value
-    - if animal.description.present?
-      %p= animal.description
+            %dt= t("domesticated_animals.fields.#{field}")
+            %dd
+              - if field == :category
+                = t("domesticated_animals.categories.#{value}")
+              - elsif field == :alignment
+                = t("domesticated_animals.alignments.#{value}")
+              - elsif field == :biological_sex
+                = t("domesticated_animals.sexes.#{value}")
+              - elsif value.is_a?(Date)
+                = l(value)
+              - else
+                = value
+        - if animal.description.present?
+          %p= animal.description
   %section#photos
     .section-header
       %h2= t('domesticated_animals.photos')

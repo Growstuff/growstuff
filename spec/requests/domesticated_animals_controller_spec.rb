@@ -85,6 +85,11 @@ describe DomesticatedAnimalsController do
       expect(response).to have_http_status(:ok)
     end
 
+    it 'shows a drawing of its kind of animal when it has no photo' do
+      get domesticated_animal_path(animal)
+      expect(Capybara.string(response.body)).to have_css("img.animal-profile-photo[src*='animals/chicken']")
+    end
+
     it 'links the animal back to its owner\'s animals in the breadcrumbs' do
       get domesticated_animal_path(animal)
       expect(Capybara.string(response.body)).to have_css(".breadcrumb a[href='#{member_domesticated_animals_path(member)}']")
