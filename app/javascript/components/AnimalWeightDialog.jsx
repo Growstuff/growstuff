@@ -1,9 +1,8 @@
 import React, {useState} from 'react';
 
 import {csrfToken} from '../api';
-import {daysBefore, localToday} from '../dates';
 import Modal from './Modal';
-import WhenPicker from './WhenPicker';
+import WhenPicker, {useWhen} from './WhenPicker';
 
 // Recording what an animal weighs, as a dialog over its page: when it was weighed (the same Today, Yesterday or
 // Enter date choice as recording a harvest) and what it weighed. Posts as an ordinary form to `url`, which sends
@@ -11,14 +10,9 @@ import WhenPicker from './WhenPicker';
 // it takes, the first being the one to offer.
 export default function AnimalWeightDialog({url, label, title, labels, units, default_unit: defaultUnit}) {
   const [opened, setOpened] = useState(false);
-  const today = localToday();
-  const [when, setWhen] = useState('today');
-  const [customDate, setCustomDate] = useState(today);
+  const {date: weighedOn, inFuture, picker} = useWhen();
   const [quantity, setQuantity] = useState('');
   const [unit, setUnit] = useState(defaultUnit || units[0]);
-
-  const weighedOn = {today, yesterday: daysBefore(today, 1), other: customDate}[when];
-  const inFuture = weighedOn > today;
 
   const close = () => setOpened(false);
 
@@ -34,12 +28,7 @@ export default function AnimalWeightDialog({url, label, title, labels, units, de
               <WhenPicker
                 id="animal-weight"
                 legend={labels.when}
-                when={when}
-                onWhen={setWhen}
-                date={customDate}
-                onDate={(event) => setCustomDate(event.target.value)}
-                max={today}
-                hint={weighedOn}
+                {...picker}
               />
               {inFuture && <p className="text-danger small mt-2 mb-0" role="alert">{labels.future}</p>}
               <div className="row mt-3">

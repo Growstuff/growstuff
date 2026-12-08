@@ -248,3 +248,53 @@ describe 'Animal weight' do
     end
   end
 end
+
+describe 'Animal eggs' do
+  include_context 'signed in member'
+
+  let(:animal) { create(:domesticated_animal, owner: member, category: 'chicken', lays_eggs: true) }
+
+  before { Feature.find(:domesticated_animals).enable_member(member) }
+
+  context 'when recording eggs' do
+    before do
+      visit domesticated_animal_path(animal)
+      click_button I18n.t('domesticated_animals.eggs.record')
+      within('[role="dialog"]') do
+        find('.pill-choice', text: 'Yesterday').click
+        fill_in 'animal_egg[quantity]', with: '2'
+        click_button I18n.t('domesticated_animals.eggs.save')
+      end
+    end
+
+    it 'lists the eggs' do
+      expect(page).to have_css('#eggs tbody tr', text: '2')
+    end
+  end
+
+  context 'when the animal does not lay eggs' do
+    let(:animal) { create(:domesticated_animal, owner: member, category: 'cat') }
+
+    before { visit domesticated_animal_path(animal) }
+
+    it 'does not offer to record eggs' do
+      expect(page).to have_no_button(I18n.t('domesticated_animals.eggs.record'))
+    end
+
+    it 'has no eggs section' do
+      expect(page).to have_no_css('#eggs')
+    end
+  end
+
+  context 'with recorded eggs' do
+    before do
+      create(:animal_egg, domesticated_animal: animal)
+      visit domesticated_animal_path(animal)
+      accept_confirm { click_button I18n.t('domesticated_animals.eggs.delete') }
+    end
+
+    it 'removes them' do
+      expect(page).to have_no_css('#eggs tbody tr')
+    end
+  end
+end

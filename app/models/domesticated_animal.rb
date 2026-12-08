@@ -7,6 +7,7 @@ class DomesticatedAnimal < ApplicationRecord
   belongs_to :owner, class_name: 'Member', inverse_of: :domesticated_animals
   has_many :animal_tags, dependent: :delete_all
   has_many :weights, class_name: 'AnimalWeight', dependent: :delete_all, inverse_of: :domesticated_animal
+  has_many :eggs, class_name: 'AnimalEgg', dependent: :delete_all, inverse_of: :domesticated_animal
   has_many :posts, through: :animal_tags, source: :taggable, source_type: 'Post'
 
   default_scope { joins(:owner).merge(Member.kept) }

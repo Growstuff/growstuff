@@ -10,6 +10,7 @@ Rails.application.routes.draw do
   resources :plant_parts
   resources :domesticated_animals, except: :index do
     resources :weights, only: %i(create destroy), controller: 'domesticated_animals/weights'
+    resources :eggs, only: %i(create destroy), controller: 'domesticated_animals/eggs'
   end
   resource :animal_prompt_dismissal, only: :create, controller: 'domesticated_animals/prompt_dismissals'
 

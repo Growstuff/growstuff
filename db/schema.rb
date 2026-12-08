@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_000500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_000600) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -65,6 +65,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_000500) do
     t.index ["crop_id"], name: "index_alternate_names_on_crop_id"
     t.index ["language"], name: "index_alternate_names_on_language"
     t.index ["normalised_name"], name: "index_alternate_names_on_normalised_name", opclass: :gin_trgm_ops, using: :gin
+  end
+
+  create_table "animal_eggs", force: :cascade do |t|
+    t.bigint "domesticated_animal_id", null: false
+    t.date "laid_on", null: false
+    t.integer "quantity", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["domesticated_animal_id", "laid_on"], name: "index_animal_eggs_on_domesticated_animal_id_and_laid_on", unique: true
   end
 
   create_table "animal_tags", force: :cascade do |t|
@@ -1481,6 +1490,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_000500) do
   add_foreign_key "account_deletion_confirmations", "members"
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "animal_eggs", "domesticated_animals"
   add_foreign_key "animal_tags", "domesticated_animals"
   add_foreign_key "animal_weights", "domesticated_animals"
   add_foreign_key "blocks", "members", column: "blocked_id"
