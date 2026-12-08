@@ -26,4 +26,17 @@ describe HomeHelper do
       expect(helper.ago_in_words(3.hours.ago)).to eq 'about 3 hours ago'
     end
   end
+
+  describe '#planting_picker_props' do
+    subject(:props) { helper.planting_picker_props(dashboard) }
+
+    let(:tomato) { create(:crop, name: 'tomato') }
+    let(:heirloom) { create(:crop, name: 'heirloom tomato', parent: tomato) }
+    let(:planting) { create(:planting, crop: heirloom) }
+    let(:dashboard) { instance_double(MemberDashboard, harvest_choices: [planting], ready: []) }
+
+    it 'says which crops the planting is a kind of, nearest first' do
+      expect(props.first[:crop][:ancestor_ids]).to eq [heirloom.id, tomato.id]
+    end
+  end
 end
