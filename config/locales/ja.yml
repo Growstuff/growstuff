@@ -2496,15 +2496,10 @@ ja:
         <p>私たちは <a href="http://daringfireball.net/projects/markdown/syntax/">Markdown</a> 構文を使用します。これは、単純な強調 (太字と斜体) からリンク、画像などまで、かなり幅広いオプションを提供します。私たちは、正しい構文を生成するのに役立つツールバーをインストールしたいと考えていますが、それまでの間、私たちが提供できるのは上にリンクされているかなり技術的なドキュメントだけになると思います。</p>
         <h2>今後の機能</h2>
         <h3>どのような機能が計画されているかはどこで確認できますか?</h3>
-        <p>当社のソフトウェア開発者は Pivotal Tracker と呼ばれる追跡ツールを使用しています。当社のツールは <a href="http://tracker.growstuff.org">http://tracker.growstuff.org/</a> でご覧いただけます。これにより、現在どのような機能に取り組んでいるか、またすぐに取り組む予定であるかがわかります。</p>
-        <p>Pivotal Tracker のインターフェイスには、次の 3 つの情報列が表示されます。</p>
-        <ul>
-        <li>「現在」セクションには、現在取り組んでいる機能 (「ストーリー」と呼ばれる) が表示されます。</li>
-        <li>「Backlog」では、近い将来に取り組む予定のストーリーを表示します。</li>
-        <li>「Icebox」には、やりたいことは決まっているものの、まだ期限が決まっていないストーリーが含まれています。</li>
-        </ul>
+        <p>当社のソフトウェア開発者は GitHub Issues を使用しています。課題は <a href="https://github.com/Growstuff/growstuff/issues">https://github.com/Growstuff/growstuff/issues</a> でご覧いただけます。これにより、現在どのような機能に取り組んでいるか、またすぐに取り組む予定であるかがわかります。</p>
+        <p>未解決および解決済みの課題を閲覧し、ラベルを使って興味のある機能やバグ報告を探すことができます。</p>
         <h3>見たい機能はどこで提案できますか?</h3>
-        <p>まず <a href="http://tracker.growstuff.org/">tracker</a> をチェックして (上記を参照)、それがすでに計画していることや話し合っていることであるかどうかを確認することをお勧めします。それが完了したら、まだ計画されていない場合、または他にコメントしたい場合は、<a href="/forums/growstuff-feedback-support">フィードバック&amp;サポートフォーラム</a>に提案を投稿できます。</p>
+        <p>まず <a href="https://github.com/Growstuff/growstuff/issues">GitHub Issues</a> をチェックして (上記を参照)、それがすでに計画していることや話し合っていることであるかどうかを確認することをお勧めします。それが完了したら、まだ計画されていない場合、または他にコメントしたい場合は、<a href="/forums/growstuff-feedback-support">フィードバック&amp;サポートフォーラム</a>に提案を投稿できます。</p>
         <h2>開発者とAPI</h2>
         <h3>Growstuff API はありますか?</h3>
         <p>私たちのサイトはまだ急速に変化しているため、現時点では公式 API はありません。ただし、データの一部は JSON フィードや RSS フィードを介して公開されており、変更される可能性があることを理解した上で、自由に操作してください。 <a href="https://github.com/Growstuff/growstuff/wiki/API">API ドキュメントは wiki</a> で見つけることができます。</p>
@@ -2522,10 +2517,10 @@ ja:
         <p>Growstuff のソフトウェアもボランティア開発者の協力を得て構築されています。あなたがプログラマーであるか、コーディング方法を学びたいのであれば、ぜひ参加してください。経験問わず、どなたでも大歓迎です。</p>
         <p>また、作物データベースを管理するボランティアの作物管理者や、フォーラムの円滑な運営を支援するモデレーターもいます。これらは通常、最も活動的で役立つメンバーの中から選ばれます。</p>
         <h3>コーダーとして参加するにはどうすればよいですか?</h3>
-        <p>まず、<a href="https://github.com/Growstuff/growstuff/wiki/">wiki</a>、<a href="http://github.com/Growstuff/growstuff">GitHub</a>、<a href="http://tracker.growstuff.org">tracker</a> のコードをチェックして、私たちがどのように機能するかを理解してください。</p>
+        <p>まず、<a href="https://github.com/Growstuff/growstuff/wiki/">wiki</a>、<a href="http://github.com/Growstuff/growstuff">GitHub</a> のコード、<a href="https://github.com/Growstuff/growstuff/issues">GitHub Issues</a> をチェックして、私たちがどのように機能するかを理解してください。</p>
         <p>参加したい場合は、<a href="http://lists.growstuff.org/mailman/listinfo/discuss">ディスカッションメーリングリスト</a>に参加してください。</p>
         <h3>私のコーディングスキルは錆びているか、存在しません。まだ参加できますか?</h3>
-        <p>もちろん！私たちは、新しいプログラマー、しばらくコーディングをしていない人、または初めて私たちのプラットフォーム (Ruby on Rails) を学習している人を指導するのが大好きです。私たちはペア プログラミングで作業しており、タイプミスや HTML タグの修正などの簡単な作業から始めて、簡単なストーリーを始めることができます (いくつかの例については、<a href="http://tracker.growstuff.org">tracker</a> の「easy」タグを確認してください)。</p>
+        <p>もちろん！私たちは、新しいプログラマー、しばらくコーディングをしていない人、または初めて私たちのプラットフォーム (Ruby on Rails) を学習している人を指導するのが大好きです。私たちはペア プログラミングで作業しており、タイプミスや HTML タグの修正などの簡単な作業から始めて、簡単なストーリーを始めることができます (いくつかの例については、<a href="https://github.com/Growstuff/growstuff/issues">GitHub Issues</a> の「easy」タグを確認してください)。</p>
         <h3>Growstuff についての情報を広めるにはどうすればよいですか?</h3>
         <p>何よりもまず、友達に伝えて、参加するよう招待してください。私たちはスパム行為をしたくないので、あなたのアドレス帳をスクレイピングしたり、Facebook の最新情報を自動的に投稿したり、あなたに代わってツイートしたりすることは決してありません。でも、あなたが自分の言葉で人々に伝えてくれたら本当に嬉しいです。</p>
         <p>オンラインで情報を広める場所: Facebook、Twitter、その他のソーシャル メディア。自分のブログやウェブサイト。あなたが参加しているガーデニングや持続可能性のフォーラム。</p>
