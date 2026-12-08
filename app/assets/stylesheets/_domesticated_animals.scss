@@ -16,3 +16,26 @@
     background: $white;
   }
 }
+
+// A member's animals as cards of one size, whatever shape their photos are.
+.animal-card {
+  overflow: hidden;
+
+  .animal-card-photo img {
+    object-fit: cover;
+  }
+
+  // Stands in for a photo, so a card with none lines up with the rest.
+  .animal-card-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    color: $green;
+    background: #e4efdc;
+  }
+
+  .card-body h3 a {
+    text-decoration: none;
+  }
+}
