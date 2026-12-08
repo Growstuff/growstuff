@@ -46,7 +46,7 @@ class DomesticatedAnimalsController < ApplicationController
 
   def destroy
     @domesticated_animal.destroy
-    respond_with @domesticated_animal, location: member_path(@domesticated_animal.owner)
+    respond_with @domesticated_animal, location: member_domesticated_animals_path(@domesticated_animal.owner)
   end
 
   private

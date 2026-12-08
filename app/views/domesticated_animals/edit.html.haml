@@ -1,3 +1,5 @@
 - content_for :title, t('domesticated_animals.edit')
 %h1= t('domesticated_animals.edit')
 = render 'form'
+- if can?(:destroy, @domesticated_animal)
+  = render 'delete', animal: @domesticated_animal
