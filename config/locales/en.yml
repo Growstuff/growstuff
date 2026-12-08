@@ -121,6 +121,7 @@ en:
     errors:
       messages:
         before_birth: cannot be before the date of birth
+        in_the_future: cannot be in the future
         bed_position_incomplete: must have both a column and a row, or neither
         bed_position_off_grid: would put this plant outside the bed
         calculate_crop_failed: failed to calculate crop

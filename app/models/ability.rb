@@ -135,6 +135,7 @@ class Ability
     if Feature.enabled?(:domesticated_animals, member)
       can :create, DomesticatedAnimal
       can %i(update destroy), DomesticatedAnimal, owner_id: member.id
+      can %i(create update destroy), AnimalWeight, domesticated_animal: { owner_id: member.id }
     end
 
     can :create,  Job
