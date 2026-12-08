@@ -49,14 +49,15 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
     day == today - 1 ? t('neighbours.day.yesterday', date:) : date
   end
 
-  # Planned and finished jobs, which have a name of their own and no page.
+  # Planned and finished jobs, which have a name of their own and no page, and animals, which have a name.
   JOB_TYPES = %w(job job_finished).freeze
-  NAMED_TYPES = (JOB_TYPES + %w(garden_layout)).freeze
+  ANIMAL_TYPES = %w(animal_added animal_finished).freeze
+  NAMED_TYPES = (JOB_TYPES + ANIMAL_TYPES + %w(garden_layout)).freeze
   # Things that happened to a planting, which is what they link to.
   PLANTING_ABOUT = %w(transplant observation).freeze
 
   GROUP_ORDER = %w(planting seed seed_trade harvest transplant planted_out planting_finished seed_finished
-                   observation job_finished job garden_layout).freeze
+                   observation job_finished job garden_layout animal_added animal_finished).freeze
 
   # The icon that goes with each kind of thing someone did.
   def group_icon(kind)
@@ -65,9 +66,10 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
     when 'seed', 'seed_trade', 'seed_packet' then seed_icon
     when 'harvest' then harvest_icon
     when 'transplant', 'planted_out' then growing_icon
-    when 'planting_finished', 'seed_finished', 'job_finished' then finished_icon
+    when 'planting_finished', 'seed_finished', 'job_finished', 'animal_finished' then finished_icon
     when 'job' then icon('fas', 'calendar-days')
     when 'garden_layout' then garden_icon
+    when 'animal_added' then domesticated_animal_icon
     when 'comment' then comment_icon
     when 'observation' then icon('fas', 'eye')
     end
@@ -169,11 +171,11 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
   end
 
   # What is written under a photo on its polaroid, as if by hand: "carrot seed packet", "lettuce harvest", or the name
-  # of the garden or job. Nothing for a photo that is not of anything.
+  # of the garden, job or animal. Nothing for a photo that is not of anything.
   def polaroid_caption(subject)
     case subject
     when Planting, Harvest, Seed then t("neighbours.caption.#{subject.class.name.downcase}", crop: subject.crop.name)
-    when Garden, Job then subject.name
+    when Garden, Job, DomesticatedAnimal then subject.name
     end
   end
 

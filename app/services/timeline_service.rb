@@ -26,18 +26,32 @@ class TimelineService
     planting_finished: :plantings_finished_query,
     seed_finished:     :seeds_finished_query,
     observation:       :observations_query,
-    day_update:        :day_updates_query
+    day_update:        :day_updates_query,
+    animal_added:      :animals_added_query,
+    animal_finished:   :animals_finished_query
   }.freeze
   DEFAULT_EVENTS = %i(planting harvest post comment photo seed planned_job job_finished like).freeze
 
   # Events of the given kinds, newest first. Garden layouts are only here when
   # asked for, since the timeline page has nothing to say about them; the same goes
-  # for transplants, finished plantings and seeds, observations, and days with comments.
+  # for transplants, finished plantings and seeds, observations, days with comments, and animals.
   def self.query(kinds = DEFAULT_EVENTS)
     kinds.map { |kind| public_send(EVENT_QUERIES.fetch(kind)) }
       .reduce { |all, one| all.union_all(one) }
       .where.not(event_at: nil)
       .order(event_at: :desc)
+  end
+
+  # Animals as the day they were added.
+  def self.animals_added_query
+    DomesticatedAnimal
+      .select(:id, "'animal_added' as event_type", 'domesticated_animals.created_at as event_at', :owner_id, 'null as crop_id')
+  end
+
+  # Animals as the day they died.
+  def self.animals_finished_query
+    DomesticatedAnimal.where(date_of_death: ..Time.zone.today)
+      .select(:id, "'animal_finished' as event_type", 'domesticated_animals.date_of_death as event_at', :owner_id, 'null as crop_id')
   end
 
   # Days that have comments, as the day, so that they stay in a feed whatever became of what was done in them.

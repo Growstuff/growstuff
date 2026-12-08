@@ -44,6 +44,31 @@ describe TimelineService do
     end
   end
 
+  describe 'an animal' do
+    subject(:events) { TimelineService.query(%i(animal_added animal_finished)).where(owner_id: member.id).map(&:event_type) }
+
+    context 'when it has been added' do
+      before { create(:domesticated_animal, owner: member) }
+
+      it { is_expected.to eq %w(animal_added) }
+    end
+
+    context 'when it has died' do
+      before { create(:domesticated_animal, owner: member, date_of_death: 1.week.ago.to_date) }
+
+      it { is_expected.to contain_exactly('animal_added', 'animal_finished') }
+    end
+
+    context 'when its owner has been discarded' do
+      before do
+        create(:domesticated_animal, owner: member)
+        member.discard
+      end
+
+      it { is_expected.to be_empty }
+    end
+  end
+
   describe "everyone's timeline" do
     subject { TimelineService.query }
 

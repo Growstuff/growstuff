@@ -450,6 +450,42 @@ describe Neighbours do
       expect(items.map { |item| [item.type, item.record] }).to include(['seed_finished', seed])
     end
 
+    context 'with animals', flipper: :domesticated_animals do
+      let(:items) { neighbours.feed.flat_map(&:updates).flat_map(&:items) }
+
+      it 'has animals that were added' do
+        animal = create(:domesticated_animal, owner: friend)
+
+        expect(items.map { |item| [item.type, item.record] }).to include(['animal_added', animal])
+      end
+
+      it 'has animals that died' do
+        animal = create(:domesticated_animal, owner: friend, date_of_death: Date.new(2026, 10, 5))
+
+        expect(items.map { |item| [item.type, item.record] }).to include(['animal_finished', animal])
+      end
+
+      it 'leaves out a death that has not happened yet' do
+        create(:domesticated_animal, owner: friend, date_of_death: 1.week.from_now.to_date)
+
+        expect(items.map(&:type)).not_to include('animal_finished')
+      end
+
+      it 'leaves out the animals of someone who is not followed or near' do
+        create(:domesticated_animal, owner: create(:member))
+
+        expect(items).to be_empty
+      end
+    end
+
+    context 'without the animals feature' do
+      it 'has no animals' do
+        create(:domesticated_animal, owner: friend, date_of_death: Date.new(2026, 10, 5))
+
+        expect(neighbours.feed.flat_map(&:updates).flat_map(&:items)).to be_empty
+      end
+    end
+
     it 'has plantings that were transplanted into another garden' do
       big_garden = create(:garden, owner: friend)
       planting.transplant_to(big_garden, on: Date.new(2026, 10, 12))

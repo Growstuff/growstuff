@@ -2534,6 +2534,12 @@ en:
       empty: Nothing to show yet.
       title: Latest from your friends and neighbours
     group:
+      animal_added_html:
+        one: Added an animal, %{things}
+        other: Added %{count} animals, %{things}
+      animal_finished_html:
+        one: Said goodbye to %{things}
+        other: Said goodbye to %{count} animals, %{things}
       comment_html: "Commented on %{what}: “%{excerpt}”"
       due: for %{date}
       garden_layout_html: Rearranged the layout of %{things}
