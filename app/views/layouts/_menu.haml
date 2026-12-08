@@ -47,6 +47,7 @@
             = link_to member_domesticated_animals_path(current_member), class: 'nav-link' do
               = menu_icon(:domesticated_animal)
               = t('.my_animals')
+              %span.badge.text-bg-success.ms-1= t('.new_badge')
         %li.nav-item
           = link_to member_jobs_path(current_member), class: 'nav-link', aria: { current: ('page' if current_section?(member_jobs_path(current_member))) } do
             = menu_icon(:job)
@@ -161,6 +162,7 @@
               = link_to member_domesticated_animals_path(current_member), class: 'dropdown-item d-none d-lg-flex' do
                 = menu_icon(:domesticated_animal)
                 = t('.my_animals')
+                %span.badge.text-bg-success.ms-1= t('.new_badge')
             = link_to neighbours_path, class: 'dropdown-item d-none d-lg-flex' do
               = menu_icon(:people)
               = t('.friends_and_neighbours')
