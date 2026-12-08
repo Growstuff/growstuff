@@ -2654,15 +2654,10 @@ zh:
         <p>我们使用<a href="http://daringfireball.net/projects/markdown/syntax/">Markdown</a>语法，它提供了相当广泛的选项，从简单的强调（粗体和斜体）到链接、图片等。我们希望安装一个工具栏来帮助您生成正确的语法，但与此同时，恐怕我们所能提供的只是上面链接的相当技术性的文档。</p>
         <h2>即将推出的功能</h2>
         <h3>在哪里可以看到计划的功能？</h3>
-        <p>我们的软件开发人员使用名为 Pivotal Tracker 的跟踪工具，您可以在 <a href="http://tracker.growstuff.org">http://tracker.growstuff.org/</a> 看到我们的。这告诉您我们当前正在开发和计划很快开发哪些功能。</p>
-        <p>Pivotal Tracker 界面显示三栏信息：</p>
-        <ul>
-        <li>“当前”部分显示了我们目前正在开发的功能（称为“故事”）</li>
-        <li>“Backlog”向您展示我们计划在不久的将来处理的故事</li>
-        <li>“冰箱”包含我们已确定为我们想做的事情的故事，但尚未设定时间范围。</li>
-        </ul>
+        <p>我们的软件开发人员使用 GitHub Issues，您可以在 <a href="https://github.com/Growstuff/growstuff/issues">https://github.com/Growstuff/growstuff/issues</a> 查看我们的议题。这告诉您我们当前正在开发和计划很快开发哪些功能。</p>
+        <p>您可以浏览未解决和已关闭的议题，并使用标签查找您感兴趣的功能和错误报告。</p>
         <h3>在哪里可以推荐我想看的功能？</h3>
-        <p>我们建议首先检查<a href="http://tracker.growstuff.org/">tracker</a>（见上文），看看这是否是我们已经在计划或讨论的事情。完成此操作后，如果尚未计划或您还有其他意见要提出，您可以在<a href="/forums/growstuff-feedback-support">反馈&amp;支持论坛</a>中发布您的建议。</p>
+        <p>我们建议首先检查<a href="https://github.com/Growstuff/growstuff/issues">GitHub Issues</a>（见上文），看看这是否是我们已经在计划或讨论的事情。完成此操作后，如果尚未计划或您还有其他意见要提出，您可以在<a href="/forums/growstuff-feedback-support">反馈&amp;支持论坛</a>中发布您的建议。</p>
         <h2>开发者和API</h2>
         <h3>有Growstuff API吗？</h3>
         <p>目前还没有官方API，因为我们的网站还在快速变化。不过，我们确实通过 JSON 和/或 RSS 源公开了一些数据，欢迎您使用它，但您要理解它可能会发生变化。您可以在我们的 wiki</a> 上找到<a href="https://github.com/Growstuff/growstuff/wiki/API">API 文档。</p>
@@ -2680,10 +2675,10 @@ zh:
         <p>Growstuff 的软件也是在志愿者开发人员的帮助下构建的。如果您是一名编码员或想学习如何编码，您可以加入我们。欢迎所有人，无论经验如何。</p>
         <p>我们还有志愿者作物管理员，负责管理我们的作物数据库，还有版主，帮助保持论坛顺利运行。这些成员通常是从我们最活跃和最乐于助人的成员中选出的。</p>
         <h3>我如何参与成为一名编码员？</h3>
-        <p>首先查看我们的<a href="https://github.com/Growstuff/growstuff/wiki/">wiki</a>、<a href="http://github.com/Growstuff/growstuff">GitHub</a>和<a href="http://tracker.growstuff.org">tracker</a>，了解我们的工作方式。</p>
+        <p>首先查看我们的<a href="https://github.com/Growstuff/growstuff/wiki/">wiki</a>、<a href="http://github.com/Growstuff/growstuff">GitHub</a>和<a href="https://github.com/Growstuff/growstuff/issues">GitHub Issues</a>，了解我们的工作方式。</p>
         <p>如果您想参与，您应该加入我们的<a href="http://lists.growstuff.org/mailman/listinfo/discuss">讨论邮件列表</a>。</p>
         <h3>我的编码技能已经生疏或根本不存在。我还能参与吗？</h3>
-        <p>当然！我们喜欢指导新编码员、一段时间没有编码的人或刚刚第一次学习我们的平台（Ruby on Rails）的人。我们通过结对编程的方式工作，可以帮助您开始编写简单的故事，从修复拼写错误或 HTML 标签等简单的事情开始（查看我们的 <a href="http://tracker.growstuff.org">tracker</a> 中的“简单”标签以获取一些示例）。</p>
+        <p>当然！我们喜欢指导新编码员、一段时间没有编码的人或刚刚第一次学习我们的平台（Ruby on Rails）的人。我们通过结对编程的方式工作，可以帮助您开始编写简单的故事，从修复拼写错误或 HTML 标签等简单的事情开始（查看我们的 <a href="https://github.com/Growstuff/growstuff/issues">GitHub Issues</a> 中的“简单”标签以获取一些示例）。</p>
         <h3>我如何帮助传播有关 Growstuff 的信息？</h3>
         <p>首先，也是最重要的，告诉你的朋友并邀请他们加入并成为其中的一部分。我们不想发送垃圾邮件，因此我们绝不会要求抓取您的地址簿或代表您自动发布 Facebook 更新或推文。但如果您能用自己的话告诉人们，我们真的会很高兴。</p>
         <p>网上传播信息的地方：Facebook、Twitter 和其他社交媒体；您自己的博客或网站；您参加的园艺或可持续发展论坛。</p>

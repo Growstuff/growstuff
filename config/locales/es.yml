@@ -2660,15 +2660,10 @@ es:
         <p>Usamos la sintaxis <a href="http://daringfireball.net/projects/markdown/syntax/">Markdown</a>, que ofrece una gama bastante amplia de opciones, desde énfasis simple (negrita y cursiva) hasta enlaces, imágenes y más. Esperamos instalar una barra de herramientas para ayudarle a generar la sintaxis correcta, pero mientras tanto me temo que todo lo que podemos ofrecer es la documentación bastante técnica vinculada anteriormente.</p>
         <h2>Próximas funciones</h2>
         <h3>¿Dónde puedo ver qué funciones están previstas?</h3>
-        <p>Nuestros desarrolladores de software utilizan una herramienta de seguimiento llamada Pivotal Tracker y puedes ver la nuestra en <a href="http://tracker.growstuff.org">http://tracker.growstuff.org/</a>. Esto le indica en qué características estamos trabajando actualmente y en qué planeamos trabajar pronto.</p>
-        <p>La interfaz de Pivotal Tracker muestra tres columnas de información:</p>
-        <ul>
-        <li>la sección "Actual" muestra las funciones (llamadas "historias") en las que estamos trabajando en este momento</li>
-        <li>"Backlog" le muestra historias en las que planeamos trabajar en un futuro próximo.</li>
-        <li>"Icebox" contiene historias que hemos identificado como cosas que nos gustaría hacer, pero que aún no tienen un plazo establecido.</li>
-        </ul>
+        <p>Nuestros desarrolladores de software utilizan GitHub Issues y puede ver nuestras incidencias en <a href="https://github.com/Growstuff/growstuff/issues">https://github.com/Growstuff/growstuff/issues</a>. Esto le indica en qué características estamos trabajando actualmente y en qué planeamos trabajar pronto.</p>
+        <p>Explore las incidencias abiertas y cerradas y utilice las etiquetas para encontrar funciones e informes de errores que le interesen.</p>
         <h3>¿Dónde puedo sugerir una característica que me gustaría ver?</h3>
-        <p>Sugerimos verificar primero el <a href="http://tracker.growstuff.org/">tracker</a> (ver arriba) para ver si es algo que ya estamos planeando o de lo que estamos hablando. Una vez que haya hecho eso, si aún no está planeado o tiene otros comentarios que hacer, puede publicar su sugerencia en el <a href="/forums/growstuff-feedback-support">Comentarios &amp; Foro de soporte</a>.</p>
+        <p>Sugerimos verificar primero <a href="https://github.com/Growstuff/growstuff/issues">GitHub Issues</a> (ver arriba) para ver si es algo que ya estamos planeando o de lo que estamos hablando. Una vez que haya hecho eso, si aún no está planeado o tiene otros comentarios que hacer, puede publicar su sugerencia en el <a href="/forums/growstuff-feedback-support">Comentarios &amp; Foro de soporte</a>.</p>
         <h2>Desarrolladores y API</h2>
         <h3>¿Existe una API de Growstuff?</h3>
         <p>En la actualidad no existe una API oficial, ya que nuestro sitio sigue cambiando muy rápidamente. Sin embargo, exponemos algunos de nuestros datos a través de canales JSON y/o RSS, y usted puede jugar con ellos, en el entendido de que pueden cambiar según usted. Puede encontrar <a href="https://github.com/Growstuff/growstuff/wiki/API">documentos API en nuestra wiki</a>.</p>
@@ -2686,10 +2681,10 @@ es:
         <p>El software de Growstuff también se construye con la ayuda de desarrolladores voluntarios. Si eres programador o te gustaría aprender a codificar, puedes unirte a nosotros. Todos son bienvenidos, independientemente de su experiencia.</p>
         <p>También contamos con coordinadores de cultivos voluntarios, que administran nuestra base de datos de cultivos, y moderadores, que ayudan a que los foros funcionen sin problemas. Por lo general, estos se eligen entre nuestros miembros más activos y serviciales.</p>
         <h3>¿Cómo puedo involucrarme como codificador?</h3>
-        <p>Comience consultando nuestro <a href="https://github.com/Growstuff/growstuff/wiki/">wiki</a>, código en <a href="http://github.com/Growstuff/growstuff">GitHub</a> y <a href="http://tracker.growstuff.org">tracker</a> para tener una idea de cómo trabajamos.</p>
+        <p>Comience consultando nuestro <a href="https://github.com/Growstuff/growstuff/wiki/">wiki</a>, código en <a href="http://github.com/Growstuff/growstuff">GitHub</a> y <a href="https://github.com/Growstuff/growstuff/issues">GitHub Issues</a> para tener una idea de cómo trabajamos.</p>
         <p>Si desea participar, debe unirse a nuestra <a href="http://lists.growstuff.org/mailman/listinfo/discuss">lista de correo de discusión</a>.</p>
         <h3>Mis habilidades de codificación están oxidadas o son inexistentes. ¿Aún puedo participar?</h3>
-        <p>¡Seguro! Nos encanta asesorar a nuevos programadores, personas que no han codificado desde hace tiempo o personas que recién están aprendiendo nuestra plataforma (Ruby on Rails) por primera vez. Trabajamos mediante programación en pares y podemos ayudarlo a comenzar con historias sencillas, comenzando con algo tan simple como corregir un error tipográfico o una etiqueta HTML (consulte la etiqueta "fácil" en nuestro <a href="http://tracker.growstuff.org">tracker</a> para ver algunos ejemplos).</p>
+        <p>¡Seguro! Nos encanta asesorar a nuevos programadores, personas que no han codificado desde hace tiempo o personas que recién están aprendiendo nuestra plataforma (Ruby on Rails) por primera vez. Trabajamos mediante programación en pares y podemos ayudarlo a comenzar con historias sencillas, comenzando con algo tan simple como corregir un error tipográfico o una etiqueta HTML (consulte la etiqueta "fácil" en <a href="https://github.com/Growstuff/growstuff/issues">GitHub Issues</a> para ver algunos ejemplos).</p>
         <h3>¿Cómo puedo ayudar a correr la voz sobre Growstuff?</h3>
         <p>En primer lugar, contárselo a tus amigos e invitarlos a unirse y ser parte de ello. No queremos hacer spam al respecto, por lo que nunca le pediremos que extraigamos su libreta de direcciones ni publicaremos automáticamente actualizaciones de Facebook ni twittearemos en su nombre. Pero realmente nos encantaría que se lo dijeras a la gente con tus propias palabras.</p>
         <p>Lugares para correr la voz en línea: Facebook, Twitter y otras redes sociales; su propio blog o sitio web; Foros de jardinería o sostenibilidad en los que participes.</p>
