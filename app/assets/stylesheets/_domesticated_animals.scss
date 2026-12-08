@@ -29,3 +29,25 @@
     text-decoration: none;
   }
 }
+
+// An animal's photo, or a drawing of its kind of animal, beside its details.
+.animal-profile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  align-items: flex-start;
+
+  .animal-profile-photo {
+    flex: none;
+    width: 14rem;
+    max-width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 6px;
+  }
+
+  .animal-profile-details {
+    flex: 1 1 16rem;
+    min-width: 0;
+  }
+}
