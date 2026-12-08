@@ -102,6 +102,26 @@ describe DomesticatedAnimalsController do
       expect(Capybara.string(response.body)).to have_css('dd', text: 'Rhode Island Red')
     end
 
+    context 'with a bird that is not an egg layer' do
+      let(:hen) { create(:domesticated_animal, owner: member, category: 'chicken', lays_eggs: false) }
+
+      it 'says it is recorded as not laying eggs' do
+        get domesticated_animal_path(hen)
+        expect(Capybara.string(response.body)).to have_css('dt', text: 'Lays eggs')
+      end
+
+      it 'says nothing about eggs for an animal that is not a bird' do
+        get domesticated_animal_path(create(:domesticated_animal, owner: member, category: 'cat'))
+        expect(Capybara.string(response.body)).to have_no_css('dt', text: 'Lays eggs')
+      end
+
+      it 'says nothing about it for a bird that lays eggs' do
+        hen.update!(lays_eggs: true)
+        get domesticated_animal_path(hen)
+        expect(Capybara.string(response.body)).to have_no_css('dt', text: 'Lays eggs')
+      end
+    end
+
     context 'when saving what an animal is kept for' do
       let(:goat) { attributes.merge(category: 'goat', species: 'Capra hircus', meat_animal: '1', dairy_animal: '1') }
 

@@ -18,7 +18,7 @@ module DomesticatedAnimalsHelper
 
   # What an animal is kept for, in words: "Meat and dairy", then whatever the owner has added in their own words.
   def animal_uses(animal)
-    uses = { meat: animal.meat_animal?, dairy: animal.dairy_animal?, fibre: animal.fibre_animal? }
+    uses = { meat: animal.meat_animal?, dairy: animal.dairy_animal?, eggs: animal.lays_eggs?, fibre: animal.fibre_animal? }
     kept = uses.select { |_use, applies| applies }.keys
     kept.map { |use| t("domesticated_animals.uses.#{use}") }.push(animal.kept_for).compact_blank.to_sentence.upcase_first
   end

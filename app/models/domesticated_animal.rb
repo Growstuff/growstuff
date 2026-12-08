@@ -37,6 +37,8 @@ class DomesticatedAnimal < ApplicationRecord
     'companion_and_working_animals' => %w(dog cat horse donkey rabbit guinea_pig ferret),
     'other'                         => %w(other)
   }.freeze
+  # The kinds of animal that lay eggs to be kept for: the birds.
+  EGG_CATEGORIES = GROUPS['birds']
   # Kept as company, not for meat.
   COMPANION_CATEGORIES = %w(dog cat).freeze
 
@@ -64,6 +66,10 @@ class DomesticatedAnimal < ApplicationRecord
     COMPANION_CATEGORIES.exclude?(category)
   end
 
+  def egg_category?
+    EGG_CATEGORIES.include?(category)
+  end
+
   def fibre_category?
     FIBRE_CATEGORIES.include?(category)
   end
@@ -75,6 +81,7 @@ class DomesticatedAnimal < ApplicationRecord
   def clear_uses_that_do_not_apply
     self.dairy_animal = false unless dairy_category?
     self.fibre_animal = false unless fibre_category?
+    self.lays_eggs = false unless egg_category?
     self.meat_animal = false unless meat_category?
   end
 

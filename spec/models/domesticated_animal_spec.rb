@@ -55,6 +55,22 @@ describe DomesticatedAnimal do
       end
     end
 
+    %w(chicken duck quail).each do |category|
+      it "can lay eggs when it is #{category}" do
+        animal.assign_attributes(category:, lays_eggs: true)
+        animal.valid?
+        expect(animal).to be_lays_eggs
+      end
+    end
+
+    %w(dog sheep rabbit).each do |category|
+      it "does not lay eggs when it is #{category}" do
+        animal.assign_attributes(category:, lays_eggs: true)
+        animal.valid?
+        expect(animal).not_to be_lays_eggs
+      end
+    end
+
     %w(cattle chicken dog).each do |category|
       it "is not a fibre animal when it is #{category}" do
         animal.assign_attributes(category:, fibre_animal: true)

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_000400) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_000500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -728,6 +728,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_000400) do
     t.string "breed"
     t.boolean "fibre_animal", default: false, null: false
     t.string "kept_for"
+    t.boolean "lays_eggs", default: false, null: false
     t.index ["owner_id"], name: "index_domesticated_animals_on_owner_id"
   end
 

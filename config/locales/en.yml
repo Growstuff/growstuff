@@ -64,11 +64,14 @@ en:
       meat_animal: Meat animal
       dairy_animal: Dairy animal
       fibre_animal: Fibre animal
+      lays_eggs: Lays eggs
+      lays_eggs_none: No
       uses: Kept for
       kept_for: Also kept for
     uses:
       meat: meat
       dairy: dairy
+      eggs: eggs
       fibre: fibre
     help:
       kept_for: In your own words, for example catching mice or pulling a cart.
