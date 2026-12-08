@@ -2426,6 +2426,9 @@ en:
       alt: "Avatar of %{name}"
     bio:
       heading: "All about %{name}"
+    feed:
+      posts_title: Recent posts by %{name}
+      title: Recent activity from %{name}
     finish_signup:
       agree_to_tos_html: "I agree to the %{tos_link}"
       continue: Continue

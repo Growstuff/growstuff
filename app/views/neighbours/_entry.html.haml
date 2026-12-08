@@ -12,12 +12,12 @@
       %small= entry_when(entry)
     - if lines.one?
       - kind, sentence = lines.first
-      = render 'line', kind:, sentence:
+      = render 'neighbours/line', kind:, sentence:
     - elsif lines.many?
       %p.neighbours-entry-text= t('.did_things_html', count: entry.others.size + entry.packets.size + entry.remarks.size)
       %ul.neighbours-entry-list
         - lines.each do |kind, sentence|
-          %li= render 'line', kind:, sentence:
+          %li= render 'neighbours/line', kind:, sentence:
     - if entry.packets.any?
       .neighbours-entry-packets
         - entry.packets.each do |item|
@@ -37,7 +37,7 @@
             = image_tag card[:url], alt: ''
             %strong= card[:crop].name
     - entry.others.select { |item| item.type == 'garden_layout' }.each do |item|
-      = render 'layout', garden: item.record, owner:
+      = render 'neighbours/layout', garden: item.record, owner:
     - if (liked = entry_likeable(entry))
       .neighbours-entry-actions= render 'likes/likes', object: liked
     = react_component 'FeedComments', entry_thread(entry)

@@ -188,6 +188,8 @@ Rails.application.routes.draw do
   get '/timeline', to: redirect('/my/neighbours')
 
   resources :members, param: :slug do
+    # The next days of a profile's activity, for "Show earlier days".
+    get 'feed', to: 'member_feeds#show'
     resource :stall, only: :show
     resources :domesticated_animals, only: :index
     # Before the gardens resource, so "inactive" isn't taken for a garden's slug.

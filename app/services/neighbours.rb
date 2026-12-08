@@ -72,13 +72,26 @@ class Neighbours
   end
   Day = Struct.new(:day, :updates, keyword_init: true)
 
-  attr_reader :member, :scope, :offset, :limit
+  attr_reader :member, :scope, :offset, :limit, :viewer
 
-  def initialize(member, scope: nil, offset: 0, limit: FEED_EVENTS)
+  # What a member's own profile shows: just their own activity, as seen by `viewer`, who may be nobody.
+  def self.profile(member, viewer:, offset: 0, limit: FEED_EVENTS)
+    new(member, scope: 'me', offset:, limit:, viewer:, profile: true)
+  end
+
+  # `viewer` is who is looking, which is the member themselves unless it is their profile.
+  def initialize(member, scope: nil, offset: 0, limit: FEED_EVENTS, viewer: member, profile: false) # rubocop:disable Metrics/ParameterLists
     @member = member
     @scope = SCOPES.include?(scope) ? scope : 'auto'
     @offset = offset.to_i.clamp(0, MAX_OFFSET)
     @limit = limit
+    @viewer = viewer
+    @profile = profile
+  end
+
+  # Whether this is a member's public profile, rather than their own page.
+  def profile?
+    @profile
   end
 
   def shows_following?
@@ -192,9 +205,10 @@ class Neighbours
 
   # Names a cached piece of the page for this member. It changes with who they
   # follow, block and have dismissed, where they live, and any new comment, so
-  # those take effect at once; the rest waits for the entry to expire.
+  # those take effect at once; the rest waits for the entry to expire. A profile
+  # is cached for each viewer, as likes and the comment box are theirs.
   def cache_key(*parts)
-    ['neighbours', Comment.version, member.id, scope, member.latitude, member.longitude,
+    ['neighbours', Comment.version, member.id, scope, (['profile', viewer&.id] if profile?), member.latitude, member.longitude,
      Digest::SHA1.hexdigest([followed_ids, blocked_ids, dismissed_ids].map { |ids| ids.sort.join(',') }.join('|')), *parts]
   end
 
@@ -307,7 +321,7 @@ class Neighbours
 
   # Animals are only for people who can see them, as their pages are not found for anyone else.
   def feed_kinds
-    Feature.enabled?(:domesticated_animals, member) ? FEED_KINDS : FEED_KINDS - ANIMAL_KINDS
+    Feature.enabled?(:domesticated_animals, viewer) ? FEED_KINDS : FEED_KINDS - ANIMAL_KINDS
   end
 
   # Whose comments the feed shows: the people they follow, and themselves when it is only them. Not
