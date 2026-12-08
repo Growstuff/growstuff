@@ -18,14 +18,17 @@ class Neighbours
   SUGGESTIONS_SHOWN = 4
   POSTS_SHOWN = 5
   FEED_KINDS = %i(planting harvest seed photo garden_layout transplant planned_job job_finished planting_finished seed_finished
-                  observation comment day_update).freeze
+                  observation comment day_update animal_added animal_finished).freeze
+  # What is left out of the feed for someone who cannot see animals yet.
+  ANIMAL_KINDS = %i(animal_added animal_finished).freeze
   FEED_EVENTS = 15
   FIRST_FEED_EVENTS = 300
   MAX_OFFSET = 500
   PHOTO_SUBJECTS = %w(Planting Harvest Seed Garden Job).freeze
   EVENT_MODELS = { 'planting' => Planting, 'harvest' => Harvest, 'seed' => Seed, 'photo' => Photo, 'garden_layout' => Garden,
                   'transplant' => PlantingHistory, 'job' => Job, 'job_finished' => Job, 'planting_finished' => Planting,
-                  'seed_finished' => Seed, 'observation' => Observation, 'comment' => Comment }.freeze
+                  'seed_finished' => Seed, 'observation' => Observation, 'comment' => Comment,
+                  'animal_added' => DomesticatedAnimal, 'animal_finished' => DomesticatedAnimal }.freeze
   FEED_CACHE_FOR = 5.minutes
   # What each kind of thing commented on needs to be named in the feed.
   COMMENTED_THING_NEEDS = { 'Planting' => %i(crop owner), 'Harvest' => %i(crop owner), 'Seed' => %i(crop owner), 'Job' => %i(owner),
@@ -297,9 +300,14 @@ class Neighbours
   def feed_rows
     return [] if feed_owner_ids.empty?
 
-    TimelineService.query(FEED_KINDS).where(owner_id: feed_owner_ids)
+    TimelineService.query(feed_kinds).where(owner_id: feed_owner_ids)
       .where("event_type <> 'comment' OR owner_id IN (?)", commenter_ids)
       .offset(offset).limit(limit + 1).to_a
+  end
+
+  # Animals are only for people who can see them, as their pages are not found for anyone else.
+  def feed_kinds
+    Feature.enabled?(:domesticated_animals, member) ? FEED_KINDS : FEED_KINDS - ANIMAL_KINDS
   end
 
   # Whose comments the feed shows: the people they follow, and themselves when it is only them. Not
@@ -336,6 +344,7 @@ class Neighbours
     records = rows.group_by(&:event_type).except('day_update').to_h do |type, group|
       scope = EVENT_MODELS.fetch(type).where(id: group.map(&:id))
       scope = scope.includes(:crop, :photos) if %w(planting harvest seed planting_finished seed_finished).include?(type)
+      scope = scope.includes(:photos) if ANIMAL_KINDS.map(&:to_s).include?(type)
       scope = scope.includes(planting: :crop) if type == 'observation'
       scope = scope.includes(:commentable) if type == 'comment'
       scope = scope.includes(:garden, planting: [:crop, :garden, { histories: :garden }]) if type == 'transplant'

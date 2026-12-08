@@ -104,6 +104,15 @@ describe 'My friends and neighbours' do
     expect(page).to have_css('article', text: /friendly.*Finished growing tomato/m)
   end
 
+  it 'links a friend\'s new animal', flipper: :domesticated_animals do
+    friend = create(:member, login_name: 'friendly')
+    member.follows.create!(followed: friend)
+    animal = create(:domesticated_animal, owner: friend)
+
+    visit neighbours_path
+    expect(page).to have_css("article a[href='#{domesticated_animal_path(animal)}']")
+  end
+
   it 'shows a friend finishing with a packet of seeds' do
     friend = create(:member, login_name: 'friendly')
     member.follows.create!(followed: friend)
