@@ -62,7 +62,7 @@ describe 'Animal form' do
   context 'when adding an animal from the member profile' do
     before do
       visit member_path(member)
-      within('#domesticated-animals') { click_link I18n.t('domesticated_animals.add') }
+      within('#domesticated-animals .section-header') { click_link I18n.t('domesticated_animals.add') }
     end
 
     it 'opens the form in a dialog' do
