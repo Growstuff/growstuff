@@ -4,6 +4,7 @@
   = javascript_include_tag 'react_islands', defer: true
 - content_for :breadcrumbs do
   %li.breadcrumb-item= link_to animal.owner, animal.owner
+  %li.breadcrumb-item= link_to t('domesticated_animals.title'), member_domesticated_animals_path(animal.owner)
   %li.breadcrumb-item.active= animal.name
 
 .record-page.domesticated-animal-show
