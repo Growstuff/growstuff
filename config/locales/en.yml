@@ -7,6 +7,10 @@ en:
       dismiss: Dismiss
       dismissed: We won't show the pets and animals prompt again. You can still add animals from your profile.
     title: Animals
+    index:
+      title: "%{member}'s animals"
+      empty: "%{member} has not added any animals yet."
+      empty_own: You have not added any animals yet.
     singular: Animal
     add: Add an animal
     new_heading: Add your loved or otherwise animal(s)

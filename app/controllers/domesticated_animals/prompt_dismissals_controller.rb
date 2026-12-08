@@ -9,7 +9,7 @@ module DomesticatedAnimals
 
     def create
       current_member.dismiss_animals_prompt!
-      redirect_to member_path(current_member, anchor: 'domesticated-animals'), notice: t('domesticated_animals.prompt.dismissed')
+      redirect_back_or_to member_domesticated_animals_path(current_member), notice: t('domesticated_animals.prompt.dismissed')
     end
   end
 end

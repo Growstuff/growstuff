@@ -186,6 +186,7 @@ Rails.application.routes.draw do
 
   resources :members, param: :slug do
     resource :stall, only: :show
+    resources :domesticated_animals, only: :index
     # Before the gardens resource, so "inactive" isn't taken for a garden's slug.
     get 'gardens/inactive' => 'gardens#inactive', as: :inactive_gardens
     # param: :slug to match the top-level gardens resource, so the controller's

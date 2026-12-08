@@ -43,6 +43,11 @@ describe DomesticatedAnimalsController do
       end.not_to change(Job, :count)
     end
 
+    it 'does not list a member\'s animals' do
+      get member_domesticated_animals_path(member)
+      expect(response).to have_http_status(:not_found)
+    end
+
     it 'does not open the animal photo picker' do
       get new_photo_path(format: :json), params: { type: 'domesticated_animal', id: animal.id }
       expect(response).to have_http_status(:not_found)
@@ -78,6 +83,38 @@ describe DomesticatedAnimalsController do
     it 'shows the animal' do
       get domesticated_animal_path(animal)
       expect(response).to have_http_status(:ok)
+    end
+
+    context 'when listing a member\'s animals' do
+      let(:other) { create(:member) }
+
+      it 'links to each of their animals' do
+        animal
+        get member_domesticated_animals_path(member)
+        expect(Capybara.string(response.body)).to have_css("a[href='#{domesticated_animal_path(animal)}']")
+      end
+
+      it 'leaves out other people\'s animals' do
+        other_animal = create(:domesticated_animal, owner: other)
+        get member_domesticated_animals_path(member)
+        expect(Capybara.string(response.body)).to have_no_css("a[href='#{domesticated_animal_path(other_animal)}']")
+      end
+
+      it 'offers to add an animal on their own list' do
+        get member_domesticated_animals_path(member)
+        expect(Capybara.string(response.body)).to have_css("a[href='#{new_domesticated_animal_path}']")
+      end
+
+      it 'does not offer to add an animal on someone else\'s list' do
+        get member_domesticated_animals_path(other)
+        expect(Capybara.string(response.body)).to have_no_css("a[href='#{new_domesticated_animal_path}']")
+      end
+
+      it 'is not found for a member who has been deleted' do
+        other.discard
+        get member_domesticated_animals_path(other)
+        expect(response).to have_http_status(:not_found)
+      end
     end
 
     it 'shows animals below activity on the member profile' do

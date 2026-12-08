@@ -5,10 +5,15 @@ class DomesticatedAnimalsController < ApplicationController
 
   require_feature :domesticated_animals
 
-  before_action :authenticate_member!, except: :show
+  before_action :authenticate_member!, except: %i(index show)
   load_and_authorize_resource
   respond_to :html, :json
   responders :flash
+
+  def index
+    @member = Member.confirmed.kept.find_by!(slug: params[:member_slug])
+    @animals = @member.domesticated_animals.includes(:photos).order(:name, :id)
+  end
 
   def show
     @notepad = JobsNotepad.new(current_member, animal: @domesticated_animal)

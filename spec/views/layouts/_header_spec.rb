@@ -107,7 +107,7 @@ describe 'layouts/_header.html.haml', type: "view" do
 
     context "without the animals feature" do
       it "has no link to the member's animals" do
-        assert_select("a[href='#{member_path(@member, anchor: 'domesticated-animals')}']", count: 0)
+        assert_select("a[href='#{member_domesticated_animals_path(@member)}']", count: 0)
       end
     end
 
@@ -118,7 +118,7 @@ describe 'layouts/_header.html.haml', type: "view" do
       end
 
       it "links to the member's animals" do
-        assert_select("a[href='#{member_path(@member, anchor: 'domesticated-animals')}']")
+        assert_select("a[href='#{member_domesticated_animals_path(@member)}']")
       end
     end
 

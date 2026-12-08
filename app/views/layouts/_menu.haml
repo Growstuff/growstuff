@@ -44,7 +44,7 @@
             = t('.my_seeds')
         - if domesticated_animals_enabled?
           %li.nav-item.d-lg-none
-            = link_to member_path(current_member, anchor: 'domesticated-animals'), class: 'nav-link' do
+            = link_to member_domesticated_animals_path(current_member), class: 'nav-link' do
               = menu_icon(:domesticated_animal)
               = t('.my_animals')
         %li.nav-item
@@ -158,7 +158,7 @@
               = menu_icon(:seeds)
               = t('.my_seeds')
             - if domesticated_animals_enabled?
-              = link_to member_path(current_member, anchor: 'domesticated-animals'), class: 'dropdown-item d-none d-lg-flex' do
+              = link_to member_domesticated_animals_path(current_member), class: 'dropdown-item d-none d-lg-flex' do
                 = menu_icon(:domesticated_animal)
                 = t('.my_animals')
             = link_to neighbours_path, class: 'dropdown-item d-none d-lg-flex' do

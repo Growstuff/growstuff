@@ -1,0 +1,12 @@
+-# A member's animals as cards.
+.row
+  - animals.each do |animal|
+    .col-sm-6.col-lg-4.mb-3
+      .card.h-100
+        - if animal.default_photo
+          = link_to animal do
+            = image_tag animal.default_photo.thumbnail_url, alt: animal.name, class: 'card-img-top'
+        .card-body
+          %h3.h5= link_to animal.name, animal
+          %p.mb-0= t("domesticated_animals.categories.#{animal.category}")
+          %small.text-muted= animal.species
