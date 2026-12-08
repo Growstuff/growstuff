@@ -22,6 +22,9 @@ describe('initDomesticatedAnimals', () => {
       <div id="dairy" data-only-for="goat cattle sheep" hidden>
         <input type="checkbox" id="dairy-box">
       </div>
+      <div id="fibre" data-only-for="sheep alpaca llama goat rabbit" hidden>
+        <input type="checkbox" id="fibre-box">
+      </div>
       <div id="meat" data-not-for="dog cat">
         <input type="checkbox" id="meat-box">
       </div>`;
@@ -132,6 +135,32 @@ describe('initDomesticatedAnimals', () => {
       document.getElementById('dairy-box').checked = true;
       selectCategory('pig');
       expect(document.getElementById('dairy-box').checked).toBe(false);
+    });
+  });
+
+  describe('the fibre option', () => {
+    let fibre;
+
+    beforeEach(() => {
+      initDomesticatedAnimals();
+      fibre = document.getElementById('fibre');
+    });
+
+    it.each(['sheep', 'alpaca', 'llama', 'goat', 'rabbit'])('is offered for %s', (value) => {
+      selectCategory(value);
+      expect(fibre.hidden).toBe(false);
+    });
+
+    it.each(['cattle', 'chicken', 'dog'])('is not offered for %s', (value) => {
+      selectCategory(value);
+      expect(fibre.hidden).toBe(true);
+    });
+
+    it('is cleared when no longer offered', () => {
+      selectCategory('sheep');
+      document.getElementById('fibre-box').checked = true;
+      selectCategory('pig');
+      expect(document.getElementById('fibre-box').checked).toBe(false);
     });
   });
 

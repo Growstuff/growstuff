@@ -33,6 +33,12 @@ describe DomesticatedAnimalsHelper do
       it { is_expected.to be_blank }
     end
 
+    context 'when kept for fibre' do
+      let(:animal) { build(:domesticated_animal, category: 'sheep', fibre_animal: true) }
+
+      it { is_expected.to eq I18n.t('domesticated_animals.uses.fibre').upcase_first }
+    end
+
     context 'when kept for meat and dairy' do
       let(:meat_animal) { true }
       let(:dairy_animal) { true }

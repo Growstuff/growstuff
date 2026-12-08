@@ -35,6 +35,9 @@
     = f.check_box :meat_animal, label: t('domesticated_animals.fields.meat_animal')
   .animal-dairy{ hidden: !@domesticated_animal.dairy_category?, data: { only_for: DomesticatedAnimal::DAIRY_CATEGORIES.join(' ') } }
     = f.check_box :dairy_animal, label: t('domesticated_animals.fields.dairy_animal')
+  .animal-fibre{ hidden: !@domesticated_animal.fibre_category?, data: { only_for: DomesticatedAnimal::FIBRE_CATEGORIES.join(' ') } }
+    = f.check_box :fibre_animal, label: t('domesticated_animals.fields.fibre_animal'), aria: { describedby: 'domesticated_animal_fibre_animal_help' }
+    .form-text.mb-3#domesticated_animal_fibre_animal_help= t('domesticated_animals.help.fibre_animal')
   %details.animal-advanced-options{ open: @domesticated_animal.date_of_death.present? || @domesticated_animal.errors[:date_of_death].any? }
     %summary.mb-3= t('domesticated_animals.death_details')
     = f.date_field :date_of_death, label: t('domesticated_animals.fields.date_of_death')
