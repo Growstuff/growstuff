@@ -2558,25 +2558,25 @@ en:
     audience:
       all:
         feed: Following, near you and further out
-        posts: From people you follow and further out
+        posts: From you, people you follow and further out
       anywhere:
         feed: Gardeners around the world
-        posts: From gardeners around the world
+        posts: From you and gardeners around the world
       following:
         feed: People you follow
-        posts: From people you follow
+        posts: From you and people you follow
       following_and_near:
         feed: People you follow and gardeners near you
-        posts: From people you follow and near you
+        posts: From you, people you follow and near you
       me:
         feed: Just you
         posts: From you
       near:
         feed: Gardeners near you
-        posts: From gardeners near you
+        posts: From you and gardeners near you
       region:
         feed: Gardeners within 150 km
-        posts: From gardeners within 150 km
+        posts: From you and gardeners within 150 km
     caption:
       harvest: "%{crop} harvest"
       planting: "%{crop} planting"

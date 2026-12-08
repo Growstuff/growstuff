@@ -115,6 +115,11 @@ describe Neighbours do
 
       expect(neighbours.posts).to contain_exactly(mine, theirs)
     end
+
+    it 'has their own posts' do
+      own = create(:post, author: member)
+      expect(neighbours.posts).to include(own)
+    end
   end
 
   describe '#feed' do
