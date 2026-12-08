@@ -110,6 +110,55 @@ describe NeighboursHelper do
     end
   end
 
+  describe 'pictures of an animal in an entry' do
+    let(:animal) { create(:domesticated_animal, category: 'goat') }
+    let(:items) { [item_for(animal, 'animal_added')] }
+    let(:entry) { Neighbours::Entry.new(owner: animal.owner, day: Time.zone.today, items:) }
+
+    before { Rails.cache.clear }
+
+    context 'without a photo' do
+      it 'has the drawing of its kind' do
+        expect(helper.entry_images(entry).pluck(:url)).to match [%r{/assets/animals/goat.*\.svg}]
+      end
+
+      it 'links to the animal' do
+        expect(helper.entry_images(entry).pluck(:link)).to eq [animal]
+      end
+
+      it 'captions the drawing with its name' do
+        expect(helper.entry_images(entry).pluck(:caption)).to eq [animal.name]
+      end
+    end
+
+    context 'when it has been finished without a photo' do
+      let(:items) { [item_for(animal, 'animal_finished')] }
+
+      it 'has no drawing' do
+        expect(helper.entry_images(entry)).to be_empty
+      end
+    end
+
+    context 'with a photo that is also in the entry' do
+      let(:photo) { create(:photo, owner: animal.owner) }
+      let(:items) { [item_for(animal, 'animal_added'), Neighbours::Item.new(type: 'photo', record: photo, at: nil, subject: animal)] }
+
+      before { animal.photos << photo }
+
+      it 'shows the photo once' do
+        expect(helper.entry_images(entry).size).to eq 1
+      end
+
+      it 'shows the photo, not the drawing' do
+        expect(helper.entry_images(entry).pluck(:url)).to eq [photo.thumbnail_url]
+      end
+
+      it 'captions it with the animal\'s name' do
+        expect(helper.entry_images(entry).pluck(:caption)).to eq [animal.name]
+      end
+    end
+  end
+
   describe '#entry_likeable' do
     let(:planting) { create(:planting) }
     let(:photo) { create(:photo, owner: planting.owner) }

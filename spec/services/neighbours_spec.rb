@@ -236,6 +236,14 @@ describe Neighbours do
       expect(entry.photo_subjects).to eq [job]
     end
 
+    it 'says a photo is of the animal it is attached to', flipper: :domesticated_animals do
+      animal = create(:domesticated_animal, owner: friend)
+      animal.photos << create(:photo, owner: friend)
+
+      entry = neighbours.feed.flat_map(&:updates).find { |candidate| candidate.photos.any? }
+      expect(entry.photo_subjects).to eq [animal]
+    end
+
     context 'with a photo of a seed packet' do
       let(:seed) { create(:seed, owner: friend) }
       let(:entry) { neighbours.feed.flat_map(&:updates).find { |candidate| candidate.packets.any? } }
