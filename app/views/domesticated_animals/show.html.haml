@@ -2,6 +2,7 @@
 - content_for :title, animal.name
 - content_for :scripts do
   = javascript_include_tag 'react_islands', defer: true
+  = javascript_include_tag 'charts'
 - content_for :breadcrumbs do
   %li.breadcrumb-item= link_to animal.owner, animal.owner
   %li.breadcrumb-item= link_to t('domesticated_animals.title'), member_domesticated_animals_path(animal.owner)
@@ -39,6 +40,7 @@
           %dd= uses
         - if animal.description.present?
           %p= animal.description
+  = render 'weight', animal: animal
   %section#photos
     .section-header
       %h2= t('domesticated_animals.photos')

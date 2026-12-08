@@ -30,6 +30,26 @@ en:
     add_photo: Add a photo
     add_job: Plan a job for this animal
     jobs_title: Jobs for %{animal}
+    weight:
+      title: Weight
+      record: Record weight
+      modal_title: Record %{animal}'s weight
+      when: When did you weigh them?
+      future: Weights are for today or earlier, not the future.
+      quantity: Weight
+      unit: Unit
+      cancel: Cancel
+      save: Save weight
+      recorded: Weight recorded.
+      not_recorded: "The weight was not recorded: %{errors}"
+      removed: Weight removed.
+      none: No weights recorded yet.
+      none_own: You have not recorded a weight yet.
+      latest: Latest weights
+      date: Date
+      delete: Remove
+      confirm: Remove this weight?
+      chart_label: "%{animal}'s weight over time, in %{unit}"
     jobs_note: Jobs added here are linked to %{animal}.
     fields:
       name: Name

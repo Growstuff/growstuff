@@ -21,4 +21,26 @@ module DomesticatedAnimalsHelper
     uses = { meat: animal.meat_animal?, dairy: animal.dairy_animal?, fibre: animal.fibre_animal? }.select { |_use, kept| kept }.keys
     uses.map { |use| t("domesticated_animals.uses.#{use}") }.to_sentence.upcase_first
   end
+
+  # What to chart for an animal's weight: the unit it was last weighed in, and each day's weight in that unit.
+  def weight_series(animal)
+    weights = animal.weights.chronological.to_a
+    return [nil, {}] if weights.empty?
+
+    unit = weights.last.weight_unit
+    [unit, weights.to_h { |weight| [weight.weighed_on.iso8601, weight.weight_in(unit)] }]
+  end
+
+  # The unit offered first when recording a weight: the one used last, as people keep to one unit.
+  def default_weight_unit(animal)
+    animal.weights.chronological.last&.weight_unit || 'kg'
+  end
+
+  # What the record-a-weight dialog needs: where to post, its wording and the units, the last one used first.
+  def weight_dialog_props(animal)
+    labels = %i(when quantity unit cancel save future).index_with { |key| t("domesticated_animals.weight.#{key}") }
+    { url: domesticated_animal_weights_path(animal), label: t('domesticated_animals.weight.record'),
+      title: t('domesticated_animals.weight.modal_title', animal: animal.name), labels:,
+      units: AnimalWeight::UNITS, default_unit: default_weight_unit(animal) }
+  end
 end

@@ -8,7 +8,9 @@ Rails.application.routes.draw do
 
   resources :garden_types
   resources :plant_parts
-  resources :domesticated_animals, except: :index
+  resources :domesticated_animals, except: :index do
+    resources :weights, only: %i(create destroy), controller: 'domesticated_animals/weights'
+  end
   resource :animal_prompt_dismissal, only: :create, controller: 'domesticated_animals/prompt_dismissals'
 
   devise_for :members, controllers: {

@@ -190,3 +190,61 @@ describe 'Animal form' do
     end
   end
 end
+
+describe 'Animal weight' do
+  include_context 'signed in member'
+
+  let(:animal) { create(:domesticated_animal, owner: member) }
+
+  before { Feature.find(:domesticated_animals).enable_member(member) }
+
+  context 'when recording a weight' do
+    before do
+      visit domesticated_animal_path(animal)
+      click_button I18n.t('domesticated_animals.weight.record')
+      within('[role="dialog"]') do
+        find('.pill-choice', text: 'Yesterday').click
+        fill_in 'animal_weight[weight_quantity]', with: '3.2'
+        click_button I18n.t('domesticated_animals.weight.save')
+      end
+    end
+
+    it 'lists the weight' do
+      expect(page).to have_css('#weight tbody tr', text: '3.2 kg')
+    end
+
+    it 'draws the chart' do
+      expect(page).to have_css('#weight .animal-weight-chart')
+    end
+  end
+
+  context 'with a recorded weight' do
+    before do
+      create(:animal_weight, domesticated_animal: animal)
+      visit domesticated_animal_path(animal)
+      accept_confirm { click_button I18n.t('domesticated_animals.weight.delete') }
+    end
+
+    it 'removes it' do
+      expect(page).to have_no_css('#weight tbody tr')
+    end
+  end
+
+  context 'when viewing another member\'s animal' do
+    let(:animal) { create(:domesticated_animal) }
+
+    before do
+      Feature.find(:domesticated_animals).enable_member(animal.owner)
+      create(:animal_weight, domesticated_animal: animal)
+      visit domesticated_animal_path(animal)
+    end
+
+    it 'shows their weights' do
+      expect(page).to have_css('#weight tbody tr')
+    end
+
+    it 'does not offer to record one' do
+      expect(page).to have_no_button(I18n.t('domesticated_animals.weight.record'))
+    end
+  end
+end
