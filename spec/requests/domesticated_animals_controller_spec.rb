@@ -104,6 +104,16 @@ describe DomesticatedAnimalsController do
         expect(member.domesticated_animals.last).to be_dairy_animal
       end
 
+      it 'saves a fibre animal' do
+        post domesticated_animals_path, params: { domesticated_animal: goat.merge(category: 'sheep', fibre_animal: '1') }
+        expect(member.domesticated_animals.last).to be_fibre_animal
+      end
+
+      it 'does not save a fibre animal for a kind that is not shorn' do
+        post domesticated_animals_path, params: { domesticated_animal: goat.merge(category: 'cattle', fibre_animal: '1') }
+        expect(member.domesticated_animals.last).not_to be_fibre_animal
+      end
+
       it 'does not save a meat animal for a dog' do
         post domesticated_animals_path, params: { domesticated_animal: goat.merge(category: 'dog') }
         expect(member.domesticated_animals.last).not_to be_meat_animal

@@ -43,10 +43,14 @@ en:
       alignment: Alignment
       meat_animal: Meat animal
       dairy_animal: Dairy animal
+      fibre_animal: Fibre animal
       uses: Kept for
     uses:
       meat: meat
       dairy: dairy
+      fibre: fibre
+    help:
+      fibre_animal: "Kept for what it grows: wool from sheep, fleece from alpacas and llamas, mohair from goats or angora from rabbits."
     alignments:
       lawful_good: Lawful Good
       neutral_good: Neutral Good
