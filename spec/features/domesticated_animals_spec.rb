@@ -59,6 +59,22 @@ describe 'Animal form' do
     end
   end
 
+  context 'when deleting an animal', :js do
+    let!(:animal) { create(:domesticated_animal, owner: member) }
+
+    before { visit domesticated_animal_path(animal) }
+
+    it 'goes to their animals once confirmed' do
+      accept_confirm { click_button I18n.t('domesticated_animals.delete') }
+      expect(page).to have_current_path(member_domesticated_animals_path(member))
+    end
+
+    it 'keeps the animal when the confirmation is declined' do
+      dismiss_confirm { click_button I18n.t('domesticated_animals.delete') }
+      expect(DomesticatedAnimal.exists?(animal.id)).to be true
+    end
+  end
+
   context 'when adding an animal from the member profile' do
     before do
       visit member_path(member)

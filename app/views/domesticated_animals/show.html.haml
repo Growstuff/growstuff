@@ -56,7 +56,5 @@
             %h2= t('domesticated_animals.jobs_title', animal: animal.name)
             %span.badge.text-bg-light.garden-jobs-public{ title: t('jobs.pad.public_note') }= t('gardens.jobs_section.public')
           = render 'jobs/notepad_groups', groups: @notepad.groups, in_animal: true, readonly: true
-  - if can?(:update, animal)
-    .d-flex.justify-content-end.mt-3
-      = button_to t('domesticated_animals.delete'), animal, method: :delete,
-        class: 'btn btn-outline-danger', data: { confirm: t('domesticated_animals.confirm_delete') }
+  - if can?(:destroy, animal)
+    = render 'delete', animal: animal

@@ -300,6 +300,17 @@ describe DomesticatedAnimalsController do
       expect(DomesticatedAnimal.find_by(id: animal.id)).to be_nil
     end
 
+    it 'goes to their animals after deleting one' do
+      delete domesticated_animal_path(animal)
+      expect(response).to redirect_to(member_domesticated_animals_path(member))
+    end
+
+    it 'offers to delete the animal when editing it' do
+      get edit_domesticated_animal_path(animal)
+      delete_form = "form.button_to[action='#{domesticated_animal_path(animal)}'] input[name='_method'][value='delete']"
+      expect(Capybara.string(response.body)).to have_css(delete_form, visible: :all)
+    end
+
     it 'shows animals on the member profile' do
       animal
       get member_path(member)
