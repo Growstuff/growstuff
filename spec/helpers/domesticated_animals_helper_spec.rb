@@ -105,15 +105,11 @@ describe DomesticatedAnimalsHelper do
     end
 
     it 'lists the groups that have animals, in order' do
-      expect(groups.map(&:first)).to eq %w(birds companion_animals)
+      expect(groups.map(&:first)).to eq %w(birds companion_and_working_animals)
     end
 
-    it 'lists the kinds in a group in the order of the group' do
-      expect(groups.first.last.map(&:first)).to eq %w(chicken duck)
-    end
-
-    it 'keeps the animals of a kind together, in the order given' do
-      expect(groups.first.last.first.last.map(&:name)).to eq %w(Clucky Bok)
+    it 'keeps the animals of a kind together within a group, in the order given' do
+      expect(groups.first.last.map(&:name)).to eq %w(Clucky Bok Daisy)
     end
 
     context 'with a rabbit kept for meat' do
@@ -122,8 +118,8 @@ describe DomesticatedAnimalsHelper do
       end
 
       it 'lists it as a farm animal, not a companion animal' do
-        kinds = groups.to_h { |group, group_kinds| [group, group_kinds.map(&:first)] }
-        expect(kinds).to eq('farm_animals' => %w(rabbit), 'companion_animals' => %w(dog))
+        expect(groups.to_h { |group, group_animals| [group, group_animals.map(&:category)] })
+          .to eq('farm_animals' => %w(rabbit), 'companion_and_working_animals' => %w(dog))
       end
     end
 
@@ -133,4 +129,5 @@ describe DomesticatedAnimalsHelper do
       it { is_expected.to be_empty }
     end
   end
+
 end

@@ -189,10 +189,6 @@ describe DomesticatedAnimalsController do
           expect(Capybara.string(response.body)).to have_css('.animal-shelf-bar h2', text: 'Birds')
         end
 
-        it 'puts the chickens together under their own heading' do
-          expect(Capybara.string(response.body)).to have_css('.animal-shelf:first-of-type .animal-kind-heading', text: 'Chickens')
-        end
-
         it 'lists the chickens in the birds group' do
           expect(Capybara.string(response.body)).to have_css('.animal-shelf:first-of-type .animal-card', count: 2)
         end
