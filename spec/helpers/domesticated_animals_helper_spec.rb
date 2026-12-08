@@ -54,4 +54,45 @@ describe DomesticatedAnimalsHelper do
       end
     end
   end
+
+  describe '#weight_series' do
+    subject(:series) { helper.weight_series(animal) }
+
+    let(:animal) { create(:domesticated_animal) }
+
+    context 'without weights' do
+      it { is_expected.to eq [nil, {}] }
+    end
+
+    context 'with weights in different units' do
+      before do
+        create(:animal_weight, domesticated_animal: animal, weighed_on: Date.new(2026, 11, 20), weight_quantity: 2.5, weight_unit: 'kg')
+        create(:animal_weight, domesticated_animal: animal, weighed_on: Date.new(2026, 11, 2), weight_quantity: 2000, weight_unit: 'g')
+      end
+
+      it 'uses the unit of the latest weight' do
+        expect(series.first).to eq 'kg'
+      end
+
+      it 'gives each day oldest first, in that unit' do
+        expect(series.last).to eq('2026-11-02' => 2, '2026-11-20' => 2.5)
+      end
+    end
+  end
+
+  describe '#default_weight_unit' do
+    subject(:unit) { helper.default_weight_unit(animal) }
+
+    let(:animal) { create(:domesticated_animal) }
+
+    context 'without weights' do
+      it { is_expected.to eq 'kg' }
+    end
+
+    context 'with a weight in grams' do
+      before { create(:animal_weight, domesticated_animal: animal, weight_unit: 'g', weight_quantity: 900) }
+
+      it { is_expected.to eq 'g' }
+    end
+  end
 end
