@@ -87,29 +87,7 @@ en:
     groups:
       birds: Birds
       farm_animals: Farm animals
-      companion_animals: Companion animals
-      other: Other
-    category_plurals:
-      dog: Dogs
-      cat: Cats
-      chicken: Chickens
-      turkey: Turkeys
-      duck: Ducks
-      goose: Geese
-      guinea_pig: Guinea pigs
-      sheep: Sheep
-      horse: Horses
-      goat: Goats
-      pig: Pigs
-      cattle: Cattle
-      rabbit: Rabbits
-      donkey: Donkeys
-      alpaca: Alpacas
-      llama: Llamas
-      quail: Quail
-      guinea_fowl: Guinea fowl
-      pigeon: Pigeons
-      ferret: Ferrets
+      companion_and_working_animals: Companion and working animals
       other: Other
     categories:
       dog: Dog

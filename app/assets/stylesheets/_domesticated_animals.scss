@@ -70,16 +70,6 @@
     background: $white;
     box-shadow: 0 3px 3px -1px rgba(65, 63, 59, 0.2);
   }
-
-  // Each kind of animal in the group, with a heading only the first needs no space above.
-  .animal-kind-heading {
-    margin: 0 0 0.75rem;
-    color: $gray-600;
-
-    &:not(:first-child) {
-      margin-top: 0.5rem;
-    }
-  }
 }
 
 // A member's animals as cards of one size, whatever shape their photos are.

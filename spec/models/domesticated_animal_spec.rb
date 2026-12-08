@@ -86,11 +86,23 @@ describe DomesticatedAnimal do
 
     it 'lists a rabbit with the companion animals' do
       animal.category = 'rabbit'
-      expect(animal.group).to eq 'companion_animals'
+      expect(animal.group).to eq 'companion_and_working_animals'
     end
 
     it 'lists a rabbit kept for meat with the farm animals' do
       animal.assign_attributes(category: 'rabbit', meat_animal: true)
+      expect(animal.group).to eq 'farm_animals'
+    end
+
+    %w(horse donkey).each do |category|
+      it "lists a #{category} with the companion and working animals" do
+        animal.category = category
+        expect(animal.group).to eq 'companion_and_working_animals'
+      end
+    end
+
+    it 'lists a horse kept for meat with the farm animals' do
+      animal.assign_attributes(category: 'horse', meat_animal: true)
       expect(animal.group).to eq 'farm_animals'
     end
 
