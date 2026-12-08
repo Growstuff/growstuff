@@ -35,8 +35,13 @@ export function initDomesticatedAnimals(root = document) {
   const showOptions = (value) => {
     conditional.forEach((element) => {
       const offered = offeredFor(element, value);
+      const newlyOffered = offered && element.hidden;
       element.hidden = !offered;
       if (!offered) element.querySelectorAll('input[type="checkbox"]').forEach((box) => { box.checked = false; });
+      // An option marked checked by default is ticked when its kind of animal is first chosen, not on every change.
+      if (newlyOffered && 'checkedByDefault' in element.dataset) {
+        element.querySelectorAll('input[type="checkbox"]').forEach((box) => { box.checked = true; });
+      }
     });
   };
 

@@ -35,6 +35,8 @@
     = f.check_box :meat_animal, label: t('domesticated_animals.fields.meat_animal')
   .animal-dairy{ hidden: !@domesticated_animal.dairy_category?, data: { only_for: DomesticatedAnimal::DAIRY_CATEGORIES.join(' ') } }
     = f.check_box :dairy_animal, label: t('domesticated_animals.fields.dairy_animal')
+  .animal-eggs{ hidden: !@domesticated_animal.egg_category?, data: { only_for: DomesticatedAnimal::EGG_CATEGORIES.join(' '), checked_by_default: true } }
+    = f.check_box :lays_eggs, label: t('domesticated_animals.fields.lays_eggs')
   .animal-fibre{ hidden: !@domesticated_animal.fibre_category?, data: { only_for: DomesticatedAnimal::FIBRE_CATEGORIES.join(' ') } }
     = f.check_box :fibre_animal, label: t('domesticated_animals.fields.fibre_animal'), aria: { describedby: 'domesticated_animal_fibre_animal_help' }
     .form-text.mb-3#domesticated_animal_fibre_animal_help= t('domesticated_animals.help.fibre_animal')

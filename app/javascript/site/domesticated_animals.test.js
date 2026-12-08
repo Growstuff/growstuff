@@ -22,6 +22,9 @@ describe('initDomesticatedAnimals', () => {
       <div id="dairy" data-only-for="goat cattle sheep" hidden>
         <input type="checkbox" id="dairy-box">
       </div>
+      <div id="eggs" data-only-for="chicken duck goose" data-checked-by-default hidden>
+        <input type="checkbox" id="eggs-box">
+      </div>
       <div id="fibre" data-only-for="sheep alpaca llama goat rabbit" hidden>
         <input type="checkbox" id="fibre-box">
       </div>
@@ -135,6 +138,43 @@ describe('initDomesticatedAnimals', () => {
       document.getElementById('dairy-box').checked = true;
       selectCategory('pig');
       expect(document.getElementById('dairy-box').checked).toBe(false);
+    });
+  });
+
+  describe('the lays eggs option', () => {
+    let eggs;
+
+    beforeEach(() => {
+      initDomesticatedAnimals();
+      eggs = document.getElementById('eggs');
+    });
+
+    it.each(['chicken', 'duck', 'goose'])('is offered for %s', (value) => {
+      selectCategory(value);
+      expect(eggs.hidden).toBe(false);
+    });
+
+    it('is not offered for other kinds of animal', () => {
+      selectCategory('sheep');
+      expect(eggs.hidden).toBe(true);
+    });
+
+    it('is ticked when a bird is first chosen', () => {
+      selectCategory('chicken');
+      expect(document.getElementById('eggs-box').checked).toBe(true);
+    });
+
+    it('is left as it was when changing to another bird', () => {
+      selectCategory('chicken');
+      document.getElementById('eggs-box').checked = false;
+      selectCategory('duck');
+      expect(document.getElementById('eggs-box').checked).toBe(false);
+    });
+
+    it('is cleared when no longer offered', () => {
+      selectCategory('chicken');
+      selectCategory('sheep');
+      expect(document.getElementById('eggs-box').checked).toBe(false);
     });
   });
 

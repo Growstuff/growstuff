@@ -40,6 +40,9 @@
             - if (uses = animal_uses(animal)).present?
               %dt= t('domesticated_animals.fields.uses')
               %dd= uses
+            - if animal.egg_category? && !animal.lays_eggs?
+              %dt= t('domesticated_animals.fields.lays_eggs')
+              %dd= t('domesticated_animals.fields.lays_eggs_none')
             - if animal.description.present?
               %p= animal.description
       = render 'weight', animal: animal

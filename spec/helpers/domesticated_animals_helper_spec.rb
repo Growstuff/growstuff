@@ -51,6 +51,12 @@ describe DomesticatedAnimalsHelper do
       it { is_expected.to eq "#{I18n.t('domesticated_animals.uses.dairy').upcase_first} and clearing brambles" }
     end
 
+    context 'when kept to lay eggs' do
+      let(:animal) { build(:domesticated_animal, category: 'chicken', lays_eggs: true) }
+
+      it { is_expected.to eq I18n.t('domesticated_animals.uses.eggs').upcase_first }
+    end
+
     context 'when kept for meat and dairy' do
       let(:meat_animal) { true }
       let(:dairy_animal) { true }
