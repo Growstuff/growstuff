@@ -47,6 +47,22 @@ describe DomesticatedAnimal do
       end
     end
 
+    %w(sheep alpaca llama goat rabbit).each do |category|
+      it "can be a fibre animal when it is #{category}" do
+        animal.assign_attributes(category:, fibre_animal: true)
+        animal.valid?
+        expect(animal).to be_fibre_animal
+      end
+    end
+
+    %w(cattle chicken dog).each do |category|
+      it "is not a fibre animal when it is #{category}" do
+        animal.assign_attributes(category:, fibre_animal: true)
+        animal.valid?
+        expect(animal).not_to be_fibre_animal
+      end
+    end
+
     %w(dog cat).each do |category|
       it "is not a meat animal when it is #{category}" do
         animal.assign_attributes(category:, meat_animal: true)

@@ -25,6 +25,8 @@ class DomesticatedAnimal < ApplicationRecord
   normalizes :alignment, with: ->(value) { value.presence }
   # The kinds of animal that are milked.
   DAIRY_CATEGORIES = %w(goat cattle sheep).freeze
+  # The kinds of animal that are kept for wool, fleece, mohair or angora.
+  FIBRE_CATEGORIES = %w(sheep alpaca llama goat rabbit).freeze
   # Kept as company, not for meat.
   COMPANION_CATEGORIES = %w(dog cat).freeze
 
@@ -46,12 +48,17 @@ class DomesticatedAnimal < ApplicationRecord
     COMPANION_CATEGORIES.exclude?(category)
   end
 
+  def fibre_category?
+    FIBRE_CATEGORIES.include?(category)
+  end
+
   private
 
-  # Dairy only means something for the kinds that are milked, and meat is not offered for cats and dogs, so
-  # each is cleared for any other kind.
+  # Dairy and fibre only mean something for the kinds that are milked or shorn, and meat is not offered for
+  # cats and dogs, so each is cleared for any other kind.
   def clear_uses_that_do_not_apply
     self.dairy_animal = false unless dairy_category?
+    self.fibre_animal = false unless fibre_category?
     self.meat_animal = false unless meat_category?
   end
 
