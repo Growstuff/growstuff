@@ -18,7 +18,13 @@ describe('initDomesticatedAnimals', () => {
       ].map((category) => `
         <input type="radio" name="domesticated_animal[category]" value="${category}">
       `).join('')}
-      <input id="domesticated_animal_species">`;
+      <input id="domesticated_animal_species">
+      <div id="dairy" data-only-for="goat cattle sheep" hidden>
+        <input type="checkbox" id="dairy-box">
+      </div>
+      <div id="meat" data-not-for="dog cat">
+        <input type="checkbox" id="meat-box">
+      </div>`;
     species = document.getElementById('domesticated_animal_species');
   });
 
@@ -99,6 +105,59 @@ describe('initDomesticatedAnimals', () => {
     it('preserves the saved custom species after changing category', () => {
       selectCategory('chicken');
       expect(species.value).toBe('Meleagris ocellata');
+    });
+  });
+
+  describe('the dairy option', () => {
+    let dairy;
+
+    beforeEach(() => {
+      initDomesticatedAnimals();
+      dairy = document.getElementById('dairy');
+    });
+
+    it.each(['goat', 'cattle', 'sheep'])('is offered for %s', (value) => {
+      selectCategory(value);
+      expect(dairy.hidden).toBe(false);
+    });
+
+    it('is not offered for other kinds of animal', () => {
+      selectCategory('goat');
+      selectCategory('chicken');
+      expect(dairy.hidden).toBe(true);
+    });
+
+    it('is cleared when no longer offered', () => {
+      selectCategory('cattle');
+      document.getElementById('dairy-box').checked = true;
+      selectCategory('pig');
+      expect(document.getElementById('dairy-box').checked).toBe(false);
+    });
+  });
+
+  describe('the meat option', () => {
+    let meat;
+
+    beforeEach(() => {
+      initDomesticatedAnimals();
+      meat = document.getElementById('meat');
+    });
+
+    it.each(['chicken', 'pig', 'goat'])('is offered for %s', (value) => {
+      selectCategory(value);
+      expect(meat.hidden).toBe(false);
+    });
+
+    it.each(['dog', 'cat'])('is not offered for %s', (value) => {
+      selectCategory(value);
+      expect(meat.hidden).toBe(true);
+    });
+
+    it('is cleared when no longer offered', () => {
+      selectCategory('rabbit');
+      document.getElementById('meat-box').checked = true;
+      selectCategory('dog');
+      expect(document.getElementById('meat-box').checked).toBe(false);
     });
   });
 

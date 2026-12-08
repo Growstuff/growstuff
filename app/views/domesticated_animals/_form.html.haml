@@ -30,6 +30,10 @@
   = f.date_field :date_of_birth, label: t('domesticated_animals.fields.date_of_birth')
   - sexes = DomesticatedAnimal.biological_sexes.keys.map { |key| [t("domesticated_animals.sexes.#{key}"), key] }
   = f.select :biological_sex, sexes, include_blank: true, label: t('domesticated_animals.fields.biological_sex')
+  .animal-meat{ hidden: !@domesticated_animal.meat_category?, data: { not_for: DomesticatedAnimal::COMPANION_CATEGORIES.join(' ') } }
+    = f.check_box :meat_animal, label: t('domesticated_animals.fields.meat_animal')
+  .animal-dairy{ hidden: !@domesticated_animal.dairy_category?, data: { only_for: DomesticatedAnimal::DAIRY_CATEGORIES.join(' ') } }
+    = f.check_box :dairy_animal, label: t('domesticated_animals.fields.dairy_animal')
   %details.animal-advanced-options{ open: @domesticated_animal.date_of_death.present? || @domesticated_animal.errors[:date_of_death].any? }
     %summary.mb-3= t('domesticated_animals.death_details')
     = f.date_field :date_of_death, label: t('domesticated_animals.fields.date_of_death')

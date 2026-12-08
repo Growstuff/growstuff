@@ -15,4 +15,10 @@ module DomesticatedAnimalsHelper
   def animal_photo_url(animal)
     animal.default_photo&.thumbnail_url || image_path("animals/#{animal.category}.svg")
   end
+
+  # What an animal is kept for, in words: "Meat and dairy".
+  def animal_uses(animal)
+    uses = { meat: animal.meat_animal?, dairy: animal.dairy_animal? }.select { |_use, kept| kept }.keys
+    uses.map { |use| t("domesticated_animals.uses.#{use}") }.to_sentence.upcase_first
+  end
 end

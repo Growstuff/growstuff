@@ -22,6 +22,25 @@ describe DomesticatedAnimalsHelper do
     end
   end
 
+  describe '#animal_uses' do
+    subject(:uses) { helper.animal_uses(animal) }
+
+    let(:animal) { build(:domesticated_animal, category: 'goat', meat_animal:, dairy_animal:) }
+    let(:meat_animal) { false }
+    let(:dairy_animal) { false }
+
+    context 'when kept for neither' do
+      it { is_expected.to be_blank }
+    end
+
+    context 'when kept for meat and dairy' do
+      let(:meat_animal) { true }
+      let(:dairy_animal) { true }
+
+      it { is_expected.to include(I18n.t('domesticated_animals.uses.meat').upcase_first, I18n.t('domesticated_animals.uses.dairy')) }
+    end
+  end
+
   describe 'the drawings that stand in for photos' do
     DomesticatedAnimal.categories.each_key do |category|
       it "has one for #{category}" do

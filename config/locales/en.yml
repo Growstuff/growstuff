@@ -40,6 +40,12 @@ en:
       date_of_death: Date of death
       biological_sex: Biological sex
       alignment: Alignment
+      meat_animal: Meat animal
+      dairy_animal: Dairy animal
+      uses: Kept for
+    uses:
+      meat: meat
+      dairy: dairy
     alignments:
       lawful_good: Lawful Good
       neutral_good: Neutral Good
