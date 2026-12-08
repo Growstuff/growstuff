@@ -16,6 +16,46 @@ describe DomesticatedAnimal do
     end
   end
 
+  describe 'meat and dairy' do
+    it 'is not a meat animal by default' do
+      expect(animal).not_to be_meat_animal
+    end
+
+    it 'is not a dairy animal by default' do
+      expect(animal).not_to be_dairy_animal
+    end
+
+    %w(goat cattle sheep).each do |category|
+      it "can be a dairy animal when it is #{category}" do
+        animal.assign_attributes(category:, dairy_animal: true)
+        animal.valid?
+        expect(animal).to be_dairy_animal
+      end
+    end
+
+    it 'is not a dairy animal when it is another kind' do
+      animal.assign_attributes(category: 'chicken', dairy_animal: true)
+      animal.valid?
+      expect(animal).not_to be_dairy_animal
+    end
+
+    %w(chicken pig cattle rabbit goat).each do |category|
+      it "can be a meat animal when it is #{category}" do
+        animal.assign_attributes(category:, meat_animal: true)
+        animal.valid?
+        expect(animal).to be_meat_animal
+      end
+    end
+
+    %w(dog cat).each do |category|
+      it "is not a meat animal when it is #{category}" do
+        animal.assign_attributes(category:, meat_animal: true)
+        animal.valid?
+        expect(animal).not_to be_meat_animal
+      end
+    end
+  end
+
   it 'rejects an unsupported category' do
     animal.category = 'dragon'
     expect(animal).not_to be_valid
