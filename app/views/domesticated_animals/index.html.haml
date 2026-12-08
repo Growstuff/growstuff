@@ -1,0 +1,15 @@
+- content_for :title, t('.title', member: @member.login_name)
+- content_for :breadcrumbs do
+  %li.breadcrumb-item= link_to @member, @member
+  %li.breadcrumb-item.active= t('domesticated_animals.title')
+
+.record-page
+  .section-header
+    %h1= t('.title', member: @member.login_name)
+    - if can_add_animal?(@member)
+      = render 'domesticated_animals/add'
+  - if show_animals_prompt?(@member, @animals)
+    = render 'domesticated_animals/prompt'
+  - elsif @animals.empty?
+    %p.text-muted= can_add_animal?(@member) ? t('.empty_own') : t('.empty', member: @member.login_name)
+  = render 'domesticated_animals/cards', animals: @animals

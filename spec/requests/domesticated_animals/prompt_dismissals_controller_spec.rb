@@ -47,7 +47,7 @@ describe DomesticatedAnimals::PromptDismissalsController do
 
     it 'returns to the member\'s animals after dismissal' do
       post animal_prompt_dismissal_path
-      expect(response).to redirect_to(member_path(member, anchor: 'domesticated-animals'))
+      expect(response).to redirect_to(member_domesticated_animals_path(member))
     end
 
     it 'requires authentication to dismiss' do
