@@ -10,4 +10,5 @@
           %p.mb-0= t("domesticated_animals.categories.#{animal.category}")
           - if animal.breed.present?
             %p.mb-0= animal.breed
-          %small.text-muted.fst-italic= animal.species
+          - if (uses = animal_uses(animal)).present?
+            %small.text-muted= uses

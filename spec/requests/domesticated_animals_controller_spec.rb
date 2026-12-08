@@ -209,6 +209,17 @@ describe DomesticatedAnimalsController do
         end
       end
 
+      it 'shows what it is kept for on the card' do
+        animal.update!(kept_for: 'hunting mice')
+        get member_domesticated_animals_path(member)
+        expect(Capybara.string(response.body)).to have_css('.animal-card', text: 'Hunting mice')
+      end
+
+      it 'does not show the scientific name on the card' do
+        get member_domesticated_animals_path(create(:domesticated_animal, owner: member, species: 'Felis catus').owner)
+        expect(Capybara.string(response.body)).to have_no_css('.animal-card', text: 'Felis catus')
+      end
+
       it 'is not found for a member who has been deleted' do
         other.discard
         get member_domesticated_animals_path(other)
