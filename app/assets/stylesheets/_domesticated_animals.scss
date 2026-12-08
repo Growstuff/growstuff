@@ -15,6 +15,26 @@
   .notepad-job {
     background: $white;
   }
+
+  // The title and profile are one block like the sections beside and below it: the green bar runs edge to edge, and
+  // the profile sits under it with the same padding as a section, with no extra space beneath.
+  .record-panel {
+    padding: 0;
+    overflow: hidden;
+
+    > *:last-child {
+      margin-bottom: 0;
+    }
+
+    > .section-header {
+      margin: 0 0 1rem;
+      border-radius: 0;
+    }
+
+    > .animal-profile {
+      padding: 0 1rem 1rem;
+    }
+  }
 }
 
 // A member's animals as cards of one size, whatever shape their photos are.
