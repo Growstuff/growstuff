@@ -158,7 +158,7 @@ class Neighbours
   end
 
   def posts
-    ids = cached('posts', 10.minutes) { Post.where(author_id: feed_owner_ids).recently_active.limit(POSTS_SHOWN).map(&:id) }
+    ids = cached('posts', 10.minutes) { Post.where(author_id: (feed_owner_ids + [member.id]).uniq).recently_active.limit(POSTS_SHOWN).map(&:id) }
     @posts ||= Post.where(id: ids).preload(:author).index_by(&:id).values_at(*ids).compact
   end
 
