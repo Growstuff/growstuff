@@ -85,6 +85,17 @@ describe DomesticatedAnimalsController do
       expect(member.domesticated_animals.last.breed).to eq 'Rhode Island Red'
     end
 
+    it 'saves what it is kept for' do
+      post domesticated_animals_path, params: { domesticated_animal: attributes.merge(kept_for: 'hunting mice') }
+      expect(member.domesticated_animals.last.kept_for).to eq 'hunting mice'
+    end
+
+    it 'shows what it is kept for on its page' do
+      animal.update!(kept_for: 'hunting mice')
+      get domesticated_animal_path(animal)
+      expect(Capybara.string(response.body)).to have_css('dd', text: 'Hunting mice')
+    end
+
     it 'shows the breed on its page' do
       animal.update!(breed: 'Rhode Island Red')
       get domesticated_animal_path(animal)

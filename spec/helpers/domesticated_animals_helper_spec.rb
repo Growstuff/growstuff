@@ -39,6 +39,18 @@ describe DomesticatedAnimalsHelper do
       it { is_expected.to eq I18n.t('domesticated_animals.uses.fibre').upcase_first }
     end
 
+    context 'when kept for something in the owner\'s own words' do
+      let(:animal) { build(:domesticated_animal, category: 'donkey', kept_for: 'pulling a cart') }
+
+      it { is_expected.to eq 'Pulling a cart' }
+    end
+
+    context 'when kept for dairy and something else' do
+      let(:animal) { build(:domesticated_animal, category: 'goat', dairy_animal: true, kept_for: 'clearing brambles') }
+
+      it { is_expected.to eq "#{I18n.t('domesticated_animals.uses.dairy').upcase_first} and clearing brambles" }
+    end
+
     context 'when kept for meat and dairy' do
       let(:meat_animal) { true }
       let(:dairy_animal) { true }

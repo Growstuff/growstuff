@@ -24,6 +24,7 @@ class DomesticatedAnimal < ApplicationRecord
 
   normalizes :biological_sex, with: ->(value) { value.presence }
   normalizes :alignment, with: ->(value) { value.presence }
+  normalizes :kept_for, with: ->(value) { value.strip.presence }
   # The kinds of animal that are milked.
   DAIRY_CATEGORIES = %w(goat cattle sheep).freeze
   # The kinds of animal that are kept for wool, fleece, mohair or angora.
@@ -42,7 +43,7 @@ class DomesticatedAnimal < ApplicationRecord
   before_validation :clear_uses_that_do_not_apply
 
   validates :name, :species, presence: true
-  validates :name, :species, :breed, :description, length: { maximum: 255 }
+  validates :name, :species, :breed, :kept_for, :description, length: { maximum: 255 }
   validate :death_not_before_birth
 
   def to_s
