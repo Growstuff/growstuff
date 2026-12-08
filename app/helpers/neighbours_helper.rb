@@ -155,6 +155,10 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
 
   # Where to get the chunk of the feed after the one on the page.
   def next_feed_path(neighbours)
+    if neighbours.profile?
+      return member_feed_path(neighbours.member, offset: neighbours.next_offset, after: neighbours.feed.last.day.iso8601)
+    end
+
     neighbours_feed_path(scope: neighbours.scope, offset: neighbours.next_offset, after: neighbours.feed.last.day.iso8601)
   end
 

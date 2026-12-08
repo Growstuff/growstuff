@@ -1,4 +1,8 @@
-= home_section(t('.title'), action: content_tag(:small, t("neighbours.audience.#{neighbours.audience}.posts"), class: 'neighbours-count')) do
+- profile = neighbours.profile?
+- audience = t("neighbours.audience.#{neighbours.audience}.posts") unless profile
+- title = profile ? t('members.feed.posts_title', name: neighbours.member.login_name) : t('.title')
+- audience_note = content_tag(:small, audience, class: 'neighbours-count') unless profile
+= home_section(title, action: audience_note) do
   .home-table-scroll
     %table.home-table
       %thead
