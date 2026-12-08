@@ -112,6 +112,21 @@ describe DomesticatedAnimal do
     end
   end
 
+  it 'does not require what it is kept for' do
+    animal.kept_for = nil
+    expect(animal).to be_valid
+  end
+
+  it 'limits what it is kept for to 255 characters' do
+    animal.kept_for = 'a' * 256
+    expect(animal).not_to be_valid
+  end
+
+  it 'treats a blank kept for as nothing' do
+    animal.kept_for = '  '
+    expect(animal.kept_for).to be_nil
+  end
+
   it 'does not require a breed' do
     animal.breed = nil
     expect(animal).to be_valid

@@ -16,10 +16,11 @@ module DomesticatedAnimalsHelper
     animal.default_photo&.thumbnail_url || image_path("animals/#{animal.category}.svg")
   end
 
-  # What an animal is kept for, in words: "Meat and dairy".
+  # What an animal is kept for, in words: "Meat and dairy", then whatever the owner has added in their own words.
   def animal_uses(animal)
-    uses = { meat: animal.meat_animal?, dairy: animal.dairy_animal?, fibre: animal.fibre_animal? }.select { |_use, kept| kept }.keys
-    uses.map { |use| t("domesticated_animals.uses.#{use}") }.to_sentence.upcase_first
+    uses = { meat: animal.meat_animal?, dairy: animal.dairy_animal?, fibre: animal.fibre_animal? }
+    kept = uses.select { |_use, applies| applies }.keys
+    kept.map { |use| t("domesticated_animals.uses.#{use}") }.push(animal.kept_for).compact_blank.to_sentence.upcase_first
   end
 
   # What to chart for an animal's weight: the unit it was last weighed in, and each day's weight in that unit.

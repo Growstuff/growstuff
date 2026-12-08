@@ -65,11 +65,13 @@ en:
       dairy_animal: Dairy animal
       fibre_animal: Fibre animal
       uses: Kept for
+      kept_for: Also kept for
     uses:
       meat: meat
       dairy: dairy
       fibre: fibre
     help:
+      kept_for: In your own words, for example catching mice or pulling a cart.
       fibre_animal: "Kept for what it grows: wool from sheep, fleece from alpacas and llamas, mohair from goats or angora from rabbits."
     alignments:
       lawful_good: Lawful Good
