@@ -1,6 +1,6 @@
 import {fireEvent, render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import {afterEach, describe, expect, it, vi} from 'vitest';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import FeedComments from './FeedComments';
 
@@ -103,5 +103,29 @@ describe('FeedComments', () => {
     await userEvent.click(screen.getByRole('button', {name: 'Post'}));
     await screen.findByRole('alert');
     expect(screen.getByRole('textbox')).toHaveValue('nice');
+  });
+
+  it('has no box to write in when nobody is signed in', () => {
+    thread({member: null});
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  });
+
+  describe('when linked to a comment', () => {
+    const scrollIntoView = vi.fn();
+
+    beforeEach(() => { window.HTMLElement.prototype.scrollIntoView = scrollIntoView; });
+    afterEach(() => { window.location.hash = ''; scrollIntoView.mockClear(); });
+
+    it('shows an earlier comment that is linked to', () => {
+      window.location.hash = '#comment-1';
+      thread({comments: [comment(1, 'oldest'), comment(2, 'middle'), comment(3, 'newest')]});
+      expect(screen.getByText('oldest')).toBeInTheDocument();
+    });
+
+    it('scrolls to it', () => {
+      window.location.hash = '#comment-3';
+      thread({comments: [comment(1, 'oldest'), comment(2, 'middle'), comment(3, 'newest')]});
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    });
   });
 });

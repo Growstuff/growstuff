@@ -202,7 +202,9 @@ describe NeighboursHelper do
       Neighbours::Entry.new(owner: planting.owner, day:, items: [item_for(planting, 'planting')], comments: [comment])
     end
 
-    before { allow(helper).to receive(:current_member).and_return(member) }
+    before do
+      allow(helper).to receive_messages(current_member: member, member_signed_in?: true)
+    end
 
     it 'is on the day, asked for by its key' do
       expect(thread).to include(commentableType: 'DayUpdate', commentableId: "#{planting.owner.id}:2026-10-12")
@@ -214,6 +216,14 @@ describe NeighboursHelper do
 
     it 'says who is writing' do
       expect(thread[:member][:name]).to eq member.login_name
+    end
+
+    context 'when nobody is signed in' do
+      before { allow(helper).to receive_messages(current_member: nil, member_signed_in?: false) }
+
+      it 'has nobody writing' do
+        expect(thread[:member]).to be_nil
+      end
     end
 
     context 'when the day has not been commented on' do
