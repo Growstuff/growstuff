@@ -31,7 +31,7 @@ class DomesticatedAnimal < ApplicationRecord
   before_validation :clear_uses_that_do_not_apply
 
   validates :name, :species, presence: true
-  validates :name, :species, :description, length: { maximum: 255 }
+  validates :name, :species, :breed, :description, length: { maximum: 255 }
   validate :death_not_before_birth
 
   def to_s

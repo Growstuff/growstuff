@@ -56,6 +56,16 @@ describe DomesticatedAnimal do
     end
   end
 
+  it 'does not require a breed' do
+    animal.breed = nil
+    expect(animal).to be_valid
+  end
+
+  it 'limits the breed to 255 characters' do
+    animal.breed = 'a' * 256
+    expect(animal).not_to be_valid
+  end
+
   it 'rejects an unsupported category' do
     animal.category = 'dragon'
     expect(animal).not_to be_valid

@@ -14,6 +14,7 @@
       .invalid-feedback.d-block= message
   = f.text_field :name, required: true, maxlength: 255, label: t('domesticated_animals.fields.name')
   = f.text_field :species, required: true, maxlength: 255, label: t('domesticated_animals.fields.species')
+  = f.text_field :breed, maxlength: 255, label: t('domesticated_animals.fields.breed')
   = f.text_area :description, maxlength: 255, label: t('domesticated_animals.fields.description'), placeholder: t('domesticated_animals.bio_placeholder')
   %fieldset.mb-3.animal-alignment
     %legend.form-label.fs-6= t('domesticated_animals.fields.alignment')

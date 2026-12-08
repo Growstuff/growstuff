@@ -34,6 +34,7 @@ en:
     fields:
       name: Name
       species: Species
+      breed: Breed
       category: Category
       description: Bio
       date_of_birth: Date of birth

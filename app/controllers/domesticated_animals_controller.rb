@@ -66,7 +66,7 @@ class DomesticatedAnimalsController < ApplicationController
 
   def domesticated_animal_params
     params.require(:domesticated_animal).permit(
-      :name, :species, :category, :description, :date_of_birth, :date_of_death, :biological_sex, :alignment,
+      :name, :species, :breed, :category, :description, :date_of_birth, :date_of_death, :biological_sex, :alignment,
       :meat_animal, :dairy_animal
     )
   end

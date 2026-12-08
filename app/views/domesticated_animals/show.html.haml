@@ -18,7 +18,7 @@
       = image_tag animal_photo_url(animal), alt: '', class: 'animal-profile-photo'
       .animal-profile-details
         %dl
-          - %i(species category alignment biological_sex date_of_birth date_of_death).each do |field|
+          - %i(species breed category alignment biological_sex date_of_birth date_of_death).each do |field|
             - value = animal.public_send(field)
             - next if value.blank?
 

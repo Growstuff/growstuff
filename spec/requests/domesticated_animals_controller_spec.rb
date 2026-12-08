@@ -80,6 +80,17 @@ describe DomesticatedAnimalsController do
       expect(member.domesticated_animals.pluck(:name)).to eq ['Henrietta']
     end
 
+    it 'saves the breed' do
+      post domesticated_animals_path, params: { domesticated_animal: attributes.merge(breed: 'Rhode Island Red') }
+      expect(member.domesticated_animals.last.breed).to eq 'Rhode Island Red'
+    end
+
+    it 'shows the breed on its page' do
+      animal.update!(breed: 'Rhode Island Red')
+      get domesticated_animal_path(animal)
+      expect(Capybara.string(response.body)).to have_css('dd', text: 'Rhode Island Red')
+    end
+
     context 'when saving what an animal is kept for' do
       let(:goat) { attributes.merge(category: 'goat', species: 'Capra hircus', meat_animal: '1', dairy_animal: '1') }
 
@@ -148,6 +159,12 @@ describe DomesticatedAnimalsController do
       it 'does not offer to add an animal on someone else\'s list' do
         get member_domesticated_animals_path(other)
         expect(Capybara.string(response.body)).to have_no_css("a[href='#{new_domesticated_animal_path}']")
+      end
+
+      it 'shows the breed on the card' do
+        animal.update!(breed: 'Rhode Island Red')
+        get member_domesticated_animals_path(member)
+        expect(Capybara.string(response.body)).to have_css('.animal-card', text: 'Rhode Island Red')
       end
 
       it 'is not found for a member who has been deleted' do
