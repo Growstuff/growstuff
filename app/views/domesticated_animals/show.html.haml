@@ -46,6 +46,8 @@
             - if animal.description.present?
               %p= animal.description
       = render 'weight', animal: animal
+      - if show_eggs?(animal)
+        = render 'eggs', animal: animal
     .col-lg-6
       %section#photos
         .section-header

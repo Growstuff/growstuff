@@ -57,4 +57,15 @@ module DomesticatedAnimalsHelper
     end
   end
 
+  # What the record-eggs dialog needs: where to post and its wording.
+  def egg_dialog_props(animal)
+    labels = %i(when quantity cancel save future).index_with { |key| t("domesticated_animals.eggs.#{key}") }
+    { url: domesticated_animal_eggs_path(animal), label: t('domesticated_animals.eggs.record'),
+      title: t('domesticated_animals.eggs.modal_title', animal: animal.name), labels:, max: AnimalEgg::MAX_QUANTITY }
+  end
+
+  # Whether to show the eggs section: the animal lays eggs, or has eggs recorded from when it did.
+  def show_eggs?(animal)
+    animal.lays_eggs? || animal.eggs.any?
+  end
 end

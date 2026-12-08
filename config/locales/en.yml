@@ -30,6 +30,29 @@ en:
     add_photo: Add a photo
     add_job: Plan a job for this animal
     jobs_title: Jobs for %{animal}
+    eggs:
+      title: Eggs
+      record: Record eggs
+      modal_title: Record %{animal}'s eggs
+      when: When did it lay them?
+      future: Eggs are for today or earlier, not the future.
+      quantity: How many eggs?
+      cancel: Cancel
+      save: Save eggs
+      recorded: Eggs recorded.
+      not_recorded: "The eggs were not recorded: %{errors}"
+      not_laying: "%{animal} is not marked as laying eggs. Edit the animal to change that."
+      removed: Eggs removed.
+      none: No eggs recorded yet.
+      none_own: You have not recorded any eggs yet.
+      recent_total:
+        one: "%{count} egg in the last 30 days"
+        other: "%{count} eggs in the last 30 days"
+      latest: Latest eggs
+      date: Date
+      count: Eggs
+      delete: Remove
+      confirm: Remove these eggs?
     weight:
       title: Weight
       record: Record weight

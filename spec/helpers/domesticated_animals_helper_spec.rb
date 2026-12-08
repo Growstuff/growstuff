@@ -148,4 +148,26 @@ describe DomesticatedAnimalsHelper do
     end
   end
 
+  describe '#show_eggs?' do
+    subject { helper.show_eggs?(animal) }
+
+    let(:animal) { create(:domesticated_animal, category: 'chicken', lays_eggs:) }
+    let(:lays_eggs) { false }
+
+    context 'when it does not lay eggs' do
+      it { is_expected.to be false }
+    end
+
+    context 'when it lays eggs' do
+      let(:lays_eggs) { true }
+
+      it { is_expected.to be true }
+    end
+
+    context 'when it no longer lays eggs but has some recorded' do
+      before { create(:animal_egg, domesticated_animal: animal) }
+
+      it { is_expected.to be true }
+    end
+  end
 end
