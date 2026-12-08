@@ -161,13 +161,21 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
   # Pictures someone took for an entry, photos first, each linking to the thing
   # it is of (the planting, rather than the photo) when there is one. Things
   # with no photo of their own are not here, whatever their crop looks like, and
-  # nor are photos of seed packets, which are shown as packets.
+  # nor are photos of seed packets, which are shown as packets. A photo is shown
+  # once, whether it is in the entry as a photo or as the best photo of a thing.
+  # An animal that was added with no photo stands in a drawing of its kind.
   def entry_images(entry)
     photos = entry.photos.map { |item| image_of(item.record, item.subject || item.record) }
-    shown_as_packets = entry.packets.map { |item| item.record.id }
+    shown = entry.packets.map { |item| item.record.id } + entry.photos.map { |item| item.record.id }
     records = entry.others.map(&:record).select { |record| record.respond_to?(:default_photo) && record.default_photo }
-    others = records.reject { |record| shown_as_packets.include?(record.default_photo.id) }.map { |record| image_of(record, record) }
-    (photos + others).uniq { |image| image[:url] }.select { |image| image[:url] }.first(PICTURES_SHOWN)
+    others = records.reject { |record| shown.include?(record.default_photo.id) }.map { |record| image_of(record, record) }
+    (photos + others + animal_drawings(entry)).uniq { |image| image[:url] }.select { |image| image[:url] }.first(PICTURES_SHOWN)
+  end
+
+  # The drawing of its kind for each animal added in an entry that has no photo, as a picture of it.
+  def animal_drawings(entry)
+    animals = entry.others.select { |item| item.type == 'animal_added' }.map(&:record).reject(&:default_photo)
+    animals.uniq.map { |animal| { url: animal_photo_url(animal), link: animal, caption: animal.name } }
   end
 
   # What is written under a photo on its polaroid, as if by hand: "carrot seed packet", "lettuce harvest", or the name

@@ -24,7 +24,7 @@ class Neighbours
   FEED_EVENTS = 15
   FIRST_FEED_EVENTS = 300
   MAX_OFFSET = 500
-  PHOTO_SUBJECTS = %w(Planting Harvest Seed Garden Job).freeze
+  PHOTO_SUBJECTS = %w(Planting Harvest Seed Garden Job DomesticatedAnimal).freeze
   EVENT_MODELS = { 'planting' => Planting, 'harvest' => Harvest, 'seed' => Seed, 'photo' => Photo, 'garden_layout' => Garden,
                   'transplant' => PlantingHistory, 'job' => Job, 'job_finished' => Job, 'planting_finished' => Planting,
                   'seed_finished' => Seed, 'observation' => Observation, 'comment' => Comment,
@@ -43,7 +43,7 @@ class Neighbours
   Suggestion = Struct.new(:member, :crops, :followed_by, keyword_init: true)
   # One person's day: what they did, newest first, with how they are connected.
   # A photo item is about what it shows: its subject, a planting, harvest, seed
-  # or garden. A photo of a seed packet says which side, front or back.
+  # garden, job or animal. A photo of a seed packet says which side, front or back.
   Item = Struct.new(:type, :record, :at, :subject, :side, keyword_init: true)
   # `comments` are the ones on its day, oldest first.
   Entry = Struct.new(:owner, :day, :tag, :items, :comments, keyword_init: true) do
@@ -379,7 +379,7 @@ class Neighbours
                                                                                                    :photographable_id)
     subjects = links.group_by { |_photo_id, type, _id| type }.to_h do |type, group|
       model = type.constantize
-      model = model.includes(:crop) unless %w(Garden Job).include?(type)
+      model = model.includes(:crop) unless %w(Garden Job DomesticatedAnimal).include?(type)
       [type, model.where(id: group.map(&:last)).index_by(&:id)]
     end
     links.sort_by { |_photo_id, type, _id| PHOTO_SUBJECTS.index(type) }.each_with_object({}) do |(photo_id, type, id), found|
