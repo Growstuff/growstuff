@@ -1,0 +1,12 @@
+-# A member's animals on shelves like the seed library's: a green bar naming the group and how many animals are in it,
+-# over a white board with each kind of animal under its own heading.
+- grouped_animals(animals).each do |group, kinds|
+  .animal-shelf
+    .animal-shelf-bar
+      %h2
+        = t("domesticated_animals.groups.#{group}")
+        %small= t('domesticated_animals.group_count', count: kinds.sum { |_category, kind_animals| kind_animals.size })
+    .animal-shelf-board
+      - kinds.each do |category, kind_animals|
+        %h3.animal-kind-heading= t("domesticated_animals.category_plurals.#{category}")
+        = render 'domesticated_animals/cards', animals: kind_animals

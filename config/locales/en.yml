@@ -81,6 +81,36 @@ en:
       lawful_evil: Lawful Evil
       neutral_evil: Neutral Evil
       chaotic_evil: Chaotic Evil
+    group_count:
+      one: "%{count} animal"
+      other: "%{count} animals"
+    groups:
+      birds: Birds
+      farm_animals: Farm animals
+      companion_animals: Companion animals
+      other: Other
+    category_plurals:
+      dog: Dogs
+      cat: Cats
+      chicken: Chickens
+      turkey: Turkeys
+      duck: Ducks
+      goose: Geese
+      guinea_pig: Guinea pigs
+      sheep: Sheep
+      horse: Horses
+      goat: Goats
+      pig: Pigs
+      cattle: Cattle
+      rabbit: Rabbits
+      donkey: Donkeys
+      alpaca: Alpacas
+      llama: Llamas
+      quail: Quail
+      guinea_fowl: Guinea fowl
+      pigeon: Pigeons
+      ferret: Ferrets
+      other: Other
     categories:
       dog: Dog
       cat: Cat

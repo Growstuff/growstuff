@@ -72,6 +72,34 @@ describe DomesticatedAnimal do
     end
   end
 
+  describe 'GROUPS' do
+    it 'put every category in a group' do
+      expect(described_class::GROUPS.values.flatten).to match_array described_class.categories.keys
+    end
+  end
+
+  describe '#group' do
+    it 'lists a chicken with the birds' do
+      animal.category = 'chicken'
+      expect(animal.group).to eq 'birds'
+    end
+
+    it 'lists a rabbit with the companion animals' do
+      animal.category = 'rabbit'
+      expect(animal.group).to eq 'companion_animals'
+    end
+
+    it 'lists a rabbit kept for meat with the farm animals' do
+      animal.assign_attributes(category: 'rabbit', meat_animal: true)
+      expect(animal.group).to eq 'farm_animals'
+    end
+
+    it 'lists a chicken kept for meat with the birds' do
+      animal.assign_attributes(category: 'chicken', meat_animal: true)
+      expect(animal.group).to eq 'birds'
+    end
+  end
+
   it 'does not require a breed' do
     animal.breed = nil
     expect(animal).to be_valid

@@ -177,6 +177,31 @@ describe DomesticatedAnimalsController do
         expect(Capybara.string(response.body)).to have_css('.animal-card', text: 'Rhode Island Red')
       end
 
+      context 'with animals of different kinds' do
+        before do
+          create(:domesticated_animal, owner: member, name: 'Clucky', category: 'chicken')
+          create(:domesticated_animal, owner: member, name: 'Bok', category: 'chicken')
+          create(:domesticated_animal, owner: member, name: 'Dot', category: 'dog')
+          get member_domesticated_animals_path(member)
+        end
+
+        it 'puts the birds under a heading' do
+          expect(Capybara.string(response.body)).to have_css('.animal-shelf-bar h2', text: 'Birds')
+        end
+
+        it 'puts the chickens together under their own heading' do
+          expect(Capybara.string(response.body)).to have_css('.animal-shelf:first-of-type .animal-kind-heading', text: 'Chickens')
+        end
+
+        it 'lists the chickens in the birds group' do
+          expect(Capybara.string(response.body)).to have_css('.animal-shelf:first-of-type .animal-card', count: 2)
+        end
+
+        it 'leaves out groups with no animals' do
+          expect(Capybara.string(response.body)).to have_no_css('.animal-shelf-bar h2', text: 'Farm animals')
+        end
+      end
+
       it 'is not found for a member who has been deleted' do
         other.discard
         get member_domesticated_animals_path(other)
