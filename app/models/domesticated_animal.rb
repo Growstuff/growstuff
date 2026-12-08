@@ -11,7 +11,7 @@ class DomesticatedAnimal < ApplicationRecord
   default_scope { joins(:owner).merge(Member.kept) }
 
   enum :category, %w(
-    dog cat chicken turkey duck goose guinea_pig sheep horse goat pig
+    dog cat chicken turkey duck goose guinea_pig sheep horse goat pig cattle
     rabbit donkey alpaca llama quail guinea_fowl pigeon ferret other
   ).index_with(&:itself), validate: true
   enum :biological_sex, %w(female male intersex unknown).index_with(&:itself), prefix: true, validate: { allow_nil: true }

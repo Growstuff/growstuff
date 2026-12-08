@@ -21,7 +21,7 @@ describe DomesticatedAnimal do
     expect(animal).not_to be_valid
   end
 
-  %w(guinea_pig sheep horse goat duck goose pig rabbit donkey alpaca llama quail guinea_fowl pigeon ferret other).each do |category|
+  %w(guinea_pig sheep horse goat duck goose pig cattle rabbit donkey alpaca llama quail guinea_fowl pigeon ferret other).each do |category|
     it "accepts the #{category} category" do
       animal.category = category
       expect(animal).to be_valid

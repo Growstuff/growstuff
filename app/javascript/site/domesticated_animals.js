@@ -10,6 +10,7 @@ const speciesByCategory = {
   horse: 'Equus caballus',
   goat: 'Capra hircus',
   pig: 'Sus scrofa domesticus',
+  cattle: 'Bos taurus',
   rabbit: 'Oryctolagus cuniculus domesticus',
   donkey: 'Equus asinus',
   alpaca: 'Vicugna pacos',

@@ -13,7 +13,7 @@ describe('initDomesticatedAnimals', () => {
   beforeEach(() => {
     document.body.innerHTML = `
       ${[
-        'dog', 'cat', 'chicken', 'turkey', 'duck', 'goose', 'guinea_pig', 'sheep', 'horse', 'goat', 'pig',
+        'dog', 'cat', 'chicken', 'turkey', 'duck', 'goose', 'guinea_pig', 'sheep', 'horse', 'goat', 'pig', 'cattle',
         'rabbit', 'donkey', 'alpaca', 'llama', 'quail', 'guinea_fowl', 'pigeon', 'ferret', 'other',
       ].map((category) => `
         <input type="radio" name="domesticated_animal[category]" value="${category}">
@@ -37,6 +37,7 @@ describe('initDomesticatedAnimals', () => {
       ['horse', 'Equus caballus'],
       ['goat', 'Capra hircus'],
       ['pig', 'Sus scrofa domesticus'],
+      ['cattle', 'Bos taurus'],
       ['rabbit', 'Oryctolagus cuniculus domesticus'],
       ['donkey', 'Equus asinus'],
       ['alpaca', 'Vicugna pacos'],
