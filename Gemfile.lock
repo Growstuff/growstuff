@@ -396,6 +396,8 @@ GEM
       racc (~> 1.4)
     nokogiri (1.19.7-x86_64-linux-gnu)
       racc (~> 1.4)
+    noticed (3.2.0)
+      rails (>= 7.1.0)
     oauth (1.1.6)
       auth-sanitizer (~> 0.2, >= 0.2.1)
       base64 (~> 0.1)
@@ -739,6 +741,7 @@ DEPENDENCIES
   loofah (>= 2.19.1)
   mailboxer (>= 0.15.1)
   msgpack
+  noticed (~> 3.2)
   oauth (= 1.1.6)
   omniauth (~> 2.1)
   omniauth-flickr (>= 0.0.15)
