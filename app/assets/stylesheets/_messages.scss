@@ -1,0 +1,203 @@
+// Private messages: the list of conversations beside the one that is open, as a thread. On a phone only one of the
+// two is shown at a time, the list until a conversation is chosen.
+.pm {
+  display: grid;
+  grid-template-columns: minmax(16rem, 22rem) 1fr;
+  gap: 1rem;
+  min-height: 60vh;
+}
+
+.pm-list,
+.pm-pane {
+  min-width: 0;
+}
+
+.pm-tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.pm-tab {
+  flex: 1;
+  padding: 0.4rem 0.75rem;
+  color: $body-color;
+  background: transparent;
+  border: 1px solid $gray-300;
+  border-radius: $border-radius;
+
+  &.active {
+    font-weight: bold;
+    background: rgba($green, 0.12);
+    border-color: $green;
+  }
+}
+
+.pm-conversations {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.pm-conversation {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.6rem 0.5rem;
+  color: $body-color;
+  text-decoration: none;
+  border-bottom: 1px solid $gray-200;
+
+  &:hover,
+  &:focus-visible,
+  &.selected {
+    color: $body-color;
+    background: rgba($green, 0.08);
+  }
+
+  &.unread {
+    font-weight: bold;
+    background: rgba($green, 0.12);
+  }
+}
+
+.pm-avatar {
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.pm-conversation-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pm-conversation-top {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+}
+
+.pm-people,
+.pm-subject,
+.pm-snippet {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pm-when {
+  flex: none;
+  font-size: 0.8rem;
+  font-weight: normal;
+  color: $gray-600;
+}
+
+.pm-snippet {
+  font-weight: normal;
+  color: $gray-600;
+}
+
+.pm-dot {
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-top: 0.4rem;
+  background: $green;
+  border-radius: 50%;
+}
+
+.pm-empty,
+.pm-choose {
+  color: $gray-600;
+}
+
+.pm-thread-header {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid $gray-200;
+}
+
+.pm-thread-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.pm-back { display: none; }
+
+.pm-messages {
+  max-height: 60vh;
+  padding: 0;
+  margin: 1rem 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.pm-day {
+  margin: 1rem 0 0.5rem;
+  font-size: 0.85rem;
+  text-align: center;
+  color: $gray-600;
+}
+
+.pm-message {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+  margin-top: 0.75rem;
+
+  &.grouped { margin-top: 0.15rem; }
+  &.mine { flex-direction: row-reverse; }
+}
+
+.pm-avatar-space {
+  flex: none;
+  width: 32px;
+}
+
+.pm-bubble {
+  max-width: 75%;
+  padding: 0.5rem 0.75rem;
+  overflow-wrap: anywhere;
+  background: $gray-100;
+  border-radius: 1rem;
+
+  .mine & { background: rgba($green, 0.18); }
+
+  p:last-child { margin-bottom: 0.25rem; }
+}
+
+.pm-sender { display: block; font-size: 0.85rem; }
+
+.pm-message-when {
+  display: block;
+  font-size: 0.75rem;
+  color: $gray-600;
+}
+
+.pm-reply {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.pm-reply-actions {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@include media-breakpoint-down(md) {
+  .pm { display: block; }
+
+  .pm[data-pane="thread"] .pm-list,
+  .pm[data-pane="list"] .pm-pane { display: none; }
+
+  .pm-back { display: inline-block; }
+  .pm-messages { max-height: none; }
+}
