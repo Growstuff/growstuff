@@ -6,8 +6,10 @@ import MessageThread from './MessageThread';
 
 const THREAD = /^\/conversations\/(\d+)/;
 
-function boxUrl(box) {
-  return box === 'trash' ? '/conversations?box=trash' : '/conversations';
+// The address of the list, or of a conversation in it, in a box. The messages are the box there is no need to name.
+function address(box, id) {
+  const path = id ? `/conversations/${id}` : '/conversations';
+  return box === 'trash' ? `${path}?box=trash` : path;
 }
 
 // A member's private messages: a list of their conversations and the one they have open as a thread beside it, or
@@ -33,12 +35,12 @@ export default function PrivateMessages({box: initialBox, conversations: given, 
     }
     setThread(data);
     setConversations((list) => list.map((item) => (item.id === id ? {...item, unread: false} : item)));
-    if (push) window.history.pushState({}, '', `/conversations/${id}${boxRef.current === 'trash' ? '?box=trash' : ''}`);
+    if (push) window.history.pushState({}, '', address(boxRef.current, id));
   }
 
   function close({push = true} = {}) {
     setThread(null);
-    if (push) window.history.pushState({}, '', boxUrl(boxRef.current));
+    if (push) window.history.pushState({}, '', address(boxRef.current));
   }
 
   // The back and forward buttons go between the list and the conversations that were open.
@@ -52,38 +54,31 @@ export default function PrivateMessages({box: initialBox, conversations: given, 
     return () => window.removeEventListener('popstate', moved);
   }, []);
 
+  // A page of a box's list. Asks for the one after the last unless it is a different box, and then it is the first.
+  async function load(name, next) {
+    setLoading(true);
+    try {
+      const {ok, data} = await getJson(`/conversations.json?box=${name}&page=${next}`);
+      if (!ok || !data) return false;
+
+      setConversations((list) => (next === 1 ? data.conversations : [...list, ...data.conversations]));
+      setPage(data.page);
+      setTotalPages(data.total_pages);
+      return true;
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function changeBox(name) {
-    if (name === box) return;
+    if (name === box || !(await load(name, 1))) return;
 
-    setLoading(true);
-    try {
-      const {ok, data} = await getJson(`/conversations.json?box=${name}`);
-      if (ok && data) {
-        setBox(name);
-        setConversations(data.conversations);
-        setPage(data.page);
-        setTotalPages(data.total_pages);
-        setThread(null);
-        window.history.pushState({}, '', boxUrl(name));
-      }
-    } finally {
-      setLoading(false);
-    }
+    setBox(name);
+    setThread(null);
+    window.history.pushState({}, '', address(name));
   }
 
-  async function more() {
-    setLoading(true);
-    try {
-      const {ok, data} = await getJson(`/conversations.json?box=${box}&page=${page + 1}`);
-      if (ok && data) {
-        setConversations((list) => [...list, ...data.conversations]);
-        setPage(data.page);
-        setTotalPages(data.total_pages);
-      }
-    } finally {
-      setLoading(false);
-    }
-  }
+  const more = () => load(box, page + 1);
 
   // Resolves to the reason it was not sent, or nothing.
   async function send(body) {
