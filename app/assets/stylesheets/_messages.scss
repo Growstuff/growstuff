@@ -260,6 +260,20 @@ $pm-focus: 3px solid $blue;
   .pm[data-pane="thread"] .pm-list,
   .pm[data-pane="list"] .pm-pane { display: none; }
 
-  .pm-back { display: inline-block; }
+  // The back link has the top row to itself, then the title and the trash button share the next.
+  .pm-thread-header {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+
+  .pm-back {
+    display: inline-block;
+    flex: 0 0 100%;
+    padding-left: 0;
+    text-align: left;
+  }
+
+  .pm-thread-title { flex: 1 1 10rem; }
+  .pm-thread-header .btn { white-space: nowrap; }
   .pm-messages { max-height: none; }
 }

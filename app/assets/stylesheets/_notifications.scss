@@ -37,6 +37,19 @@
   right: 0;
 }
 
+// On a desktop the bell has room on both sides, between + Add and the account pill, and the number stays inside it
+// instead of touching the pill.
+.navbar .notification-bell {
+  margin-inline: 0.5rem 1rem;
+
+  > .nav-link { padding-inline: 0.5rem; }
+
+  .badge {
+    top: -0.35rem;
+    right: -0.1rem;
+  }
+}
+
 .navbar .navbar-user .notification-menu {
   width: 360px;
   max-width: calc(100vw - 1rem);
