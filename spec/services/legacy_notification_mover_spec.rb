@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-describe LegacyNotificationMover do
+describe LegacyNotificationMover, :legacy_mailbox do
   subject(:move) { described_class.new(batch_size:, out: StringIO.new).run }
 
   let(:batch_size) { 500 }
@@ -24,7 +24,7 @@ describe LegacyNotificationMover do
   def sent_before(sender:, recipient:, subject:, notifiable:, message: true)
     legacy_class.create!(sender_id: sender.id, recipient_id: recipient.id, subject:, body: 'body',
                          notifiable_type: notifiable.class.name, notifiable_id: notifiable.id, read: false)
-    sender.send_message(recipient, 'body', subject) if message
+    legacy_send(sender:, recipient:, subject:, body: 'body') if message
   end
 
   def old_rows
@@ -75,11 +75,11 @@ describe LegacyNotificationMover do
     end
 
     it 'takes the message out of the inbox' do
-      expect { move }.to change { owner.mailbox.inbox.count }.by(-1)
+      expect { move }.to change { legacy_box_count(owner, 'inbox') }.by(-1)
     end
 
     it "takes the message out of the sender's sent messages" do
-      expect { move }.to change { other.mailbox.sentbox.count }.by(-1)
+      expect { move }.to change { legacy_box_count(other, 'sentbox') }.by(-1)
     end
 
     it 'deletes the old row' do
@@ -100,8 +100,8 @@ describe LegacyNotificationMover do
     before do
       create(:comment, commentable: post, author: other)
       forget_new_notifications
-      sent_before(sender: other, recipient: owner, subject: subject_line, notifiable: post)
-      owner.mailbox.inbox.first.receipts_for(owner).each { |receipt| receipt.update!(is_read: true) }
+      conversation_id = sent_before(sender: other, recipient: owner, subject: subject_line, notifiable: post)
+      legacy_mark_read(conversation_id, owner)
     end
 
     it 'is read' do
@@ -131,8 +131,8 @@ describe LegacyNotificationMover do
     before do
       create(:comment, commentable: post, author: other)
       forget_new_notifications
-      sent_before(sender: other, recipient: owner, subject: subject_line, notifiable: post)
-      owner.mailbox.inbox.first.receipts_for(owner).each { |receipt| receipt.update!(trashed: true) }
+      conversation_id = sent_before(sender: other, recipient: owner, subject: subject_line, notifiable: post)
+      legacy_trash(conversation_id, owner)
     end
 
     it 'is left out' do
@@ -148,12 +148,12 @@ describe LegacyNotificationMover do
     before do
       create(:comment, commentable: post, author: other)
       forget_new_notifications
-      receipt = sent_before(sender: other, recipient: owner, subject: subject_line, notifiable: post)
-      owner.reply_to_conversation(receipt.conversation, 'Thanks')
+      conversation_id = sent_before(sender: other, recipient: owner, subject: subject_line, notifiable: post)
+      legacy_reply(conversation_id, sender: owner, recipients: [other], body: 'Thanks')
     end
 
     it 'stays in the inbox' do
-      expect { move }.not_to(change { owner.mailbox.inbox.count })
+      expect { move }.not_to(change { legacy_box_count(owner, 'inbox') })
     end
 
     it 'is still a notification' do
@@ -162,10 +162,10 @@ describe LegacyNotificationMover do
   end
 
   context 'with a real message that no notification made' do
-    before { other.send_message(owner, 'Want some seeds?', 'Seeds') }
+    before { legacy_send(sender: other, recipient: owner, subject: 'Seeds', body: 'Want some seeds?') }
 
     it 'stays in the inbox' do
-      expect { move }.not_to(change { owner.mailbox.inbox.count })
+      expect { move }.not_to(change { legacy_box_count(owner, 'inbox') })
     end
   end
 

@@ -2,26 +2,21 @@
 
 require 'rails_helper'
 
-describe LegacyMessageMover do
+describe LegacyMessageMover, :legacy_mailbox do
   subject(:move) { described_class.new(batch_size:, out: StringIO.new).run }
 
   let(:batch_size) { 200 }
   let(:sender) { create(:member) }
   let(:recipient) { create(:member) }
-  let(:conversation) { Conversation.find_by(mailboxer_conversation_id: old.id) }
-  let(:old) { sender.send_message(recipient, 'Do you have any seeds?', 'Spare seeds?').conversation }
-
-  # Mailboxer's own methods that change a receipt do not work on this Rails, so the receipts are changed directly.
-  def receipts_of(member)
-    old.receipts_for(member)
-  end
+  let(:conversation) { Conversation.find_by(mailboxer_conversation_id: old) }
+  let(:old) { legacy_send(sender:, recipient:, subject: 'Spare seeds?', body: 'Do you have any seeds?', at: 2.days.ago) }
 
   def mark_read_by(member)
-    receipts_of(member).each { |receipt| receipt.update!(is_read: true) }
+    legacy_mark_read(old, member)
   end
 
   def trash_for(member)
-    receipts_of(member).each { |receipt| receipt.update!(trashed: true) }
+    legacy_trash(old, member)
   end
 
   before { ActionMailer::Base.deliveries.clear }
@@ -50,7 +45,7 @@ describe LegacyMessageMover do
 
     it 'keeps when it was sent' do
       move
-      expect(conversation.messages.first.created_at).to be_within(1.second).of(old.messages.first.created_at)
+      expect(conversation.messages.first.created_at).to be_within(1.second).of(2.days.ago)
     end
 
     it 'has both members in it' do
@@ -86,8 +81,8 @@ describe LegacyMessageMover do
       expect(described_class.new(out: StringIO.new).run).to eq 0
     end
 
-    it 'leaves the old one for Mailboxer, so nothing is lost' do
-      expect { move }.not_to change(Mailboxer::Conversation, :count)
+    it 'leaves the old one, so nothing is lost' do
+      expect { move }.not_to(change { legacy_connection.select_value('SELECT COUNT(*) FROM mailboxer_conversations') })
     end
   end
 
@@ -105,7 +100,7 @@ describe LegacyMessageMover do
 
   context 'when it was replied to, and the reply not read' do
     before do
-      recipient.reply_to_conversation(old, 'Yes, a few')
+      legacy_reply(old, sender: recipient, recipients: [sender], body: 'Yes, a few')
       mark_read_by(recipient)
     end
 
@@ -144,11 +139,7 @@ describe LegacyMessageMover do
 
   context 'with a conversation about a seed' do
     let(:seed) { create(:seed, owner: recipient) }
-    let(:old) do
-      receipt = sender.send_message(recipient, 'Hello', 'About seeds')
-      receipt.notification.update!(notified_object: seed)
-      receipt.conversation
-    end
+    let(:old) { legacy_send(sender:, recipient:, subject: 'About seeds', body: 'Hello', notified: seed) }
 
     before { old }
 
@@ -160,11 +151,7 @@ describe LegacyMessageMover do
 
   context 'when what it was about has gone' do
     let(:seed) { create(:seed, owner: recipient) }
-    let(:old) do
-      receipt = sender.send_message(recipient, 'Hello', 'About seeds')
-      receipt.notification.update!(notified_object: seed)
-      receipt.conversation
-    end
+    let(:old) { legacy_send(sender:, recipient:, subject: 'About seeds', body: 'Hello', notified: seed) }
 
     before do
       old
@@ -180,7 +167,7 @@ describe LegacyMessageMover do
   context 'with more than a batch' do
     let(:batch_size) { 2 }
 
-    before { 3.times { |i| sender.send_message(recipient, 'Hello', "Subject #{i}") } }
+    before { 3.times { |i| legacy_send(sender:, recipient:, subject: "Subject #{i}", body: 'Hello') } }
 
     it 'moves them all' do
       expect(move).to eq 3
