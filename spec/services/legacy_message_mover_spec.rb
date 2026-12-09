@@ -86,6 +86,17 @@ describe LegacyMessageMover, :legacy_mailbox do
     end
   end
 
+  context 'with notifications that have not been moved' do
+    before do
+      old
+      legacy_connection.execute("INSERT INTO notifications (recipient_id, subject) VALUES (#{recipient.id}, 'x')")
+    end
+
+    it 'refuses to move anything' do
+      expect { move }.to raise_error(described_class::NotificationsNotMoved)
+    end
+  end
+
   context 'when the recipient had read it' do
     before do
       old

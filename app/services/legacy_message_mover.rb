@@ -6,7 +6,12 @@
 # Each conversation comes over with its messages, the members in it, whether each has read it and whether each has
 # put it in their trash. It sends no emails. It does a batch at a time, each kept or undone as a whole, and a
 # conversation that has come over is not moved again, so it can be stopped and run again to carry on.
+#
+# Many of the old messages are really notifications, which LegacyNotificationMover turns into notifications and
+# takes out of the inbox. It has to finish first, or they would come over as private messages.
 class LegacyMessageMover
+  class NotificationsNotMoved < StandardError; end
+
   BATCH_SIZE = 200
   TOPIC_TYPES = (Comment::COMMENTABLE_TYPES + %w(Follow)).freeze
 
@@ -17,6 +22,8 @@ class LegacyMessageMover
 
   # How many conversations it moved.
   def run
+    raise NotificationsNotMoved, 'Run notifications:move_to_noticed first.' if notifications_waiting?
+
     last = 0
     total = 0
     loop do
@@ -35,6 +42,10 @@ class LegacyMessageMover
 
   def connection
     ApplicationRecord.connection
+  end
+
+  def notifications_waiting?
+    connection.select_value('SELECT 1 FROM notifications LIMIT 1').present?
   end
 
   def pending(last)
