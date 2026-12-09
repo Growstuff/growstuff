@@ -203,10 +203,10 @@ describe 'layouts/_header.html.haml', type: "view" do
     end
   end
 
-  context 'logged in, has notifications' do
+  context 'logged in, has a message' do
     before do
       @member = create(:member)
-      create(:notification, recipient: @member)
+      create(:member).send_message(@member, 'Hello', 'Hi')
       sign_in @member
       controller.stub(:current_user) { @member }
     end
@@ -214,6 +214,24 @@ describe 'layouts/_header.html.haml', type: "view" do
     it 'shows inbox count' do
       render
       rendered.should have_content 'Inbox 1'
+    end
+  end
+
+  context 'logged in, has notifications' do
+    before do
+      @member = create(:member)
+      create(:comment, commentable: create(:post, author: @member))
+      sign_in @member
+      controller.stub(:current_user) { @member }
+      render
+    end
+
+    it 'shows the number of notifications on the bell' do
+      assert_select('.notification-bell .badge', text: '1')
+    end
+
+    it 'does not count them in the inbox' do
+      expect(rendered).not_to match(/Inbox \d+/)
     end
   end
 end

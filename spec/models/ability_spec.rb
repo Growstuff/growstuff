@@ -8,29 +8,29 @@ describe Ability do
   let(:ability) { described_class.new(member) }
 
   context "notifications" do
+    let(:other) { create(:member) }
+
     it 'member can view their own notifications' do
-      notification = create(:notification, recipient: member)
-      ability.should be_able_to(:read, notification)
+      create(:comment, commentable: create(:post, author: member))
+      ability.should be_able_to(:read, member.notifications.first)
     end
 
     it "member can't view someone else's notifications" do
-      notification = create(:notification,
-                            recipient: create(:member))
-      ability.should_not be_able_to(:read, notification)
+      create(:comment, commentable: create(:post, author: other))
+      ability.should_not be_able_to(:read, other.notifications.first)
+    end
+
+    it 'member can delete their own notifications' do
+      create(:comment, commentable: create(:post, author: member))
+      ability.should be_able_to(:destroy, member.notifications.first)
     end
 
     it "member can't send messages to themself" do
-      ability.should_not be_able_to(:create,
-                                    create(:notification,
-                                           recipient: member,
-                                           sender:    member))
+      ability.should_not be_able_to(:message, member)
     end
 
     it "member can send messages to someone else" do
-      ability.should be_able_to(:create,
-                                create(:notification,
-                                       recipient: create(:member),
-                                       sender:    member))
+      ability.should be_able_to(:message, other)
     end
   end
 
