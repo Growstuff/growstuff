@@ -2692,6 +2692,33 @@ en:
       error: Your comment could not be posted.
       placeholder: Write a comment
       post: Post
+  notifications:
+    and_others:
+      one: "%{names} and %{count} other"
+      other: "%{names} and %{count} others"
+    bell:
+      label: Notifications
+      see_all: See all notifications
+      unread:
+        one: "%{count} unread notification"
+        other: "%{count} unread notifications"
+    email:
+      footer: You get these emails because you asked for emails about comments, mentions and new followers. You can turn them off in your account settings.
+      view: See it on %{sitename}
+    index:
+      empty: Nothing yet. When people comment on your things, mention you or follow you, you will see it here.
+      mark_all_read: Mark all as read
+      messages: Messages from other members are in your inbox.
+      title: Notifications
+    someone: Someone
+    text:
+      comment: "%{actors} commented on %{topic}"
+      follow:
+        one: "%{actors} is now following you"
+        other: "%{actors} are now following you"
+      mention: "%{actors} mentioned you in %{topic}"
+    time_ago: "%{time} ago"
+    unread: Unread
   notifier_mailer:
     crop_request:
       approve_or_reject: approve or reject this request

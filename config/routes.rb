@@ -215,6 +215,9 @@ Rails.application.routes.draw do
   end
 
   resources :messages
+  resources :notifications, only: %i(index show destroy) do
+    post :read_all, on: :collection
+  end
   get 'jobs/suggestions' => 'job_suggestions#index', as: :job_suggestions
   resources :job_ideas, only: %i(index create) do
     post :hide, on: :collection
