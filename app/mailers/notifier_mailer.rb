@@ -62,6 +62,19 @@ class NotifierMailer < ApplicationMailer
     end
   end
 
+  # Sent when a message is sent in a conversation, to each of the others in it who want emails.
+  def new_message
+    @message = params[:message]
+    @member = params[:recipient]
+    I18n.with_locale(@member.locale || I18n.default_locale) do
+      @sitename = ENV.fetch('GROWSTUFF_SITE_NAME', nil)
+      @sender = @message.sender
+      subject = @message.conversation.subject
+      @subject = I18n.t('notifier_mailer.new_message.subject', sender: @sender.login_name, subject:)
+      mail(to: @member.email, subject: @subject)
+    end
+  end
+
   def new_crop_request(member, request)
     I18n.with_locale(member.locale || I18n.default_locale) do
       @member = member
