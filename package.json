@@ -15,6 +15,7 @@
   "dependencies": {
     "@fortawesome/fontawesome-free": "^7.3.1",
     "@popperjs/core": "^2.11.8",
+    "@rails/actioncable": "^8.1.401",
     "@tiptap/core": "^3.35.1",
     "@tiptap/markdown": "^3.35.1",
     "@tiptap/pm": "^3.35.1",

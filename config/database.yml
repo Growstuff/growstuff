@@ -5,7 +5,7 @@ development:
   password: postgres
   host: localhost
   variables:
-    # Crop search (SearchCrops) relies on this threshold for the <% operator.
+    # Crop search (SearchCrops) relies on this threshold for the word similarity operator.
     pg_trgm.word_similarity_threshold: 0.35
 
 test:
@@ -15,19 +15,21 @@ test:
   password: postgres
   host: localhost
   variables:
-    # Crop search (SearchCrops) relies on this threshold for the <% operator.
+    # Crop search (SearchCrops) relies on this threshold for the word similarity operator.
     pg_trgm.word_similarity_threshold: 0.35
 
 production:
   adapter: postgresql
   database: growstuff_prod
-  pool: 5
+  # A connection for each web thread, one that Action Cable keeps to listen for messages, and a few for the threads
+  # that send them and run jobs. Heroku's smallest databases allow 20.
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS", 5).to_i + 5 %>
   timeout: 5000
   username: growstuff
   host: localhost
   password: thisisnottherealpassword
   variables:
-    # Crop search (SearchCrops) relies on this threshold for the <% operator.
+    # Crop search (SearchCrops) relies on this threshold for the word similarity operator.
     pg_trgm.word_similarity_threshold: 0.35
 
 staging:
@@ -39,5 +41,5 @@ staging:
   host: localhost
   password: thisisnottherealpassword
   variables:
-    # Crop search (SearchCrops) relies on this threshold for the <% operator.
+    # Crop search (SearchCrops) relies on this threshold for the word similarity operator.
     pg_trgm.word_similarity_threshold: 0.35

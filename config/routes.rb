@@ -216,7 +216,10 @@ Rails.application.routes.draw do
 
   resources :messages, only: %i(new create)
   resources :notifications, only: %i(index show) do
-    post :read_all, on: :collection
+    collection do
+      post :read_all
+      get :menu
+    end
   end
   get 'jobs/suggestions' => 'job_suggestions#index', as: :job_suggestions
   resources :job_ideas, only: %i(index create) do
