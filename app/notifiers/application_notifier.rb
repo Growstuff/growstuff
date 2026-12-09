@@ -13,14 +13,14 @@ class ApplicationNotifier < Noticed::Event
     config.if = -> { recipient.send_notification_email && recipient.email.present? }
   end
 
+  # Who did it, kept on the event so that the people in a group can be counted. Nobody if they have since left.
+  belongs_to :actor, class_name: 'Member', optional: true, inverse_of: false
+  before_validation(on: :create) { self.actor ||= acting_member }
+
   # The kind of notification, as the name of its translations and its icon.
   def kind
     self.class.name.delete_suffix('Notifier').underscore
   end
-
-  # Who did it, kept on the event so that the people in a group can be counted. Nobody if they have since left.
-  belongs_to :actor, class_name: 'Member', optional: true, inverse_of: false
-  before_validation(on: :create) { self.actor ||= acting_member }
 
   # Who did it. Each kind of notification says.
   def acting_member

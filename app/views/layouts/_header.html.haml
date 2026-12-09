@@ -10,11 +10,12 @@
         %circle{ cx: 11, cy: 11, r: 6.5 }
         %path{ d: 'M16 16l4.5 4.5' }
     - if member_signed_in?
+      - unread_notifications = current_member.unread_notification_count
       = link_to notifications_path, class: 'navbar-phone-button notification-bell-link', 'aria-label' => t('notifications.bell.label') do
         = menu_icon(:bell)
-        - if current_member.unread_notification_count.positive?
-          %span.badge.text-bg-info= current_member.unread_notification_count
-          %span.visually-hidden= t('notifications.bell.unread', count: current_member.unread_notification_count)
+        - if unread_notifications.positive?
+          %span.badge.text-bg-info= unread_notifications
+          %span.visually-hidden= t('notifications.bell.unread', count: unread_notifications)
       %button.navbar-phone-button{ type: 'button', 'aria-label' => t('layouts.menu.add'), 'aria-controls' => 'quickAdd', 'data-bs-target' => '#quickAdd', 'data-bs-toggle' => 'offcanvas' }
         %svg{ width: 22, height: 22, viewBox: '0 0 24 24', 'aria-hidden': 'true', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }
           %path{ d: 'M12 5v14M5 12h14' }
