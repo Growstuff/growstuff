@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 module NotificationsHelper
+  EXCERPT = 140
+
   # "kate", "kate and sam", "kate, sam and 3 others": who did it, as far as it is worth saying.
   def notification_actors(group)
     names = group.actors.map(&:login_name)
@@ -23,8 +25,6 @@ module NotificationsHelper
     return unless group.count == 1
 
     body = group.latest.body
-    return if body.blank?
-
-    truncate(strip_tags(markdownify(body)).squish, length: 140)
+    plain_excerpt(body, length: EXCERPT) if body.present?
   end
 end

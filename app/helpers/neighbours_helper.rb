@@ -217,7 +217,7 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
       comment = item.record
       thing = comment.commentable
       what = link_to(commented_on(thing), polymorphic_path(thing, anchor: comment_anchor(comment)))
-      excerpt = truncate(Nokogiri::HTML.fragment(comment_html(comment)).text.squish, length: REMARK_EXCERPT)
+      excerpt = truncate(Nokogiri::HTML.fragment(markdown_html(comment.body)).text.squish, length: REMARK_EXCERPT)
       ['comment', t('neighbours.group.comment_html', what:, excerpt:)]
     end
   end
