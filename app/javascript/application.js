@@ -21,6 +21,7 @@ import './site/job_notepad';
 import './site/likes';
 import './site/members';
 import './site/navbar_search';
+import { initNotificationBell } from './site/notification_bell';
 import './site/packet_sheet';
 import './site/places';
 import './site/planting_alternate_name';
@@ -30,6 +31,7 @@ import { initFlashMessages } from './site/flash_messages';
 
 document.addEventListener('DOMContentLoaded', function() {
   initFlashMessages();
+  initNotificationBell();
   var popoverTrigger = Array.prototype.slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
   popoverTrigger.map(function(popoverTrigger2) {
     return new bootstrap.Popover(popoverTrigger2);
