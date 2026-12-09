@@ -4,6 +4,7 @@ class NotifierMailer < ApplicationMailer
   default from: "Growstuff <#{ENV.fetch('GROWSTUFF_EMAIL', nil)}>"
   helper PlantingWeatherHelper
   helper ClimateVerdictHelper
+  helper NotificationsHelper
 
   def verifier
     unless ENV['RAILS_SECRET_TOKEN']
@@ -44,6 +45,20 @@ class NotifierMailer < ApplicationMailer
       @signed_message = verifier.generate(message)
 
       mail(to: @member.email, subject: @subject) if @member.send_harvest_reminder
+    end
+  end
+
+  # Sent by Noticed, with the notification to say what happened. The text is the same as in the bell.
+  def new_notification
+    @notification = params[:notification]
+    @member = params[:recipient]
+    I18n.with_locale(@member.locale || I18n.default_locale) do
+      @sitename = ENV.fetch('GROWSTUFF_SITE_NAME', nil)
+      # One notification, not the group it is in the bell: an email says what just happened.
+      actor = @notification.event.actor
+      @group = NotificationGroup.new(@notification, 1, [actor&.id], actor ? { actor.id => actor } : {})
+      @subject = ApplicationController.helpers.notification_text(@group)
+      mail(to: @member.email, subject: @subject)
     end
   end
 
