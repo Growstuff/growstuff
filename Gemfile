@@ -101,6 +101,7 @@ gem 'rack-protection', '>= 2.0.1'
 
 # Member to member messaging system
 gem 'mailboxer', '>= 0.15.1'
+gem 'noticed', '~> 3.2'
 
 gem 'faraday'
 gem 'ssrf_filter'
