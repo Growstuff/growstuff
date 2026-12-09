@@ -27,7 +27,7 @@ module ConversationsHelper
     participant = conversation.participant_for(member)
     last = conversation.last_message
     { id: conversation.id, subject: conversation.subject, url: conversation_path(conversation),
-      people: people_json(conversation, member), snippet: (message_snippet(last) if last),
+      people: people_json(conversation, member), snippet: (plain_excerpt(last.body, length: SNIPPET) if last),
       when: ago_in_words(conversation.last_message_at), at: conversation.last_message_at.iso8601,
       unread: participant.unread?, trashed: participant.trashed? }
   end
@@ -40,7 +40,7 @@ module ConversationsHelper
 
   def message_json(message, member)
     { id: message.id, mine: message.sender_id == member.id, sender: person_json(message.sender),
-      body_html: message_html(message), when: ago_in_words(message.created_at), at: message.created_at.iso8601 }
+      body_html: markdown_html(message.body), when: ago_in_words(message.created_at), at: message.created_at.iso8601 }
   end
 
   # What a conversation is about, and where to answer it in public.
@@ -51,20 +51,11 @@ module ConversationsHelper
       public_url: polymorphic_path(topic, anchor: topic.is_a?(Photo) ? 'comments' : 'new-comment') }
   end
 
-  # A message's body as HTML, as a comment's is.
-  def message_html(message)
-    Kramdown::Document.new(strip_tags(markdownify(message.body))).to_html.html_safe # rubocop:disable Rails/OutputSafety
-  end
-
   private
 
   # The others in it, as the one looking at it does not need to be told they are in it.
   def people_json(conversation, member)
     others = conversation.participants.map(&:member).reject { |other| other.id == member.id }
     (others.presence || [member]).map { |other| person_json(other) }
-  end
-
-  def message_snippet(message)
-    truncate(strip_tags(markdownify(message.body)).squish, length: SNIPPET)
   end
 end
