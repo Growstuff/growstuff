@@ -2,9 +2,10 @@ development:
   adapter: async
 
 test:
-  adapter: async
+  adapter: test
 
+# Postgres sends the message to every process that is listening, so there is nothing more to pay for or run than the
+# database. A message can be 8000 bytes at most, which is plenty for a count.
 production:
-  adapter: redis
-  url: <%= ENV.fetch("REDIS_URL") { "redis://localhost:6379/1" } %>
+  adapter: postgresql
   channel_prefix: growstuff_production
