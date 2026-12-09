@@ -10,7 +10,7 @@ export default function ConversationList({conversations, selectedId, box, labels
         {['messages', 'trash'].map((name) => (
           <button key={name} type="button" role="tab" aria-selected={box === name}
             className={`pm-tab${box === name ? ' active' : ''}`} onClick={() => onBox(name)}>
-            {labels[name]}
+            <i className={`fas ${name === 'trash' ? 'fa-trash' : 'fa-envelope'}`} aria-hidden="true" /> {labels[name]}
           </button>
         ))}
       </div>
@@ -42,7 +42,7 @@ export default function ConversationList({conversations, selectedId, box, labels
       </ul>
       {hasMore && (
         <p className="text-center">
-          <button type="button" className="btn btn-outline-dark" disabled={loading} onClick={onMore}>{labels.more}</button>
+          <button type="button" className="btn btn-outline-dark" disabled={loading} onClick={onMore}><i className="fas fa-chevron-down" aria-hidden="true" /> {labels.more}</button>
         </p>
       )}
     </div>
