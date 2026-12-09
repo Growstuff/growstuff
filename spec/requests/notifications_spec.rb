@@ -37,12 +37,30 @@ describe 'Notifications' do
       end
     end
 
+    describe 'GET menu' do
+      before { create(:comment, commentable: my_post) }
+
+      it 'is the latest notifications without the page around them' do
+        get menu_notifications_path
+        expect(response.body).to include notification_path(notification)
+      end
+
+      it 'has no layout' do
+        get menu_notifications_path
+        expect(response.body).not_to include '<html'
+      end
+    end
+
     describe 'GET show' do
       let!(:comment) { create(:comment, commentable: my_post) }
 
       it 'goes to the comment' do
         get notification_path(notification)
         expect(response).to redirect_to post_path(my_post, anchor: 'comments')
+      end
+
+      it 'tells the member\'s other pages' do
+        expect { get notification_path(notification) }.to have_broadcasted_to(member).from_channel(NotificationsChannel)
       end
 
       it 'reads the notification' do
@@ -102,6 +120,10 @@ describe 'Notifications' do
 
       it 'reads them all' do
         expect { post read_all_notifications_path }.to change { member.notifications.unread.count }.from(2).to(0)
+      end
+
+      it 'tells the member\'s other pages' do
+        expect { post read_all_notifications_path }.to have_broadcasted_to(member).from_channel(NotificationsChannel)
       end
 
       it 'goes back to the notifications' do
