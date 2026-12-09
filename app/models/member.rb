@@ -33,8 +33,7 @@ class Member < ApplicationRecord
   has_many :jobs, foreign_key: 'owner_id', dependent: :destroy, inverse_of: :owner
   has_many :domesticated_animals, foreign_key: 'owner_id', dependent: :destroy, inverse_of: :owner
   has_and_belongs_to_many :roles
-  has_many :notifications, foreign_key: 'recipient_id', inverse_of: :recipient
-  has_many :sent_notifications, foreign_key: 'sender_id', inverse_of: :sender, class_name: "Notification"
+  has_many :notifications, as: :recipient, class_name: 'Noticed::Notification', dependent: :destroy
   has_many :authentications, dependent: :destroy
   has_many :account_deletion_confirmations, dependent: :delete_all
   has_one :api_token, -> { where(provider: 'api') }, class_name: 'Authentication', dependent: :destroy
@@ -382,6 +381,11 @@ class Member < ApplicationRecord
 
   def unread_count
     @unread_count ||= receipts.where(is_read: false).count
+  end
+
+  # How many lines of the notifications page are unread, which is the number on the bell.
+  def unread_notification_count
+    @unread_notification_count ||= NotificationGroup.unread_count(self)
   end
 
   def self.login_name_or_email(login)

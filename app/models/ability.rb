@@ -27,7 +27,7 @@ class Ability
     can :history, Crop
 
     # except these, which don't make sense if you're not logged in
-    cannot :read, Notification
+    cannot :read, Noticed::Notification
     cannot :read, Authentication
 
     # and nobody should be able to view this except admins
@@ -60,16 +60,12 @@ class Ability
     can :update, Member, id: member.id
 
     # can read/delete notifications that were sent to them
-    can :read, Notification, recipient_id: member.id
-    can :destroy, Notification, recipient_id: member.id
-    can :reply, Notification, recipient_id: member.id
+    can :read, Noticed::Notification, recipient_id: member.id, recipient_type: 'Member'
+    can :destroy, Noticed::Notification, recipient_id: member.id, recipient_type: 'Member'
     # can send a private message to anyone but themselves
-    # note: sadly, we can't test for this from the view, but it works
-    # for the model/controller
-    can :create, Notification do |n|
-      n.recipient_id != member.id
+    can :message, Member do |other|
+      other.id != member.id
     end
-    # NOTE: we don't support update for notifications
 
     # only crop wranglers can create/edit/destroy crops
     if member.role? :crop_wrangler

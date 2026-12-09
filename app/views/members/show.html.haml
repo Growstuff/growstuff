@@ -70,7 +70,7 @@
             = member_icon
             = t('members.edit_profile')
 
-        - if can?(:create, Notification) && current_member != @member
+        - if can?(:message, @member)
           = link_to new_message_path(recipient_id: @member.id), class: 'btn w-100' do
             = icon('fas', 'envelope')
             Send message
