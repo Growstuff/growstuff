@@ -1,0 +1,13 @@
+%p= t('notifier_mailer.shared.greeting', login_name: @member.login_name)
+
+%p= @subject
+
+- if @notification.body.present?
+  %blockquote= simple_format(strip_tags(@notification.body))
+
+%p= link_to t('notifications.email.view', sitename: @sitename), notification_url(@notification)
+
+%p
+  %small= t('notifications.email.footer')
+
+= render partial: 'signature'
