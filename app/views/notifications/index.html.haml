@@ -1,0 +1,21 @@
+- content_for :title, t('.title')
+- content_for :breadcrumbs do
+  %li.breadcrumb-item.active= link_to t('.title'), notifications_path
+
+.row.py-4
+  .col-md-8.offset-md-2
+    .d-flex.justify-content-between.align-items-center.mb-3
+      %h1.mb-0= t('.title')
+      - if current_member.unread_notification_count.positive?
+        = button_to t('.mark_all_read'), read_all_notifications_path, method: :post, class: 'btn btn-outline-secondary'
+    - if @groups.empty?
+      %p.text-muted= t('.empty')
+    - else
+      .list-group
+        - @groups.each do |group|
+          .list-group-item= render 'notifications/group', group:
+      = will_paginate @groups
+    %p.mt-4
+      = link_to conversations_path do
+        = menu_icon(:inbox)
+        = t('.messages')
