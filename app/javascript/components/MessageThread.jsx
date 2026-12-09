@@ -81,8 +81,8 @@ export default function MessageThread({thread, labels, onBack, onSend, onTrash, 
           </span>
         </div>
         {thread.trashed
-          ? <button type="button" className="btn btn-outline-secondary" onClick={onRestore}>{labels.restore}</button>
-          : <button type="button" className="btn btn-outline-secondary" onClick={onTrash}>{labels.delete}</button>}
+          ? <button type="button" className="btn btn-outline-dark" onClick={onRestore}>{labels.restore}</button>
+          : <button type="button" className="btn btn-outline-dark" onClick={onTrash}>{labels.delete}</button>}
       </header>
       {thread.topic && (
         <p className="pm-topic">

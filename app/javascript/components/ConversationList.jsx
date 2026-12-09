@@ -42,7 +42,7 @@ export default function ConversationList({conversations, selectedId, box, labels
       </ul>
       {hasMore && (
         <p className="text-center">
-          <button type="button" className="btn btn-outline-secondary" disabled={loading} onClick={onMore}>{labels.more}</button>
+          <button type="button" className="btn btn-outline-dark" disabled={loading} onClick={onMore}>{labels.more}</button>
         </p>
       )}
     </div>
