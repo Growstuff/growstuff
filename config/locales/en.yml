@@ -230,6 +230,12 @@ en:
               url_format: must start with http:// or https://
             website_url:
               url_format: must start with http:// or https://
+        message:
+          attributes:
+            base:
+              blocked: You cannot send a message to a member who has blocked you.
+            sender:
+              not_in_conversation: is not in this conversation
         seed:
           attributes:
             gmo:
@@ -2744,6 +2750,11 @@ en:
       subject: Upcoming harvests in your garden - %{sitename}
       unsubscribe: Unsubscribe from harvest reminders
       unsubscribe_prompt: Don't want to get these emails any more?
+    new_message:
+      footer: You get these emails because you asked for emails about messages. You can turn them off in your account settings.
+      intro: "%{sender} sent you a message on %{sitename}."
+      reply: Read and reply
+      subject: "New message from %{sender}: %{subject}"
     outlook:
       expected_weather: If the next two weeks are like last year's, expect %{figures}.
       heading: Your garden right now
