@@ -7,18 +7,6 @@ class MessagesController < ApplicationController
 
   helper ConversationsHelper
 
-  def index
-    redirect_to conversations_path
-  end
-
-  # A message in a conversation is the conversation, at that message.
-  def show
-    message = Message.find_by(id: params[:id])
-    return redirect_to(conversations_path) unless message&.conversation&.participant?(current_member)
-
-    redirect_to conversation_path(message.conversation, anchor: "message-#{message.id}")
-  end
-
   def new
     @recipient = Member.find_by(id: params[:recipient_id])
     return redirect_to(conversations_path) if @recipient.nil? || !can?(:message, @recipient)

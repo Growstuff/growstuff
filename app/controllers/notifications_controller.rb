@@ -17,12 +17,6 @@ class NotificationsController < ApplicationController
     redirect_to notification_target(group)
   end
 
-  def destroy
-    notification = current_member.notifications.find(params[:id])
-    NotificationGroup.containing(notification).delete
-    redirect_back_or_to notifications_path
-  end
-
   def read_all
     current_member.notifications.unread.mark_as_read
     redirect_back_or_to notifications_path

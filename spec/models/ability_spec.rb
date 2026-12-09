@@ -20,11 +20,6 @@ describe Ability do
       ability.should_not be_able_to(:read, other.notifications.first)
     end
 
-    it 'member can delete their own notifications' do
-      create(:comment, commentable: create(:post, author: member))
-      ability.should be_able_to(:destroy, member.notifications.first)
-    end
-
     it "member can't send messages to themself" do
       ability.should_not be_able_to(:message, member)
     end

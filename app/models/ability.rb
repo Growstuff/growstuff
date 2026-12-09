@@ -59,9 +59,8 @@ class Ability
     # managing your own user settings
     can :update, Member, id: member.id
 
-    # can read/delete notifications that were sent to them
+    # can read notifications that were sent to them
     can :read, Noticed::Notification, recipient_id: member.id, recipient_type: 'Member'
-    can :destroy, Noticed::Notification, recipient_id: member.id, recipient_type: 'Member'
     # can send a private message to anyone but themselves
     can :message, Member do |other|
       other.id != member.id

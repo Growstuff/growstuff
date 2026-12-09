@@ -214,8 +214,8 @@ Rails.application.routes.draw do
     resources :blocks, only: %i(create destroy)
   end
 
-  resources :messages, only: %i(index show new create)
-  resources :notifications, only: %i(index show destroy) do
+  resources :messages, only: %i(new create)
+  resources :notifications, only: %i(index show) do
     post :read_all, on: :collection
   end
   get 'jobs/suggestions' => 'job_suggestions#index', as: :job_suggestions
@@ -227,7 +227,7 @@ Rails.application.routes.draw do
   get '/jobs/:slug', to: redirect { |params, _request|
     Rails.application.routes.url_helpers.member_jobs_path(Job.friendly.find(params[:slug]).owner)
   }
-  resources :conversations, only: %i(index show update destroy)
+  resources :conversations, only: %i(index show update)
 
   resources :places, only: %i(index show), param: :place do
     get 'search', on: :collection

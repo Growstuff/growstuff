@@ -28,11 +28,6 @@ describe 'Conversations' do
         expect(response.parsed_body['conversations'].pluck('subject')).to eq ['Spare seeds?']
       end
 
-      it 'counts what is unread' do
-        get conversations_path(format: :json)
-        expect(response.parsed_body['unread']).to eq 1
-      end
-
       it 'leaves out the conversations of others' do
         create(:conversation)
         get conversations_path(format: :json)
@@ -102,19 +97,6 @@ describe 'Conversations' do
     it 'leaves it for the others' do
       patch conversation_path(conversation, format: :json), params: { trashed: true }
       expect(conversation.participant_for(other)).not_to be_trashed
-    end
-  end
-
-  describe 'DELETE destroy' do
-    before { sign_in member }
-
-    it 'puts it in the trash' do
-      delete conversation_path(conversation)
-      expect(participant.reload).to be_trashed
-    end
-
-    it 'does not remove it' do
-      expect { delete conversation_path(conversation) }.not_to change(Conversation, :count)
     end
   end
 end

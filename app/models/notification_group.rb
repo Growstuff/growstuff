@@ -79,11 +79,6 @@ class NotificationGroup
     latest.event.record unless kind == 'follow'
   end
 
-  # Everything in the group, read or not.
-  def delete
-    recipient.notifications.joins(:event).where(*self.class.key_conditions(latest.event)).destroy_all
-  end
-
   # Everything in the group that has not been read.
   def mark_as_read
     recipient.notifications.unread.joins(:event).where(*self.class.key_conditions(latest.event)).mark_as_read
