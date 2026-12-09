@@ -1,0 +1,17 @@
+-# The bell in the top bar of a desktop, with the latest few notifications to hand. A phone has a link to the page.
+- unread = current_member.unread_notification_count
+%li.nav-item.dropdown.notification-bell.d-none.d-lg-block
+  %a.nav-link.dropdown-toggle{ href: notifications_path, role: 'button', 'data-bs-toggle' => 'dropdown', 'aria-expanded' => 'false', 'aria-haspopup' => 'true', 'aria-label' => t('notifications.bell.label') }
+    = menu_icon(:bell)
+    - if unread.positive?
+      %span.badge.text-bg-info= unread
+      %span.visually-hidden= t('notifications.bell.unread', count: unread)
+  .dropdown-menu.dropdown-menu-end.notification-menu
+    - groups = NotificationGroup.page_for(current_member, per_page: 6)
+    - if groups.empty?
+      %p.dropdown-item-text.text-muted.mb-0= t('notifications.index.empty')
+    - else
+      - groups.each do |group|
+        = render 'notifications/group', group:
+    .dropdown-divider
+    = link_to t('notifications.bell.see_all'), notifications_path, class: 'dropdown-item'
