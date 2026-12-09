@@ -34,9 +34,9 @@ class NotificationGroup
 
   def self.grouped(member)
     member.notifications.joins(:event).group(*KEY, READ)
-          .select("#{READ} AS is_read", 'MAX(noticed_notifications.id) AS latest_id', 'COUNT(*) AS total',
-                  'array_agg(noticed_events.actor_id ORDER BY noticed_notifications.id DESC) AS actor_ids')
-          .order('latest_id DESC')
+      .select("#{READ} AS is_read", 'MAX(noticed_notifications.id) AS latest_id', 'COUNT(*) AS total',
+              'array_agg(noticed_events.actor_id ORDER BY noticed_notifications.id DESC) AS actor_ids')
+      .order(Arel.sql('latest_id DESC'))
   end
 
   def self.build(rows)
@@ -62,7 +62,7 @@ class NotificationGroup
     @members = members
   end
 
-  delegate :kind, :comment, :created_at, :unread?, :read?, to: :latest
+  delegate :kind, :comment, :created_at, :unread?, :read?, :recipient, to: :latest
 
   # Those to name, the most recent first.
   def actors
@@ -77,10 +77,6 @@ class NotificationGroup
   # What it was about. Not the record for a follow, which is the member followed.
   def topic
     latest.event.record unless kind == 'follow'
-  end
-
-  def recipient
-    latest.recipient
   end
 
   # Everything in the group, read or not.
