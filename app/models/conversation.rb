@@ -44,16 +44,4 @@ class Conversation < ApplicationRecord
   def participant_for(member)
     participants.find { |participant| participant.member_id == member.id }
   end
-
-  def participant?(member)
-    members.exists?(member.id)
-  end
-
-  def others(member)
-    members.where.not(id: member.id)
-  end
-
-  def to_s
-    subject
-  end
 end

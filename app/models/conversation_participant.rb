@@ -11,7 +11,6 @@ class ConversationParticipant < ApplicationRecord
 
   scope :unread, -> { joins(:conversation).where(UNREAD) }
   scope :kept, -> { where(trashed_at: nil) }
-  scope :trashed, -> { where.not(trashed_at: nil) }
 
   def unread?
     last_read_at.nil? || last_read_at < conversation.last_message_at

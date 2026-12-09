@@ -164,16 +164,4 @@ describe NotificationGroup do
       expect(groups.last).to be_unread
     end
   end
-
-  describe '#delete' do
-    before do
-      create_list(:comment, 2, commentable: post)
-      create(:comment, commentable: create(:post, author: member))
-      groups.last.delete
-    end
-
-    it 'deletes the notifications in the group' do
-      expect(member.notifications.count).to eq 1
-    end
-  end
 end

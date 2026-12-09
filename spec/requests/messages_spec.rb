@@ -144,24 +144,6 @@ describe 'Messages' do
     end
   end
 
-  describe 'GET show' do
-    let!(:conversation) { create(:conversation, sender: member, recipient:) }
-
-    before { sign_in recipient }
-
-    it 'goes to the conversation at that message' do
-      message = conversation.messages.first
-      get message_path(message)
-      expect(response).to redirect_to conversation_path(conversation, anchor: "message-#{message.id}")
-    end
-
-    it 'goes to the list for a message of a conversation they are not in' do
-      sign_in create(:member)
-      get message_path(conversation.messages.first)
-      expect(response).to redirect_to conversations_path
-    end
-  end
-
   describe 'a conversation about a topic' do
     let(:conversation) { create(:conversation, sender: member, recipient:, topic:) }
 

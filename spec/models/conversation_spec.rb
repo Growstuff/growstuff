@@ -141,12 +141,4 @@ describe Conversation do
       expect(conversation.reply(sender: create(:member), body: 'Hello')).not_to be_persisted
     end
   end
-
-  describe '#others' do
-    let(:conversation) { create(:conversation, sender:, recipient:) }
-
-    it 'is the members besides the one asked about' do
-      expect(conversation.others(sender)).to eq [recipient]
-    end
-  end
 end

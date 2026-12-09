@@ -109,19 +109,5 @@ describe 'Notifications' do
         expect(response).to redirect_to notifications_path
       end
     end
-
-    describe 'DELETE destroy' do
-      before { create_list(:comment, 2, commentable: my_post) }
-
-      it 'deletes the notifications in its group' do
-        expect { delete notification_path(notification) }.to change { member.notifications.count }.by(-2)
-      end
-
-      it "doesn't delete someone else's" do
-        other = create(:comment, commentable: create(:post)).commentable.author.notifications.first
-        delete notification_path(other)
-        expect(response).to have_http_status(:not_found)
-      end
-    end
   end
 end

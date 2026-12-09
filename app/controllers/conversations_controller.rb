@@ -8,7 +8,7 @@ class ConversationsController < ApplicationController
   respond_to :html, :json
   before_action :authenticate_member!
   before_action :set_box
-  before_action :find_conversation, only: %i(show update destroy)
+  before_action :find_conversation, only: %i(show update)
 
   helper ConversationsHelper
 
@@ -34,18 +34,7 @@ class ConversationsController < ApplicationController
   # Put in the trash, or back out of it.
   def update
     ActiveModel::Type::Boolean.new.cast(params[:trashed]) ? @participant.trash : @participant.restore
-    respond_to do |format|
-      format.html { redirect_to conversations_path(box: params[:box]) }
-      format.json { render json: helpers.conversation_json(@conversation.reload, current_member) }
-    end
-  end
-
-  def destroy
-    @participant.trash
-    respond_to do |format|
-      format.html { redirect_to conversations_path(box: params[:box]) }
-      format.json { head :no_content }
-    end
+    head :no_content
   end
 
   private
@@ -73,7 +62,6 @@ class ConversationsController < ApplicationController
 
   def list_json
     { conversations: @conversations.map { |conversation| helpers.conversation_json(conversation, current_member) },
-      page: @conversations.current_page, total_pages: @conversations.total_pages,
-      unread: current_member.unread_message_count }
+      page: @conversations.current_page, total_pages: @conversations.total_pages }
   end
 end
