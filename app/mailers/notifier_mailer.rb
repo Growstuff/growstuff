@@ -16,7 +16,7 @@ class NotifierMailer < ApplicationMailer
   end
 
   def planting_reminder(member)
-    I18n.with_locale(member.locale || I18n.default_locale) do
+    in_locale_of(member) do
       @member = member
       @sitename = ENV.fetch('GROWSTUFF_SITE_NAME', nil)
 
@@ -34,7 +34,7 @@ class NotifierMailer < ApplicationMailer
   end
 
   def harvest_reminder(member)
-    I18n.with_locale(member.locale || I18n.default_locale) do
+    in_locale_of(member) do
       @member = member
       @plantings = @member.plantings.active.select(&:harvest_in_next_week?)
       @sitename = ENV.fetch('GROWSTUFF_SITE_NAME', nil)
@@ -52,12 +52,9 @@ class NotifierMailer < ApplicationMailer
   def new_notification
     @notification = params[:notification]
     @member = params[:recipient]
-    I18n.with_locale(@member.locale || I18n.default_locale) do
+    in_locale_of(@member) do
       @sitename = ENV.fetch('GROWSTUFF_SITE_NAME', nil)
-      # One notification, not the group it is in the bell: an email says what just happened.
-      actor = @notification.event.actor
-      @group = NotificationGroup.new(@notification, 1, [actor&.id], actor ? { actor.id => actor } : {})
-      @subject = ApplicationController.helpers.notification_text(@group)
+      @subject = ApplicationController.helpers.notification_text(NotificationGroup.single(@notification))
       mail(to: @member.email, subject: @subject)
     end
   end
@@ -66,7 +63,7 @@ class NotifierMailer < ApplicationMailer
   def new_message
     @message = params[:message]
     @member = params[:recipient]
-    I18n.with_locale(@member.locale || I18n.default_locale) do
+    in_locale_of(@member) do
       @sitename = ENV.fetch('GROWSTUFF_SITE_NAME', nil)
       @sender = @message.sender
       subject = @message.conversation.subject
@@ -76,7 +73,7 @@ class NotifierMailer < ApplicationMailer
   end
 
   def new_crop_request(member, request)
-    I18n.with_locale(member.locale || I18n.default_locale) do
+    in_locale_of(member) do
       @member = member
       @request = request
       @subject = I18n.t('notifier_mailer.crop_request.new_subject', login_name: @request.requester.login_name, crop_name: @request.name)
@@ -85,7 +82,7 @@ class NotifierMailer < ApplicationMailer
   end
 
   def crop_request_approved(member, crop)
-    I18n.with_locale(member.locale || I18n.default_locale) do
+    in_locale_of(member) do
       @member = member
       @crop = crop
       @subject = I18n.t('notifier_mailer.crop_request.approved_subject', crop_name: crop.name.capitalize)
@@ -94,11 +91,18 @@ class NotifierMailer < ApplicationMailer
   end
 
   def crop_request_rejected(member, crop)
-    I18n.with_locale(member.locale || I18n.default_locale) do
+    in_locale_of(member) do
       @member = member
       @crop = crop
       @subject = I18n.t('notifier_mailer.crop_request.rejected_subject', crop_name: crop.name.capitalize)
       mail(to: @member.email, subject: @subject)
     end
+  end
+
+  private
+
+  # What is in the block, such as the subject, is in the member's language.
+  def in_locale_of(member, &)
+    I18n.with_locale(member.locale || I18n.default_locale, &)
   end
 end

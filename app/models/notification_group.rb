@@ -46,6 +46,12 @@ class NotificationGroup
     rows.map { |row| new(latest[row.latest_id], row.total, row.actor_ids, members) }
   end
 
+  # One notification on its own, as an email says what just happened and not the group it is in.
+  def self.single(notification)
+    actor = notification.actor
+    new(notification, 1, [actor&.id], actor ? { actor.id => actor } : {})
+  end
+
   def self.key_conditions(event)
     ['noticed_events.type = ? AND noticed_events.record_type = ? AND noticed_events.record_id = ?',
      event.type, event.record_type, event.record_id]
