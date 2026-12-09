@@ -16,6 +16,7 @@
     "@fortawesome/fontawesome-free": "^7.3.1",
     "@openfoodfacts/openfoodfacts-webcomponents": "^1.21.0",
     "@popperjs/core": "^2.11.8",
+    "@rails/actioncable": "^8.1.401",
     "@tiptap/core": "^3.35.3",
     "@tiptap/markdown": "^3.35.3",
     "@tiptap/pm": "^3.35.3",
