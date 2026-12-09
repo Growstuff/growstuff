@@ -49,13 +49,11 @@ $pm-focus: 3px solid $blue;
 
   &:hover { background: $pm-selected; }
 
-  // The chosen one is filled, so it is not told apart by colour alone: it is also bold and has a tick.
+  // The chosen one is filled dark, which is a difference in lightness as well as in colour.
   &.active {
     color: $white;
     background: $green;
     border-color: $green;
-
-    &::before { content: "\2713\00a0"; }
   }
 }
 

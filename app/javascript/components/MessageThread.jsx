@@ -68,7 +68,7 @@ export default function MessageThread({thread, labels, onBack, onSend, onTrash, 
   return (
     <div className="pm-thread">
       <header className="pm-thread-header">
-        <button type="button" className="pm-back btn btn-link" onClick={onBack}>{labels.back}</button>
+        <button type="button" className="pm-back btn btn-link" onClick={onBack}><i className="fas fa-arrow-left" aria-hidden="true" /> {labels.back}</button>
         <div className="pm-thread-title">
           <h1 className="h4 mb-0">{thread.subject}</h1>
           <span className="pm-thread-people text-muted">
@@ -81,13 +81,13 @@ export default function MessageThread({thread, labels, onBack, onSend, onTrash, 
           </span>
         </div>
         {thread.trashed
-          ? <button type="button" className="btn btn-outline-dark" onClick={onRestore}>{labels.restore}</button>
-          : <button type="button" className="btn btn-outline-dark" onClick={onTrash}>{labels.delete}</button>}
+          ? <button type="button" className="btn btn-outline-dark" onClick={onRestore}><i className="fas fa-undo" aria-hidden="true" /> {labels.restore}</button>
+          : <button type="button" className="btn btn-outline-dark" onClick={onTrash}><i className="fas fa-trash" aria-hidden="true" /> {labels.delete}</button>}
       </header>
       {thread.topic && (
         <p className="pm-topic">
           {labels.about} <a href={thread.topic.url}>{thread.topic.label}</a>
-          {' '}<a className="btn btn-sm btn-outline-primary" href={thread.topic.public_url}>{labels.reply_publicly}</a>
+          {' '}<a className="btn btn-sm btn-outline-primary" href={thread.topic.public_url}><i className="fas fa-reply" aria-hidden="true" /> {labels.reply_publicly}</a>
         </p>
       )}
       <ol className="pm-messages">
@@ -101,7 +101,7 @@ export default function MessageThread({thread, labels, onBack, onSend, onTrash, 
         {error && <p className="text-danger mb-0" role="alert">{error}</p>}
         <div className="pm-reply-actions">
           <small className="text-muted">{labels.markdown}</small>
-          <button type="submit" className="btn btn-primary" disabled={busy || !body.trim()}>{labels.send}</button>
+          <button type="submit" className="btn btn-primary" disabled={busy || !body.trim()}><i className="fas fa-paper-plane" aria-hidden="true" /> {labels.send}</button>
         </div>
       </form>
     </div>
