@@ -137,10 +137,10 @@ describe Post do
       end.not_to change(Noticed::Notification, :count)
     end
 
-    it "does not send a message to the inbox" do
+    it "does not start a private message" do
       expect do
         create(:post, author: member, body: "Hey @#{member2}")
-      end.not_to(change { member2.mailbox.inbox.count })
+      end.not_to change(Message, :count)
     end
   end
 

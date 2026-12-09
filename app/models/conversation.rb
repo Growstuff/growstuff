@@ -9,6 +9,8 @@ class Conversation < ApplicationRecord
   # Saved before the messages, so that a first message finds the members it is for.
   has_many :participants, class_name: 'ConversationParticipant', dependent: :destroy, inverse_of: :conversation
   has_many :messages, -> { order(:created_at, :id) }, dependent: :destroy, inverse_of: :conversation
+  # For a list of conversations, which says what the last one said.
+  has_one :last_message, -> { order(created_at: :desc, id: :desc) }, class_name: 'Message', inverse_of: false, dependent: nil
   has_many :members, through: :participants
 
   validates :subject, presence: true, length: { maximum: SUBJECT_MAX }

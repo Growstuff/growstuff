@@ -19,10 +19,10 @@ describe Follow do
     expect(@member2.notifications.first.actor).to eq @member1
   end
 
-  it "does not send a message to the inbox" do
+  it "does not start a private message" do
     expect do
       described_class.create(follower_id: @member1.id, followed_id: @member2.id)
-    end.not_to(change { @member2.mailbox.inbox.count })
+    end.not_to change(Message, :count)
   end
 
   it "takes its notification with it when the follow is deleted" do

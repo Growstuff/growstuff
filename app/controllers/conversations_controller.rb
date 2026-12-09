@@ -1,79 +1,79 @@
 # frozen_string_literal: true
 
+# A member's private messages: their conversations, and each one with what was said in it. The page is a React
+# island that asks for the list and for each conversation as JSON.
 class ConversationsController < ApplicationController
-  respond_to :html
+  PER_PAGE = 30
+
+  respond_to :html, :json
   before_action :authenticate_member!
   before_action :set_box
-  before_action :check_current_subject_in_conversation, only: %i(show update destroy)
+  before_action :find_conversation, only: %i(show update destroy)
+
+  helper ConversationsHelper
 
   def index
-    @conversations = case @box
-                     when "inbox"
-                       mailbox.inbox
-                     when "sent"
-                       mailbox.sentbox
-                     else
-                       mailbox.trash
-                     end.paginate(page: params[:page])
-
-    respond_with @conversations
+    @conversations = listed
+    respond_to do |format|
+      format.html
+      format.json { render json: list_json }
+    end
   end
 
   def show
-    @receipts = mailbox.receipts_for(@conversation)
-    @receipts.mark_as_read
-    @participants = @conversation.participants
-    topic = @conversation.messages.order(:created_at, :id).first&.notified_object
-    @discussion_topic = topic
+    @participant.mark_read
+    respond_to do |format|
+      format.html do
+        @conversations = listed
+        render :index
+      end
+      format.json { render json: helpers.thread_json(@conversation, current_member) }
+    end
   end
 
+  # Put in the trash, or back out of it.
   def update
-    @conversation.untrash(current_member)
-    redirect_to conversations_path(box: params[:box])
+    ActiveModel::Type::Boolean.new.cast(params[:trashed]) ? @participant.trash : @participant.restore
+    respond_to do |format|
+      format.html { redirect_to conversations_path(box: params[:box]) }
+      format.json { render json: helpers.conversation_json(@conversation.reload, current_member) }
+    end
   end
 
   def destroy
-    @conversation = Mailboxer::Conversation.find(params[:id])
-    @conversation.move_to_trash(current_member)
-    redirect_to conversations_path(box: params[:box])
-  end
-
-  def destroy_multiple
-    conversations = if @box.eql? 'sent'
-                      mailbox.sentbox
-                    else
-                      mailbox.inbox
-                    end
-    conversations.where(id: params[:conversation_ids]).each do |conversation|
-      conversation.move_to_trash(current_member)
+    @participant.trash
+    respond_to do |format|
+      format.html { redirect_to conversations_path(box: params[:box]) }
+      format.json { head :no_content }
     end
-    redirect_to conversations_path(box: params[:box])
   end
 
   private
 
-  def mailbox
-    current_member.mailbox
-  end
-
   def set_box
-    @boxes = {
-      'inbox' => { 'total' => mailbox.inbox.size, 'unread' => current_member.receipts.where(is_read: false).count },
-      'sent'  => { 'total' => mailbox.sentbox.size, 'unread' => 0 },
-      'trash' => { 'total' => mailbox.trash.size, 'unread' => 0 }
-    }
-    @box = if params[:box].blank? || @boxes.keys.exclude?(params[:box])
-             'inbox'
-           else
-             params[:box]
-           end
+    @box = params[:box] == 'trash' ? 'trash' : 'messages'
   end
 
-  def check_current_subject_in_conversation
-    @conversation = Mailboxer::Conversation.find_by(id: params[:id])
-    return unless @conversation.nil? || !@conversation.is_participant?(current_member)
+  # A conversation they are in, even if they have it in the trash: that is how they find it to take it out.
+  def find_conversation
+    @conversation = Conversation.for(current_member).find_by(id: params[:id])
+    @participant = @conversation&.participant_for(current_member)
+    return if @conversation
 
-    redirect_to conversations_path(box:)
-    nil
+    respond_to do |format|
+      format.html { redirect_to conversations_path }
+      format.json { head :not_found }
+    end
+  end
+
+  def listed
+    scope = @box == 'trash' ? Conversation.trashed_by(current_member) : Conversation.kept_by(current_member)
+    scope.includes(:last_message, participants: :member).newest_first.paginate(page: params[:page], per_page: PER_PAGE)
+  end
+
+  def list_json
+    { conversations: @conversations.map { |conversation| helpers.conversation_json(conversation, current_member) },
+      page: @conversations.current_page, total_pages: @conversations.total_pages,
+      unread: current_member.unread_message_count }
   end
 end

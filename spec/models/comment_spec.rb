@@ -115,8 +115,8 @@ describe Comment do
       end.not_to change(Noticed::Notification, :count)
     end
 
-    it "does not send a message to the inbox" do
-      expect { comment }.not_to change(Mailboxer::Message, :count)
+    it "does not start a private message" do
+      expect { comment }.not_to change(Message, :count)
     end
 
     it "takes its notification with it when the comment is deleted" do
