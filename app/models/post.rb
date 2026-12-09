@@ -16,7 +16,6 @@ class Post < ApplicationRecord
   belongs_to :card_photo, class_name: 'Photo', optional: true, inverse_of: false
   has_many :crop_posts, dependent: :delete_all
   has_many :crops, through: :crop_posts
-  has_many :notifications, as: :notifiable, dependent: :destroy
 
   #
   # Triggers
@@ -149,7 +148,6 @@ class Post < ApplicationRecord
 
   def send_notification
     recipients = []
-    sender = author.id
     body.scan(Haml::Filters::GrowstuffMarkdown::MEMBER_REGEX) do |_m|
       # find member case-insensitively and add to list of recipients
       member = Member.case_insensitive_login_name(Regexp.last_match(1)).first
@@ -161,16 +159,7 @@ class Post < ApplicationRecord
       recipients << member if member && recipients.exclude?(member)
     end
     # don't send notifications to yourself
-    recipients.map(&:id).each do |recipient_id|
-      next unless recipient_id != sender
-
-      Notification.create(
-        recipient_id:,
-        sender_id:    sender,
-        notifiable:   self,
-        subject:      "#{author} mentioned you in their post #{subject}",
-        body:
-      )
-    end
+    recipients.delete(author)
+    MentionNotifier.with(record: self).deliver(recipients) if recipients.any?
   end
 end
