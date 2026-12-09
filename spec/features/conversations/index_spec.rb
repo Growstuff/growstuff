@@ -15,7 +15,7 @@ describe "Conversations", :js do
     before do
       visit root_path
       click_link recipient.login_name
-      click_link 'Inbox'
+      click_link 'Private messages'
     end
 
     include_examples 'is accessible'
@@ -56,7 +56,7 @@ describe "Conversations", :js do
 
       visit root_path
       click_link recipient.login_name
-      click_link 'Inbox'
+      click_link 'Private messages'
 
       all('input[type=checkbox]').each(&:click)
       click_button 'Delete'
@@ -71,7 +71,7 @@ describe "Conversations", :js do
 
       visit root_path
       click_link recipient.login_name
-      click_link 'Inbox'
+      click_link 'Private messages'
 
       expect(page).to have_css('.sent')
       find('.sent').click

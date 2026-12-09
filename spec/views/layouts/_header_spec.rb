@@ -166,9 +166,9 @@ describe 'layouts/_header.html.haml', type: "view" do
       expect(rendered).to have_content 'Sign out'
     end
 
-    it 'shows inbox link' do
-      expect(rendered).to have_content 'Inbox'
-      expect(rendered).not_to match(/Inbox \d+/)
+    it 'shows the private messages link' do
+      expect(rendered).to have_content 'Private messages'
+      expect(rendered).not_to match(/Private messages \d+/)
     end
   end
 
@@ -213,7 +213,7 @@ describe 'layouts/_header.html.haml', type: "view" do
 
     it 'shows inbox count' do
       render
-      rendered.should have_content 'Inbox 1'
+      rendered.should have_content 'Private messages 1'
     end
   end
 
@@ -231,7 +231,7 @@ describe 'layouts/_header.html.haml', type: "view" do
     end
 
     it 'does not count them in the inbox' do
-      expect(rendered).not_to match(/Inbox \d+/)
+      expect(rendered).not_to match(/Private messages \d+/)
     end
   end
 end

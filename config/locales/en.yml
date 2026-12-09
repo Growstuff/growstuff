@@ -640,7 +640,7 @@ en:
   conversations:
     index:
       boxes:
-        inbox: Inbox
+        inbox: Private messages
         sent: Sent
         trash: Trash
       breadcrumb_conversations: Conversations
@@ -648,7 +648,7 @@ en:
       restore: Restore
       select_for_deletion: Select for deletion
       time_ago: "%{time} ago"
-      title: Inbox
+      title: Private messages
     show:
       about: About
       breadcrumb_conversations: Conversations
@@ -2221,7 +2221,7 @@ en:
     save: Save
     reconfirm_email: If you change your email address you will have to reconfirm.
     show_email: Show email publicly on your profile page.
-    notification_email: Receive emailed copies of Inbox notifications (eg. private messages).
+    notification_email: Receive emails about private messages, comments, mentions and new followers.
     planting_reminders: Receive regular reminders to track your planting and harvesting.
     harvest_reminders: Receive regular reminders of upcoming harvests.
     join_site: Join %{site_name}
@@ -2341,8 +2341,8 @@ en:
       gardens: Gardens
       harvest: Harvest
       harvests: Harvests
-      inbox: Inbox
-      inbox_unread: Inbox (%{unread_count})
+      inbox: Private messages
+      inbox_unread: Private messages (%{unread_count})
       jobs: Jobs
       plantings: Plantings
       posts: Posts
@@ -2376,7 +2376,7 @@ en:
       harvests: Harvests
       help_and_community: Help and community
       how_it_works: How Growstuff works
-      inbox: Inbox
+      inbox: Private messages
       my_animals: My animals
       my_garden: My garden
       my_harvests: My harvests
@@ -2708,7 +2708,7 @@ en:
     index:
       empty: Nothing yet. When people comment on your things, mention you or follow you, you will see it here.
       mark_all_read: Mark all as read
-      messages: Messages from other members are in your inbox.
+      messages: Private messages from other members are kept apart from these.
       title: Notifications
     someone: Someone
     text:

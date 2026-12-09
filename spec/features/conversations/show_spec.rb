@@ -15,7 +15,7 @@ describe "Conversations", :js do
     before do
       visit root_path
       click_link recipient.login_name
-      click_link 'Inbox'
+      click_link 'Private messages'
       click_link 'something i want to say'
     end
 
