@@ -645,24 +645,26 @@ en:
     title: Community Gardens on Growstuff
   conversations:
     index:
-      boxes:
-        inbox: Private messages
-        sent: Sent
-        trash: Trash
-      breadcrumb_conversations: Conversations
-      delete: Delete
-      restore: Restore
-      select_for_deletion: Select for deletion
-      time_ago: "%{time} ago"
+      breadcrumb_conversations: Private messages
       title: Private messages
-    show:
+    labels:
       about: About
-      breadcrumb_conversations: Conversations
-      participants: Participants
-      reply_publicly: Reply
-      send_private_message: Send private message
-      private_reply_hint: This message is private to the participants listed above. It will not appear on the public topic.
-      sent_on: "on %{date}"
+      back: Back to messages
+      choose: Choose a conversation to read it.
+      delete: Move to trash
+      empty: You have no private messages.
+      empty_trash: Nothing in the trash.
+      error: We couldn't do that. Please try again.
+      markdown: You can use Markdown.
+      messages: Messages
+      more: Show more
+      placeholder: Write a reply
+      reply_label: Your reply
+      reply_publicly: Reply publicly
+      restore: Move back to messages
+      send: Send
+      trash: Trash
+      unread: Unread
   crop_companions:
     created: Companion was successfully created.
     deleted: Companion was successfully destroyed.
@@ -2535,7 +2537,7 @@ en:
       to: To
       type_your_message: Type your message here
     new:
-      breadcrumb_messages: Messages
+      breadcrumb_messages: Private messages
       title: "Send a message to %{recipient}"
     auth_already_linked: That account is already connected to another Growstuff member.
     auth_failed: Authentication failed.

@@ -206,12 +206,12 @@ describe 'layouts/_header.html.haml', type: "view" do
   context 'logged in, has a message' do
     before do
       @member = create(:member)
-      create(:member).send_message(@member, 'Hello', 'Hi')
+      create(:conversation, recipient: @member)
       sign_in @member
       controller.stub(:current_user) { @member }
     end
 
-    it 'shows inbox count' do
+    it 'shows the number of unread private messages' do
       render
       rendered.should have_content 'Private messages 1'
     end
@@ -230,7 +230,7 @@ describe 'layouts/_header.html.haml', type: "view" do
       assert_select('.notification-bell .badge', text: '1')
     end
 
-    it 'does not count them in the inbox' do
+    it 'does not count them as private messages' do
       expect(rendered).not_to match(/Private messages \d+/)
     end
   end

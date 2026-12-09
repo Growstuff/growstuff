@@ -1,18 +1,15 @@
 = bootstrap_form_tag url: '/messages' do |f|
-  - if @conversation.present?
-    = f.hidden_field :conversation_id, value: @conversation.id
-  - elsif @recipient.present?
+  %p
+    = t('.to')
+    = link_to @recipient, @recipient
+    = render 'members/tiny', member: @recipient
+  = f.hidden_field :recipient_id, value: @recipient.id
+  - if @seed
+    = f.hidden_field :seed_id, value: @seed.id
     %p
-      = t('.to')
-      = link_to @recipient, @recipient
-      = render 'members/tiny', member: @recipient
-    = f.hidden_field :recipient_id, value: @recipient.id
-    - if @seed
-      = f.hidden_field :seed_id, value: @seed.id
-      %p
-        = t('.about')
-        = link_to t('.crop_seeds', crop: @seed.crop_name), seed_path(@seed)
-    = f.text_field :subject, value: @subject, class: 'form-control', maxlength: 255, required: true
+      = t('.about')
+      = link_to t('.crop_seeds', crop: @seed.crop_name), seed_path(@seed)
+  = f.text_field :subject, value: @subject, class: 'form-control', maxlength: 255, required: true
 
   = f.text_area :body, value: @body, rows: 12, label: t('.type_your_message'), required: true
   %span.form-text= render partial: "shared/markdown_help"

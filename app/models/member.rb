@@ -5,7 +5,6 @@ class Member < ApplicationRecord
 
   include Flipper::Identifier
 
-  acts_as_messageable # messages can be sent to this model
   include Geocodable
   include MemberFlickr
 
@@ -34,6 +33,8 @@ class Member < ApplicationRecord
   has_many :domesticated_animals, foreign_key: 'owner_id', dependent: :destroy, inverse_of: :owner
   has_and_belongs_to_many :roles
   has_many :notifications, as: :recipient, class_name: 'Noticed::Notification', dependent: :destroy
+  has_many :conversation_participants, dependent: :destroy
+  has_many :conversations, through: :conversation_participants
   has_many :authentications, dependent: :destroy
   has_many :account_deletion_confirmations, dependent: :delete_all
   has_one :api_token, -> { where(provider: 'api') }, class_name: 'Authentication', dependent: :destroy
@@ -274,10 +275,6 @@ class Member < ApplicationRecord
     slug
   end
 
-  def mailboxer_email(_messageable)
-    send_notification_email && email.present? ? email : false
-  end
-
   def role?(role_sym)
     roles.any? { |r| r.name.gsub(/\s+/, "_").underscore.to_sym == role_sym }
   end
@@ -379,8 +376,9 @@ class Member < ApplicationRecord
     authentications.any? { |authentication| authentication.provider == 'bluesky' }
   end
 
-  def unread_count
-    @unread_count ||= receipts.where(is_read: false).count
+  # How many conversations have a message they have not read, which is the number beside their private messages.
+  def unread_message_count
+    @unread_message_count ||= conversation_participants.kept.unread.count
   end
 
   # How many lines of the notifications page are unread, which is the number on the bell.

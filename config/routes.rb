@@ -214,7 +214,7 @@ Rails.application.routes.draw do
     resources :blocks, only: %i(create destroy)
   end
 
-  resources :messages
+  resources :messages, only: %i(index show new create)
   resources :notifications, only: %i(index show destroy) do
     post :read_all, on: :collection
   end
@@ -227,11 +227,7 @@ Rails.application.routes.draw do
   get '/jobs/:slug', to: redirect { |params, _request|
     Rails.application.routes.url_helpers.member_jobs_path(Job.friendly.find(params[:slug]).owner)
   }
-  resources :conversations do
-    collection do
-      delete 'destroy_multiple'
-    end
-  end
+  resources :conversations, only: %i(index show update destroy)
 
   resources :places, only: %i(index show), param: :place do
     get 'search', on: :collection

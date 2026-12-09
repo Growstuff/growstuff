@@ -142,8 +142,8 @@
           %a.nav-link.dropdown-toggle.account-pill{"aria-expanded" => "false", "aria-haspopup" => "true", "data-bs-toggle" => "dropdown", href: "#", role: "button"}
             = image_tag(avatar_uri(current_member, 50), alt: 'Avatar of current member', height: 30, width: 30, aria: { hidden: "true" })
             = current_member.login_name
-            - if current_member.unread_count.positive?
-              %span.badge.text-bg-info= current_member.unread_count
+            - if current_member.unread_message_count.positive?
+              %span.badge.text-bg-info= current_member.unread_message_count
           -# Rows marked for desktop are in the drawer's own list, above, on a phone.
           .dropdown-menu.dropdown-menu-end{"aria-labelledby" => "navbarDropdown"}
             = link_to member_path(current_member), class: 'dropdown-item account-menu-head d-none d-lg-block' do
@@ -175,13 +175,13 @@
             = link_to member_posts_path(current_member), class: 'dropdown-item' do
               = menu_icon(:post)
               = t('.posts')
-            - if current_member.unread_count.positive?
+            - if current_member.unread_message_count.positive?
               .dropdown-divider
               %strong
                 = link_to(conversations_path, class: 'dropdown-item') do
                   = menu_icon(:inbox)
                   = t('.inbox')
-                  %span.badge.text-bg-info= current_member.unread_count
+                  %span.badge.text-bg-info= current_member.unread_message_count
             - else
               = link_to conversations_path, class: 'dropdown-item' do
                 = menu_icon(:inbox)
