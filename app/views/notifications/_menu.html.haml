@@ -1,0 +1,9 @@
+-# The latest few notifications, in the menu under the bell.
+- groups = NotificationGroup.page_for(current_member, per_page: 6)
+- if groups.empty?
+  %p.dropdown-item-text.text-muted.mb-0= t('notifications.index.empty')
+- else
+  - groups.each do |group|
+    = render 'notifications/group', group:
+.dropdown-divider
+= link_to t('notifications.bell.see_all'), notifications_path, class: 'dropdown-item'
