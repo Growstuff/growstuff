@@ -8,17 +8,24 @@ class NotificationsController < ApplicationController
     @groups = NotificationGroup.page_for(current_member, page: params[:page])
   end
 
+  # The latest few, for the menu under the bell to show when it is told there is another.
+  def menu
+    render partial: 'notifications/menu'
+  end
+
   # Opening a group marks it read and goes on to what it was about.
   def show
     group = NotificationGroup.containing(current_member.notifications.find(params[:id]))
     return redirect_to(notifications_path) unless group
 
     group.mark_as_read
+    NotificationsChannel.update(current_member)
     redirect_to notification_target(group)
   end
 
   def read_all
     current_member.notifications.unread.mark_as_read
+    NotificationsChannel.update(current_member)
     redirect_back_or_to notifications_path
   end
 

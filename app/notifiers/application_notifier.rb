@@ -13,6 +13,13 @@ class ApplicationNotifier < Noticed::Event
     config.if = -> { recipient.send_notification_email && recipient.email.present? }
   end
 
+  # The bell on any open page of the member's, so that its number changes without a reload.
+  deliver_by :action_cable do |config|
+    config.channel = 'NotificationsChannel'
+    config.stream = -> { recipient }
+    config.message = -> { NotificationsChannel.payload_for(recipient) }
+  end
+
   # Who did it, kept on the event so that the people in a group can be counted. Nobody if they have since left.
   belongs_to :actor, class_name: 'Member', optional: true, inverse_of: false
   before_validation(on: :create) { self.actor ||= acting_member }

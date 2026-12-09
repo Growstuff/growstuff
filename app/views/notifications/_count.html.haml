@@ -1,0 +1,4 @@
+-# The number on the bell, and what to say instead of it. They are always there, and hidden at zero, so that a page
+-# can change them when it is told there is a new notification.
+%span.badge.text-bg-info{ class: ('d-none' unless unread.positive?), data: { notification_count: true } }= unread
+%span.visually-hidden{ data: { notification_label: true } }= t('notifications.bell.unread', count: unread) if unread.positive?
