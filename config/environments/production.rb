@@ -42,22 +42,11 @@ Rails.application.configure do
   # Prepend all log lines with the following tags.
   config.log_tags = [:request_id]
 
-  # Memcached is opt-in via USE_MEMCACHED. Otherwise each process keeps its own
-  # capped in-memory cache: the store is per Puma worker, so the dyno pays
-  # RAILS_CACHE_SIZE_MB once per worker, not once in total.
-  memcached_servers = ENV.fetch("MEMCACHIER_SERVERS", "").split(",")
-
-  config.cache_store = if ENV["USE_MEMCACHED"] == "true" && memcached_servers.any?
-                         [:mem_cache_store, memcached_servers,
-                          { failover:             true,
-                            socket_timeout:       0.5,
-                            socket_failure_delay: 0.2,
-                            down_retry_delay:     60 }]
-                       else
-                         # The memory store lives inside the web process, so its cap counts against
-                         # the dyno's memory. Keep the whole process below 500 MB (see config/puma.rb).
-                         [:memory_store, { size: Integer(ENV.fetch("RAILS_CACHE_SIZE_MB", "8")).megabytes }]
-                       end
+  # Each process keeps its own capped in-memory cache: the store is per Puma worker, so the dyno
+  # pays RAILS_CACHE_SIZE_MB once per worker, not once in total. It lives inside the web process,
+  # so its cap counts against the dyno's memory. Keep the whole process below 500 MB (see
+  # config/puma.rb).
+  config.cache_store = [:memory_store, { size: Integer(ENV.fetch("RAILS_CACHE_SIZE_MB", "8")).megabytes }]
 
   # Use a real queuing backend for Active Job (and separate queues per environment)
   # config.active_job.queue_adapter     = :resque
