@@ -36,9 +36,7 @@
   "addons": [
     "heroku-postgresql",
     "memcachier",
-    "newrelic",
-    "scout",
-    "sendgrid"
+    "scout"
   ],
   "buildpacks": [
     { "url": "heroku/nodejs" },
