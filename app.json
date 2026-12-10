@@ -35,7 +35,6 @@
   },
   "addons": [
     "heroku-postgresql",
-    "memcachier",
     "newrelic",
     "scout",
     "sendgrid"
