@@ -6,12 +6,6 @@
     "postdeploy": "bundle exec rails db:seed"
   },
   "env": {
-    "GROWSTUFF_FACEBOOK_KEY": {
-      "required": true
-    },
-    "GROWSTUFF_FACEBOOK_SECRET": {
-      "required": true
-    },
     "GROWSTUFF_FLICKR_KEY": {
       "required": true
     },
@@ -22,9 +16,6 @@
       "required": true
     },
     "GROWSTUFF_EMAIL": {
-      "required": true
-    },
-    "MAIL_SENDER_HOST": {
       "required": true
     }
   },
