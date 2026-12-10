@@ -169,8 +169,6 @@ GEM
     csv_shaper (1.4.0)
       activesupport (>= 3.0.0)
       csv
-    dalli (5.5.0)
-      logger
     date (3.6.0)
     debug (1.11.1)
       irb (~> 1.10)
@@ -689,7 +687,6 @@ DEPENDENCIES
   cssbundling-rails
   csv
   csv_shaper
-  dalli
   debug
   devise
   discard (>= 1.2)

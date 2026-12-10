@@ -119,8 +119,6 @@ gem "herringbone"
 gem "msgpack"
 
 group :production do
-  gem 'dalli'
-
   gem 'scout_apm' # monitoring
 end
 
