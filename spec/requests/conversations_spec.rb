@@ -3,64 +3,100 @@
 require 'rails_helper'
 
 describe 'Conversations' do
-  describe 'DELETE destroy_multiple' do
-    let!(:member) { create(:admin_member) }
+  let(:member) { create(:member) }
+  let(:other) { create(:member) }
+  let!(:conversation) { create(:conversation, sender: other, recipient: member, subject: 'Spare seeds?') }
+  let(:participant) { conversation.participant_for(member) }
 
-    before do
-      sign_in member
+  describe 'GET index' do
+    context 'when signed out' do
+      before { get conversations_path }
+
+      it { expect(response).to redirect_to new_member_session_path }
     end
 
-    it 'redirects to the conversations inbox' do
-      delete '/conversations/destroy_multiple', params: { conversation_ids: [] }
-      expect(response).to redirect_to '/conversations'
-      follow_redirect!
-      expect(response).to render_template(:index)
-      expect(response).to have_http_status(:ok)
+    context 'when signed in' do
+      before { sign_in member }
+
+      it 'shows the island' do
+        get conversations_path
+        expect(response.parsed_body.css('[data-react-component="PrivateMessages"]').size).to eq 1
+      end
+
+      it 'lists their conversations as JSON' do
+        get conversations_path(format: :json)
+        expect(response.parsed_body['conversations'].pluck('subject')).to eq ['Spare seeds?']
+      end
+
+      it 'leaves out the conversations of others' do
+        create(:conversation)
+        get conversations_path(format: :json)
+        expect(response.parsed_body['conversations'].size).to eq 1
+      end
+
+      it 'leaves out the trash' do
+        participant.trash
+        get conversations_path(format: :json)
+        expect(response.parsed_body['conversations']).to be_empty
+      end
+
+      it 'lists the trash' do
+        participant.trash
+        get conversations_path(format: :json, box: 'trash')
+        expect(response.parsed_body['conversations'].size).to eq 1
+      end
+    end
+  end
+
+  describe 'GET show' do
+    before { sign_in member }
+
+    it 'gives the messages as JSON' do
+      get conversation_path(conversation, format: :json)
+      expect(response.parsed_body['messages'].pluck('body_html')).to eq ["<p>Hello there</p>\n"]
     end
 
-    it 'allows users to trash multiple inbox conversations' do
-      other_member = create(:member)
-      receipt1 = other_member.send_message(member, 'Body 1', 'Subject 1')
-      receipt2 = other_member.send_message(member, 'Body 2', 'Subject 2')
-      conversations_to_trash = [receipt1.conversation.id, receipt2.conversation.id]
-
-      # we dont actually destroy the messages, we move them to the trash folder
-      expect do
-        delete '/conversations/destroy_multiple', params: { conversation_ids: conversations_to_trash, box: 'inbox' }
-      end.not_to change(Mailboxer::Conversation, :count)
-
-      expect(member.mailbox.inbox.count).to eq 0
-      expect(member.mailbox.trash.count).to eq 2
+    it 'marks it as read' do
+      expect { get conversation_path(conversation, format: :json) }.to change { participant.reload.unread? }.from(true).to(false)
     end
 
-    it 'only deletes conversations for the current user' do
-      second_member = create(:admin_member)
-      receipt1 = member.send_message(second_member, 'Body 1', 'Subject 1')
-      receipt2 = member.send_message(second_member, 'Body 2', 'Subject 2')
-      conversations_to_trash = [receipt1.conversation.id, receipt2.conversation.id]
-
-      # we dont actually destroy the messages, we move them to the trash folder
-      expect do
-        delete '/conversations/destroy_multiple', params: { conversation_ids: conversations_to_trash }
-      end.not_to change(Mailboxer::Conversation, :count)
-
-      expect(second_member.mailbox.inbox.count).to eq 2
-      expect(second_member.mailbox.trash.count).to eq 0
+    it 'shows the island with it open' do
+      get conversation_path(conversation)
+      expect(response.parsed_body.css('[data-react-component="PrivateMessages"]').first['data-props']).to include('"thread":{')
     end
 
-    it 'allows users to trash multiple sent conversations' do
-      other_member = create(:member)
-      receipt1 = member.send_message(other_member, 'Body 1', 'Subject 1')
-      receipt2 = member.send_message(other_member, 'Body 2', 'Subject 2')
-      conversations_to_trash = [receipt1.conversation.id, receipt2.conversation.id]
+    context 'when it is not theirs' do
+      before { sign_in create(:member) }
 
-      # we dont actually destroy the messages, we move them to the trash folder
-      expect do
-        delete '/conversations/destroy_multiple', params: { conversation_ids: conversations_to_trash, box: 'sent' }
-      end.not_to change(Mailboxer::Conversation, :count)
+      it 'is not found as JSON' do
+        get conversation_path(conversation, format: :json)
+        expect(response).to have_http_status(:not_found)
+      end
 
-      expect(member.mailbox.sentbox.count).to eq 0
-      expect(member.mailbox.trash.count).to eq 2
+      it 'goes back to the list' do
+        get conversation_path(conversation)
+        expect(response).to redirect_to conversations_path
+      end
+    end
+  end
+
+  describe 'PATCH update' do
+    before { sign_in member }
+
+    it 'puts it in the trash' do
+      patch conversation_path(conversation, format: :json), params: { trashed: true }
+      expect(participant.reload).to be_trashed
+    end
+
+    it 'takes it out of the trash' do
+      participant.trash
+      patch conversation_path(conversation, format: :json), params: { trashed: false }
+      expect(participant.reload).not_to be_trashed
+    end
+
+    it 'leaves it for the others' do
+      patch conversation_path(conversation, format: :json), params: { trashed: true }
+      expect(conversation.participant_for(other)).not_to be_trashed
     end
   end
 end

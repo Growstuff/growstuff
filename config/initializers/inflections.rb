@@ -213,4 +213,7 @@ ActiveSupport::Inflector.inflections do |inflect|
   inflect.plural 'yerba buena', 'yerba buena'
   inflect.plural "za'atar", "za'atar"
   inflect.plural 'zucchini', 'zucchini'
+  # Not crops. The rule for "sage" would otherwise match the end of "message" and leave it as it is. Rules defined
+  # later are tried first, so this is last.
+  inflect.plural 'message', 'messages'
 end

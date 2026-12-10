@@ -230,6 +230,12 @@ en:
               url_format: must start with http:// or https://
             website_url:
               url_format: must start with http:// or https://
+        message:
+          attributes:
+            base:
+              blocked: You cannot send a message to a member who has blocked you.
+            sender:
+              not_in_conversation: is not in this conversation
         seed:
           attributes:
             gmo:
@@ -639,24 +645,26 @@ en:
     title: Community Gardens on Growstuff
   conversations:
     index:
-      boxes:
-        inbox: Inbox
-        sent: Sent
-        trash: Trash
-      breadcrumb_conversations: Conversations
-      delete: Delete
-      restore: Restore
-      select_for_deletion: Select for deletion
-      time_ago: "%{time} ago"
-      title: Inbox
-    show:
+      breadcrumb_conversations: Private messages
+      title: Private messages
+    labels:
       about: About
-      breadcrumb_conversations: Conversations
-      participants: Participants
-      reply_publicly: Reply
-      send_private_message: Send private message
-      private_reply_hint: This message is private to the participants listed above. It will not appear on the public topic.
-      sent_on: "on %{date}"
+      back: Back to messages
+      choose: Choose a conversation to read it.
+      delete: Move to trash
+      empty: You have no private messages.
+      empty_trash: Nothing in the trash.
+      error: We couldn't do that. Please try again.
+      markdown: You can use Markdown.
+      messages: Messages
+      more: Show more
+      placeholder: Write a reply
+      reply_label: Your reply
+      reply_publicly: Reply publicly
+      restore: Move back to messages
+      send: Send
+      trash: Trash
+      unread: Unread
   crop_companions:
     created: Companion was successfully created.
     deleted: Companion was successfully destroyed.
@@ -2221,7 +2229,7 @@ en:
     save: Save
     reconfirm_email: If you change your email address you will have to reconfirm.
     show_email: Show email publicly on your profile page.
-    notification_email: Receive emailed copies of Inbox notifications (eg. private messages).
+    notification_email: Receive emails about private messages, comments, mentions and new followers.
     planting_reminders: Receive regular reminders to track your planting and harvesting.
     harvest_reminders: Receive regular reminders of upcoming harvests.
     join_site: Join %{site_name}
@@ -2341,8 +2349,8 @@ en:
       gardens: Gardens
       harvest: Harvest
       harvests: Harvests
-      inbox: Inbox
-      inbox_unread: Inbox (%{unread_count})
+      inbox: Private messages
+      inbox_unread: Private messages (%{unread_count})
       jobs: Jobs
       plantings: Plantings
       posts: Posts
@@ -2376,7 +2384,7 @@ en:
       harvests: Harvests
       help_and_community: Help and community
       how_it_works: How Growstuff works
-      inbox: Inbox
+      inbox: Private messages
       my_animals: My animals
       my_garden: My garden
       my_harvests: My harvests
@@ -2426,6 +2434,9 @@ en:
       alt: "Avatar of %{name}"
     bio:
       heading: "All about %{name}"
+    feed:
+      posts_title: Recent posts by %{name}
+      title: Recent activity from %{name}
     finish_signup:
       agree_to_tos_html: "I agree to the %{tos_link}"
       continue: Continue
@@ -2526,7 +2537,7 @@ en:
       to: To
       type_your_message: Type your message here
     new:
-      breadcrumb_messages: Messages
+      breadcrumb_messages: Private messages
       title: "Send a message to %{recipient}"
     auth_already_linked: That account is already connected to another Growstuff member.
     auth_failed: Authentication failed.
@@ -2558,25 +2569,25 @@ en:
     audience:
       all:
         feed: Following, near you and further out
-        posts: From people you follow and further out
+        posts: From you, people you follow and further out
       anywhere:
         feed: Gardeners around the world
-        posts: From gardeners around the world
+        posts: From you and gardeners around the world
       following:
         feed: People you follow
-        posts: From people you follow
+        posts: From you and people you follow
       following_and_near:
         feed: People you follow and gardeners near you
-        posts: From people you follow and near you
+        posts: From you, people you follow and near you
       me:
         feed: Just you
         posts: From you
       near:
         feed: Gardeners near you
-        posts: From gardeners near you
+        posts: From you and gardeners near you
       region:
         feed: Gardeners within 150 km
-        posts: From gardeners within 150 km
+        posts: From you and gardeners within 150 km
     caption:
       harvest: "%{crop} harvest"
       planting: "%{crop} planting"
@@ -2689,6 +2700,33 @@ en:
       error: Your comment could not be posted.
       placeholder: Write a comment
       post: Post
+  notifications:
+    and_others:
+      one: "%{names} and %{count} other"
+      other: "%{names} and %{count} others"
+    bell:
+      label: Notifications
+      see_all: See all notifications
+      unread:
+        one: "%{count} unread notification"
+        other: "%{count} unread notifications"
+    email:
+      footer: You get these emails because you asked for emails about comments, mentions and new followers. You can turn them off in your account settings.
+      view: See it on %{sitename}
+    index:
+      empty: Nothing yet. When people comment on your things, mention you or follow you, you will see it here.
+      mark_all_read: Mark all as read
+      messages: Private messages from other members are kept apart from these.
+      title: Notifications
+    someone: Someone
+    text:
+      comment: "%{actors} commented on %{topic}"
+      follow:
+        one: "%{actors} is now following you"
+        other: "%{actors} are now following you"
+      mention: "%{actors} mentioned you in %{topic}"
+    time_ago: "%{time} ago"
+    unread: Unread
   notifier_mailer:
     crop_request:
       approve_or_reject: approve or reject this request
@@ -2714,6 +2752,11 @@ en:
       subject: Upcoming harvests in your garden - %{sitename}
       unsubscribe: Unsubscribe from harvest reminders
       unsubscribe_prompt: Don't want to get these emails any more?
+    new_message:
+      footer: You get these emails because you asked for emails about messages. You can turn them off in your account settings.
+      intro: "%{sender} sent you a message on %{sitename}."
+      reply: Read and reply
+      subject: "New message from %{sender}: %{subject}"
     outlook:
       expected_weather: If the next two weeks are like last year's, expect %{figures}.
       heading: Your garden right now
@@ -3394,21 +3437,14 @@ en:
         <h2>Forthcoming features</h2>
         <h3>Where can I see what features are planned?</h3>
         <p>
-        Our software developers use a tracking tool called Pivotal Tracker, and you can see ours at
-        <a href="http://tracker.growstuff.org">http://tracker.growstuff.org/</a>. This tells you what features we are
+        Our software developers use GitHub Issues, and you can see our issues at
+        <a href="https://github.com/Growstuff/growstuff/issues">https://github.com/Growstuff/growstuff/issues</a>. This tells you what features we are
         currently working on and plan to work on soon.
         </p>
-        <p>Pivotal Tracker's interface shows three columns of information:</p>
-        <ul>
-        <li>the "Current" section shows the features (called "stories") that we're working on at the moment</li>
-        <li>"Backlog" shows you stories that we're planning to work on in the nearish future</li>
-        <li>
-        "Icebox" contains stories that we've identified as things we'd like to do, but which don't have a timeframe set yet.
-        </li>
-        </ul>
+        <p>Browse open and closed issues, and use labels to find features and bug reports that interest you.</p>
         <h3>Where can I suggest a feature I'd like to see?</h3>
         <p>
-        We suggest checking the <a href="http://tracker.growstuff.org/">tracker</a> first (see above) to see if it's something
+        We suggest checking <a href="https://github.com/Growstuff/growstuff/issues">GitHub Issues</a> first (see above) to see if it's something
         we're already planning or talking about. Once you've done that, if it's not already planned or you have some other
         comments to make, you can post your suggestion in the <a href="/forums/growstuff-feedback-support">Feedback &amp;
         Support forum</a>.
@@ -3454,7 +3490,7 @@ en:
         <h3>How can I get involved as a coder?</h3>
         <p>
         Start by checking out our <a href="https://github.com/Growstuff/growstuff/wiki/">wiki</a>, code on
-        <a href="http://github.com/Growstuff/growstuff">GitHub</a>, and <a href="http://tracker.growstuff.org">tracker</a> to
+        <a href="http://github.com/Growstuff/growstuff">GitHub</a>, and <a href="https://github.com/Growstuff/growstuff/issues">GitHub Issues</a> to
         get an idea of how we work.
         </p>
         <p>
@@ -3466,7 +3502,7 @@ en:
         Sure! We love to mentor new coders, people who haven't coded in a while, or people who are just learning our platform
         (Ruby on Rails) for the first time. We work by pair programming, and can get you started on easy stories, starting
         with something as simple as fixing a typo or HTML tag (check the "easy" tag in our
-        <a href="http://tracker.growstuff.org">tracker</a> for some examples).
+        <a href="https://github.com/Growstuff/growstuff/issues">GitHub Issues</a> for some examples).
         </p>
         <h3>How can I help spread the word about Growstuff?</h3>
         <p>

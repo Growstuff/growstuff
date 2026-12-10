@@ -17,7 +17,7 @@ describe Comment do
 
   shared_examples 'a thing that can be commented on' do
     it 'tells its author' do
-      expect { create(:comment, commentable:) }.to change(Notification, :count).by(1)
+      expect { create(:comment, commentable:) }.to change { commentable.author.notifications.count }.by(1)
     end
 
     it 'counts the comment' do
@@ -75,35 +75,53 @@ describe Comment do
   end
 
   context "notifications" do
-    it "sends a notification when a comment is posted on a post" do
-      expect do
-        create(:comment)
-      end.to change(Notification, :count).by(1)
+    let(:comment) { create(:comment) }
+    let(:notification) { comment.commentable.author.notifications.first }
+
+    it "notifies the author of a post commented on" do
+      expect { create(:comment) }.to change(Noticed::Notification, :count).by(1)
     end
 
-    it "sends a notification when a comment is posted on a planting" do
+    it "notifies the owner of a planting commented on" do
       planting = create(:planting)
-      expect do
-        create(:comment, commentable: planting)
-      end.to change(Notification, :count).by(1)
+      expect { create(:comment, commentable: planting) }.to change { planting.owner.notifications.count }.by(1)
     end
 
-    it "sets the notification fields" do
-      @c = create(:comment)
-      @n = Notification.first
-      @n.sender.should eq @c.author
-      @n.recipient.should eq @c.commentable.author
-      @n.subject.should include 'commented on'
-      @n.body.should eq @c.body
-      @n.notifiable.should eq @c.commentable # polymorphic association, this is a Post.
+    it "says who commented" do
+      comment
+      expect(notification.actor).to eq comment.author
     end
 
-    it "doesn't send notifications to yourself" do
+    it "is about what was commented on" do
+      comment
+      expect(notification.event.record).to eq comment.commentable
+    end
+
+    it "keeps the comment" do
+      comment
+      expect(notification.comment).to eq comment
+    end
+
+    it "is a comment" do
+      comment
+      expect(notification.kind).to eq 'comment'
+    end
+
+    it "doesn't notify you of your own comment" do
       @m = create(:member)
       @p = create(:post, author: @m)
       expect do
         create(:comment, commentable: @p, author: @m)
-      end.not_to change(Notification, :count)
+      end.not_to change(Noticed::Notification, :count)
+    end
+
+    it "does not start a private message" do
+      expect { comment }.not_to change(Message, :count)
+    end
+
+    it "takes its notification with it when the comment is deleted" do
+      comment
+      expect { comment.destroy }.to change(Noticed::Notification, :count).by(-1)
     end
   end
 

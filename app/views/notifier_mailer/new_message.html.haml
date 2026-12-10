@@ -1,0 +1,12 @@
+%p= t('notifier_mailer.shared.greeting', login_name: @member.login_name)
+
+%p= t('notifier_mailer.new_message.intro', sender: @sender.login_name, sitename: @sitename)
+
+%blockquote= simple_format(strip_tags(@message.body))
+
+%p= link_to t('notifier_mailer.new_message.reply'), conversation_url(@message.conversation)
+
+%p
+  %small= t('notifier_mailer.new_message.footer')
+
+= render partial: 'signature'

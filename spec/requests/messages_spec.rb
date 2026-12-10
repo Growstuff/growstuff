@@ -38,13 +38,14 @@ describe 'Messages' do
     before { sign_in member }
 
     let(:params) { { recipient_id: recipient.id, subject: subject_line, body: 'Could I have some?', seed_id: seed.id } }
+    let(:conversation) { Conversation.last }
 
     context 'when asking about a seed' do
       before { post '/messages', params: }
 
-      it { expect(Mailboxer::Message.last.notified_object).to eq seed }
-      it { expect(Mailboxer::Conversation.last.subject).to eq subject_line }
-      it { expect(response).to redirect_to conversations_path(box: 'sent') }
+      it { expect(conversation.topic).to eq seed }
+      it { expect(conversation.subject).to eq subject_line }
+      it { expect(response).to redirect_to conversation_path(conversation) }
     end
 
     context 'when the seed is not the recipient\'s' do
@@ -52,13 +53,13 @@ describe 'Messages' do
 
       before { post '/messages', params: }
 
-      it { expect(Mailboxer::Message.last.notified_object).to be_nil }
+      it { expect(conversation.topic).to be_nil }
     end
 
     context 'without a seed' do
       before { post '/messages', params: params.except(:seed_id) }
 
-      it { expect(Mailboxer::Message.last.notified_object).to be_nil }
+      it { expect(conversation.topic).to be_nil }
     end
 
     context 'with an empty body' do
@@ -73,40 +74,38 @@ describe 'Messages' do
       end
 
       it 'does not create a conversation' do
-        expect(Mailboxer::Conversation.count).to eq 0
+        expect(Conversation.count).to eq 0
       end
     end
 
     context 'when replying to a conversation' do
-      let(:conversation) { member.send_message(recipient, 'Hello', 'Seeds').conversation }
+      let!(:conversation) { create(:conversation, sender: member, recipient:, subject: 'Seeds') }
       let(:reply_params) { { conversation_id: conversation.id, body: 'A reply' } }
 
       it 'delivers a participant\'s reply' do
-        conversation
         expect { post '/messages', params: reply_params }.to change { conversation.messages.count }.by(1)
       end
 
+      it 'answers a reply as JSON with the message' do
+        post '/messages', params: reply_params, as: :json
+        expect(response.parsed_body['body_html']).to eq "<p>A reply</p>\n"
+      end
+
       context 'when a recipient has blocked the sender' do
-        before do
-          conversation
-          recipient.blocks.create!(blocked: member)
-        end
+        before { recipient.blocks.create!(blocked: member) }
 
         it 'does not deliver the reply' do
-          expect { post '/messages', params: reply_params }.not_to change(Mailboxer::Message, :count)
+          expect { post '/messages', params: reply_params }.not_to change(Message, :count)
         end
 
         it 'explains why the reply was rejected' do
-          post '/messages', params: reply_params
-          expect(flash[:error]).to include('has blocked you')
+          post '/messages', params: reply_params, as: :json
+          expect(response.parsed_body['errors'].to_sentence).to include('has blocked you')
         end
       end
 
       context 'when the sender is not a participant' do
-        before do
-          conversation
-          sign_in create(:member)
-        end
+        before { sign_in create(:member) }
 
         it 'rejects the request' do
           post '/messages', params: reply_params
@@ -114,19 +113,15 @@ describe 'Messages' do
         end
 
         it 'does not create a message' do
-          expect { post '/messages', params: reply_params }.not_to change(Mailboxer::Message, :count)
-        end
-
-        it 'does not create a receipt' do
-          expect { post '/messages', params: reply_params }.not_to change(Mailboxer::Receipt, :count)
+          expect { post '/messages', params: reply_params }.not_to change(Message, :count)
         end
       end
 
       context 'with an empty reply' do
         before { post '/messages', params: reply_params.merge(body: '') }
 
-        it 'returns a validation failure' do
-          expect(response).to have_http_status(:unprocessable_content)
+        it 'goes back to the conversation' do
+          expect(response).to redirect_to conversation_path(conversation)
         end
 
         it 'keeps the original message' do
@@ -139,7 +134,7 @@ describe 'Messages' do
       before { recipient.blocks.create!(blocked: member) }
 
       it 'does not deliver a message' do
-        expect { post '/messages', params: }.not_to change(Mailboxer::Message, :count)
+        expect { post '/messages', params: }.not_to change(Message, :count)
       end
 
       it 'explains why the message was rejected' do
@@ -149,60 +144,31 @@ describe 'Messages' do
     end
   end
 
-  describe 'the conversation about a topic' do
-    let(:conversation) do
-      receipt = member.send_message(recipient, 'Could I have some?', subject_line)
-      receipt.notification.update(notified_object: topic)
-      receipt.conversation
-    end
+  describe 'a conversation about a topic' do
+    let(:conversation) { create(:conversation, sender: member, recipient:, topic:) }
 
     before do
       sign_in recipient
-      get conversation_path(conversation)
+      get conversation_path(conversation, format: :json)
     end
 
     context 'when topic is a seed' do
       let(:topic) { seed }
 
-      it { expect(response.body).to include("About") }
-      it { expect(response.body).to include(seed_path(seed)) }
-      it { expect(response.body).to include(seed.to_s) }
-    end
-
-    context 'when topic is another notified object' do
-      let(:topic) { create(:planting) }
-
-      it { expect(response.body).to include("About") }
-      it { expect(response.body).to include(planting_path(topic)) }
-      it { expect(response.body).to include(topic.to_s) }
-    end
-
-    shared_examples 'a public discussion reply' do |anchor|
-      it 'links to the public comment form' do
-        expect(response.body).to include("#{polymorphic_path(topic)}##{anchor}")
-      end
-
-      it 'keeps the private reply form behind an explicit choice' do
-        expect(response.parsed_body.css('details form[action="/messages"]').size).to eq 1
-      end
+      it { expect(response.parsed_body['topic']).to include('url' => seed_path(seed), 'label' => seed.to_s) }
+      it { expect(response.parsed_body['topic']['public_url']).to eq "#{seed_path(seed)}#new-comment" }
     end
 
     context 'when topic is a post' do
       let(:topic) { create(:post) }
 
-      it_behaves_like 'a public discussion reply', 'new-comment'
-    end
-
-    context 'when topic is a planting' do
-      let(:topic) { create(:planting) }
-
-      it_behaves_like 'a public discussion reply', 'new-comment'
+      it { expect(response.parsed_body['topic']['public_url']).to eq "#{post_path(topic)}#new-comment" }
     end
 
     context 'when topic is a photo' do
       let(:topic) { create(:photo) }
 
-      it_behaves_like 'a public discussion reply', 'comments'
+      it { expect(response.parsed_body['topic']['public_url']).to eq "#{photo_path(topic)}#comments" }
     end
   end
 end

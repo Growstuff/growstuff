@@ -1,72 +1,72 @@
 # frozen_string_literal: true
 
+# Sending a private message: the first one, in a new conversation, or a reply in one that is there.
 class MessagesController < ApplicationController
   respond_to :html, :json
   before_action :authenticate_member!
-  def index
-    redirect_to conversations_path(box: @box)
-  end
 
-  def show
-    if (@message = Message.find_by(id: params[:id])) && (@conversation = @message.conversation)
-      if @conversation.is_participant?(current_member)
-        redirect_to conversation_path(@conversation, box: @box, anchor: "message_" + @message.id.to_s)
-        return
-      end
-    end
-    redirect_to conversations_path(box: @box)
-  end
+  helper ConversationsHelper
 
   def new
-    return if params[:recipient_id].blank?
-
     @recipient = Member.find_by(id: params[:recipient_id])
+    return redirect_to(conversations_path) if @recipient.nil? || !can?(:message, @recipient)
+
     @subject = params[:subject]
     # A message asking about seeds is attached to them, so the reply can find them.
-    @seed = Seed.find_by(id: params[:seed_id], owner_id: @recipient&.id)
-    nil if @recipient.nil?
+    @seed = Seed.find_by(id: params[:seed_id], owner_id: @recipient.id)
   end
 
   def create
     if params[:conversation_id].present?
-      @conversation = Mailboxer::Conversation.find(params[:conversation_id])
-      return head :forbidden unless @conversation.is_participant?(current_member)
-
-      # Check if any of the recipients have blocked the sender
-      if @conversation.recipients.any? { |recipient| recipient.already_blocking?(current_member) }
-        flash[:error] = "You cannot reply to this conversation because one of the recipients has blocked you."
-        redirect_to conversation_path(@conversation)
-        return
-      end
-      receipt = current_member.reply_to_conversation(@conversation, params[:body])
-      return render_delivery_errors(receipt) unless receipt.persisted?
-
-      redirect_to conversation_path(@conversation)
+      reply
     else
-      recipient = Member.find(params[:recipient_id])
-      @recipient = recipient
-      @subject = params[:subject]
-      @seed = Seed.find_by(id: params[:seed_id], owner_id: recipient.id)
-      if recipient.already_blocking?(current_member)
-        flash[:error] = "You cannot send a message to a member who has blocked you."
-        redirect_back_or_to(root_path)
-        return
-      end
-      body = params[:body]
-      subject = params[:subject]
-      receipt = current_member.send_message(recipient, body, subject)
-      return render_delivery_errors(receipt) unless receipt.persisted?
-
-      receipt.notification.update(notified_object: @seed) if @seed
-      redirect_to conversations_path(box: 'sent')
+      start
     end
   end
 
   private
 
-  def render_delivery_errors(receipt)
+  def reply
+    @conversation = Conversation.for(current_member).find_by(id: params[:conversation_id])
+    return head :forbidden unless @conversation
+
+    @message = @conversation.reply(sender: current_member, body: params[:body])
+    @message.persisted? ? sent(@conversation) : failed
+  end
+
+  def start
+    @recipient = Member.find(params[:recipient_id])
+    return head :forbidden unless can?(:message, @recipient)
+
+    @subject = params[:subject]
+    @seed = Seed.find_by(id: params[:seed_id], owner_id: @recipient.id)
+    @conversation = Conversation.start(sender: current_member, recipients: @recipient, subject: @subject, body: params[:body], topic: @seed)
+    @message = @conversation.messages.first
+    @conversation.persisted? ? sent(@conversation) : failed
+  end
+
+  def sent(conversation)
+    respond_to do |format|
+      format.html { redirect_to conversation_path(conversation) }
+      format.json { render json: helpers.message_json(@message, current_member), status: :created }
+    end
+  end
+
+  def failed
     @body = params[:body]
-    flash.now[:error] = receipt.notification.errors.full_messages.to_sentence
-    render :new, status: :unprocessable_content
+    conversation_errors = @conversation.errors.reject { |error| error.attribute == :messages }.map(&:full_message)
+    @errors = (conversation_errors + @message.errors.full_messages).uniq
+    respond_to do |format|
+      format.html do
+        # A reply that failed goes back to the thread; a first message back to the form it was written in.
+        if @conversation.persisted?
+          redirect_to conversation_path(@conversation), status: :see_other, flash: { error: @errors.to_sentence }
+        else
+          flash.now[:error] = @errors.to_sentence
+          render :new, status: :unprocessable_content
+        end
+      end
+      format.json { render json: { errors: @errors }, status: :unprocessable_content }
+    end
   end
 end

@@ -155,6 +155,10 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
 
   # Where to get the chunk of the feed after the one on the page.
   def next_feed_path(neighbours)
+    if neighbours.profile?
+      return member_feed_path(neighbours.member, offset: neighbours.next_offset, after: neighbours.feed.last.day.iso8601)
+    end
+
     neighbours_feed_path(scope: neighbours.scope, offset: neighbours.next_offset, after: neighbours.feed.last.day.iso8601)
   end
 
@@ -201,7 +205,7 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
   def entry_thread(entry)
     { commentableType: 'DayUpdate', commentableId: DayUpdate.key(entry.owner.id, entry.day),
       comments: entry.comments.to_a.map { |comment| comment_json(comment) },
-      member: { name: current_member.login_name, avatar: avatar_uri(current_member, 64) },
+      member: ({ name: current_member.login_name, avatar: avatar_uri(current_member, 64) } if member_signed_in?),
       labels: t('neighbours.thread') }
   end
 
@@ -212,10 +216,16 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
     entry.remarks.map do |item|
       comment = item.record
       thing = comment.commentable
-      what = link_to(commented_on(thing), polymorphic_path(thing, anchor: 'comments'))
-      excerpt = truncate(Nokogiri::HTML.fragment(comment_html(comment)).text.squish, length: REMARK_EXCERPT)
+      what = link_to(commented_on(thing), polymorphic_path(thing, anchor: comment_anchor(comment)))
+      excerpt = truncate(Nokogiri::HTML.fragment(markdown_html(comment.body)).text.squish, length: REMARK_EXCERPT)
       ['comment', t('neighbours.group.comment_html', what:, excerpt:)]
     end
+  end
+
+  # Where on the page of what it is on a comment is. A day's comments are in the feed, each with its own
+  # anchor; the others are in a section of the page.
+  def comment_anchor(comment)
+    comment.commentable.is_a?(DayUpdate) ? "comment-#{comment.id}" : 'comments'
   end
 
   # Whose thing a comment is on, in a few words: "kate's tomato planting".

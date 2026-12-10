@@ -12,6 +12,9 @@
   = tag("meta", property: "og:url", content: request.original_url)
   = tag("meta", property: "og:site_name", content: ENV['GROWSTUFF_SITE_NAME'])
 
+- content_for :scripts do
+  = javascript_include_tag 'react_islands', defer: true
+
 - content_for :member_rss_login_name, @member.login_name
 - content_for :member_rss_slug, @member.slug
 
@@ -67,7 +70,7 @@
             = member_icon
             = t('members.edit_profile')
 
-        - if can?(:create, Notification) && current_member != @member
+        - if can?(:message, @member)
           = link_to new_message_path(recipient_id: @member.id), class: 'btn w-100' do
             = icon('fas', 'envelope')
             Send message
@@ -89,70 +92,8 @@
     = render 'stalls/card', member: @member
     .row
       %section.order-3.order-md-1.col-12= render "map", member: @member
-      - if @harvesting.size.positive? 
-        %section.harvests.order-2.order-md-1.col-12#harvests
-          %h2 Ready to harvest
-          .index-cards
-            - @harvesting.each do |planting|
-              = render 'plantings/thumbnail', planting: planting
-
-      - if @others.size.positive?
-        %section.planting-progress.order-2.order-md-1.col-12#planting-progress
-          %h2 Progress report
-          %p Still growing and not ready for harvesting.
-          .list-group
-            - @others.each do |planting|
-              .list-group-item
-                %span= render 'plantings/tiny', planting: planting
-                %span= render 'plantings/progress', planting: planting
-      - if @late.size.positive?
-        %section.late.order-2.order-md-1.col-12#late
-          %h2 Late
-          %p
-            These plantings are at the end of their lifecycle.
-            - if member_signed_in? && @member == current_member
-              %strong When you have removed the planting from your garden, mark the planting as finished in Growstuff.
-          .index-cards
-            - @late.each do |planting|
-              = render 'plantings/thumbnail', planting: planting
-      - if @super_late.any?
-        %section.superlate.order-2.order-md-1.col-12#superlate
-          %h2 Super late
-          %p
-            We suspect the following plantings finished long ago and no longer need tracking.
-            - if member_signed_in? && current_member == @member
-              %strong You can mark these plantings as finished to stop tracking.
-          %ul
-            - @super_late.each do |planting|
-              %li
-                = link_to planting.display_name, planting_url(slug: planting.slug)
-                planted on #{planting.planted_at.to_date}
-
-      - if @harvests.any?
-        %section.havests.order-2.order-md-1.col-12#recent-harvests
-          %h2 Recent Harvests
-          .index-cards
-            - @harvests.each do |harvest|
-              = render 'harvests/card', harvest: harvest
-
-      - if @activity.any?
-        %section.activity.order-2.order-md-1.col-12#activity
-          %h2 Activity
-          .list-group
-            - @activity.each do |event|
-              .list-group-item.list-group-item-action.flex-column.align-items-start{:href => "#!"}
-                .d-flex.w-100.justify-content-between
-                  %h5.col-md-11.col-10.text-truncate
-                    = icon_for_model(event.event_type)
-                    = event_description(event)
-                    = render 'timeline/photos', photo: resolve_model(event) if event.event_type == 'photo'
-                  %small.col-md-1.col-2.text-end
-                    - if event.event_at.present?
-                      - if event.event_at.kind_of?(Date)
-                        #{distance_of_time_in_words(event.event_at, Time.zone.now.to_date)} ago
-                      - else
-                        #{time_ago_in_words(event.event_at)} ago
-                    - else
-                      unknown date
-    - if domesticated_animals_enabled?
-      = render 'domesticated_animals/profile', member: @member
+      - if @neighbours.posts.any?
+        %section.order-2.order-md-1.col-12#recent-posts= render 'neighbours/posts', neighbours: @neighbours
+      %section.order-2.order-md-1.col-12#activity
+        - cache @neighbours.cache_key('feed'), expires_in: Neighbours::FEED_CACHE_FOR do
+          = render 'neighbours/feed', neighbours: @neighbours

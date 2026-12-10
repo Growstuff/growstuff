@@ -1,0 +1,9 @@
+# Code that nothing in the app calls by name, with why it is needed.
+# See https://github.com/robotdana/leftovers/tree/v0.12.2/README.md
+keep:
+  # The noticed gem's email delivery calls the mailer method named in ApplicationNotifier, with
+  # mailer.with(params).public_send(name).
+  - new_notification
+  # Overrides the method of the same name in Noticed::Deliverable, which the gem calls when it saves an event's
+  # notifications.
+  - recipient_attributes_for

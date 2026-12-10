@@ -8,10 +8,26 @@ describe Follow do
     @member2 = create(:member)
   end
 
-  it "sends a notification when a follow is created" do
+  it "notifies the member followed when a follow is created" do
     expect do
       described_class.create(follower_id: @member1.id, followed_id: @member2.id)
-    end.to change(Notification, :count).by(1)
+    end.to change { @member2.notifications.count }.by(1)
+  end
+
+  it "says who followed in the notification" do
+    described_class.create(follower_id: @member1.id, followed_id: @member2.id)
+    expect(@member2.notifications.first.actor).to eq @member1
+  end
+
+  it "does not start a private message" do
+    expect do
+      described_class.create(follower_id: @member1.id, followed_id: @member2.id)
+    end.not_to change(Message, :count)
+  end
+
+  it "takes its notification with it when the follow is deleted" do
+    follow = described_class.create(follower_id: @member1.id, followed_id: @member2.id)
+    expect { follow.destroy }.to change { @member2.notifications.count }.by(-1)
   end
 
   it "does not delete any members when follow is deleted" do

@@ -6,6 +6,8 @@ class MembersController < ApplicationController
   skip_authorize_resource only: %i(nearby unsubscribe finish_signup)
   respond_to :html, :json, :rss
 
+  PROFILE_FEED_EVENTS = 30
+
   def index
     @sort = params[:sort]
     @members = members
@@ -21,13 +23,7 @@ class MembersController < ApplicationController
     @mastodon_auths = @member.authentications.where(provider: 'mastodon')
     @posts          = @member.posts
 
-    @activity = TimelineService.member_query(@member).limit(30)
-
-    @late, @super_late, @harvesting, @others = @member.plantings_by_progress.values_at(:late, :super_late, :harvesting, :others)
-
-    @harvests = Harvest.where(owner_id: @member.id)
-      .recent
-      .limit(16)
+    @neighbours = Neighbours.profile(@member, viewer: current_member, limit: PROFILE_FEED_EVENTS)
 
     respond_to do |format|
       format.html # show.html.haml

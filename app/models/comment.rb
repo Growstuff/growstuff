@@ -23,20 +23,9 @@ class Comment < ApplicationRecord
 
   scope :post_order, -> { order(created_at: :asc) } # for display on post page
 
-  after_create do
-    recipient = commentable.author.id
-    sender    = author.id
-    # don't send notifications to yourself
-    if recipient != sender
-      Notification.create(
-        recipient_id: recipient,
-        sender_id:    sender,
-        subject:      "#{author} commented on #{commentable.subject}",
-        body:,
-        notifiable:   commentable
-      )
-    end
-  end
+  has_noticed_notifications param_name: :comment
+
+  after_create :notify_owner
 
   after_save :update_author_spam_score
 
@@ -45,6 +34,14 @@ class Comment < ApplicationRecord
   end
 
   private
+
+  # Tell whose it is, unless they wrote it.
+  def notify_owner
+    owner = commentable.author
+    return if owner == author
+
+    CommentNotifier.with(record: commentable, comment: self).deliver(owner)
+  end
 
   def update_author_spam_score
     author&.update_spam_score!

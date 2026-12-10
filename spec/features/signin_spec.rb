@@ -39,7 +39,7 @@ describe "signin" do
 
   describe "redirect to signin page for if not authenticated to view conversations" do
     before do
-      conversation = member.send_message(recipient, 'hey there', 'kiaora')
+      conversation = create(:conversation, sender: member, recipient:)
       visit conversation_path(conversation)
     end
 

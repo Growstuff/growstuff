@@ -1,0 +1,279 @@
+// Private messages: the list of conversations beside the one that is open, as a thread. On a phone only one of the
+// two is shown at a time, the list until a conversation is chosen.
+//
+// Colours are chosen for contrast. Edges of boxes, fields and buttons need 3:1 against what is behind them, and the
+// beige of the page is too light for Bootstrap's pale grey borders, so each side is a white panel with a dark edge.
+// Text is the body colour, or $ink-muted, which is 4.5:1 or more on white and on beige.
+$pm-edge: #6b6863; // 4.7:1 on beige, 5.4:1 on white
+$pm-selected: #ebf1e6; // $green tinted; body text on it is 13:1
+$pm-focus: 3px solid $blue;
+
+.pm {
+  display: grid;
+  grid-template-columns: minmax(16rem, 24rem) 1fr;
+  gap: 1.5rem;
+  align-items: start;
+  min-height: 60vh;
+
+  a:focus-visible,
+  button:focus-visible,
+  textarea:focus-visible {
+    outline: $pm-focus;
+    outline-offset: 2px;
+  }
+}
+
+.pm-list,
+.pm-pane {
+  min-width: 0;
+  padding: 1rem;
+  background: $white;
+  border: 2px solid $pm-edge;
+  border-radius: $card-radius;
+}
+
+.pm-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.pm-tab {
+  flex: 1;
+  padding: 0.5rem 0.75rem;
+  font-weight: 600;
+  color: $body-color;
+  background: $white;
+  border: 2px solid $pm-edge;
+  border-radius: $card-radius;
+
+  &:hover { background: $pm-selected; }
+
+  // The chosen one is filled dark, which is a difference in lightness as well as in colour.
+  &.active {
+    color: $white;
+    background: $green;
+    border-color: $green;
+  }
+}
+
+.pm-conversations {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.pm-conversation {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.75rem 0.5rem 0.75rem 0.75rem;
+  color: $body-color;
+  text-decoration: none;
+  border-bottom: 1px solid $pm-edge;
+  border-left: 5px solid transparent;
+
+  li:last-child & { border-bottom: 0; }
+
+  &:hover,
+  &:focus-visible {
+    color: $body-color;
+    background: $pm-selected;
+  }
+
+  // The open one has a bar down its side as well as a tint.
+  &.selected {
+    background: $pm-selected;
+    border-left-color: $green;
+  }
+
+  // An unread one is bold, with a dot.
+  &.unread .pm-people,
+  &.unread .pm-subject {
+    font-weight: 800;
+  }
+}
+
+.pm-avatar {
+  flex: none;
+  object-fit: cover;
+  border: 1px solid $pm-edge;
+  border-radius: 50%;
+}
+
+.pm-conversation-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pm-conversation-top {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+}
+
+.pm-people,
+.pm-subject,
+.pm-snippet {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pm-people { font-weight: 600; }
+
+.pm-when,
+.pm-snippet,
+.pm-message-when,
+.pm-day,
+.pm-empty,
+.pm-choose {
+  color: $ink-muted;
+}
+
+.pm-when {
+  flex: none;
+  font-size: 0.8rem;
+}
+
+.pm-dot {
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-top: 0.3rem;
+  background: $blue;
+  border: 2px solid $white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px $blue;
+}
+
+.pm-thread-header {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid $pm-edge;
+}
+
+.pm-thread-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.pm-thread-people { color: $ink-muted; }
+
+.pm-thread-header .btn-outline-dark {
+  border-width: 2px;
+  box-shadow: none;
+}
+
+.pm-topic { margin: 0.75rem 0 0; }
+
+.pm-back { display: none; }
+
+.pm-messages {
+  max-height: 60vh;
+  padding: 0 0.25rem;
+  margin: 1rem 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.pm-day {
+  margin: 1rem 0 0.5rem;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.pm-message {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+  margin-top: 0.75rem;
+
+  &.grouped { margin-top: 0.2rem; }
+  &.mine { flex-direction: row-reverse; }
+}
+
+.pm-avatar-space {
+  flex: none;
+  width: 32px;
+}
+
+// Theirs is white with a dark edge, and yours is the blue with white text, so they differ by more than their side.
+.pm-bubble {
+  max-width: 75%;
+  padding: 0.5rem 0.75rem;
+  overflow-wrap: anywhere;
+  color: $body-color;
+  background: $white;
+  border: 2px solid $pm-edge;
+  border-radius: 1rem;
+
+  p:last-child { margin-bottom: 0.25rem; }
+
+  .mine & {
+    color: $white;
+    background: $blue;
+    border-color: $blue;
+
+    a { color: $white; text-decoration: underline; }
+    .pm-message-when { color: rgba($white, 0.85); }
+  }
+}
+
+.pm-sender {
+  display: block;
+  font-size: 0.85rem;
+}
+
+.pm-message-when {
+  display: block;
+  font-size: 0.75rem;
+}
+
+.pm-reply {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  textarea {
+    border: 2px solid $pm-edge;
+    border-radius: $card-radius;
+  }
+}
+
+.pm-reply-actions {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pm-reply-actions small { color: $ink-muted; }
+
+@include media-breakpoint-down(md) {
+  .pm { display: block; }
+
+  .pm[data-pane="thread"] .pm-list,
+  .pm[data-pane="list"] .pm-pane { display: none; }
+
+  // The back link has the top row to itself, then the title and the trash button share the next.
+  .pm-thread-header {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+
+  .pm-back {
+    display: inline-block;
+    flex: 0 0 100%;
+    padding-left: 0;
+    text-align: left;
+  }
+
+  .pm-thread-title { flex: 1 1 10rem; }
+  .pm-thread-header .btn { white-space: nowrap; }
+  .pm-messages { max-height: none; }
+}

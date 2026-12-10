@@ -1,3 +1,100 @@
-.message {
-  width: 100%;
+// The bell: on a desktop a menu of the latest notifications, on a phone a link to all of them. Its icon is shown
+// on both, unlike the icons of the other links in the bar.
+.notification-bell,
+.notification-bell-link {
+  position: relative;
+
+  .menu-icon,
+  > .nav-link > .menu-icon {
+    display: inline-block;
+    color: currentColor;
+  }
+
+  // The number sits on the corner of the bell, as large as the badges elsewhere, ringed in the bar's colour so
+  // that it stands out from the icon.
+  .badge {
+    position: absolute;
+    top: -0.25rem;
+    right: -0.25rem;
+    min-width: 1.4rem;
+    padding: 0.3em 0.45em;
+    font-size: 0.8rem;
+    line-height: 1;
+    border: 2px solid $brown;
+    border-radius: 999px;
+  }
+
+  // The bell opens a menu without an arrow beside it.
+  > .nav-link::after { display: none; }
 }
+
+.notification-bell-link .badge {
+  top: 2px;
+  right: 0;
+}
+
+// On a desktop the bell has room on both sides, between + Add and the account pill, and the number stays inside it
+// instead of touching the pill.
+.navbar .notification-bell {
+  margin-inline: 0.5rem 1rem;
+
+  > .nav-link { padding-inline: 0.5rem; }
+
+  .badge {
+    top: -0.35rem;
+    right: -0.1rem;
+  }
+}
+
+.navbar .navbar-user .notification-menu {
+  width: 360px;
+  max-width: calc(100vw - 1rem);
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+// One line of the notifications: a face, what happened, and when. Unread ones are bold, tinted and have a dot.
+.notification-line {
+  padding: 0.75rem 1rem;
+  color: $body-color;
+
+  &:hover,
+  &:focus-visible {
+    color: $body-color;
+    background: rgba($green, 0.08);
+  }
+
+  &.notification-unread {
+    background: rgba($green, 0.12);
+
+    .notification-text { font-weight: 700; }
+  }
+
+  .notification-avatar {
+    width: 36px;
+    height: 36px;
+    object-fit: cover;
+  }
+
+  span.notification-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: $green;
+    background: $white;
+    border-radius: 50%;
+  }
+
+  .notification-text { overflow-wrap: anywhere; }
+
+  .notification-dot {
+    width: 10px;
+    height: 10px;
+    margin-top: 0.4rem;
+    background: $green;
+    border-radius: 50%;
+  }
+}
+
+// On the page the lines have their own padding, from the list.
+.list-group-item > .notification-line { margin: -0.5rem -1rem; }

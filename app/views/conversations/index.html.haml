@@ -1,0 +1,7 @@
+- content_for :scripts do
+  = javascript_include_tag 'react_islands', defer: true
+- content_for :title, t('.title')
+- content_for :breadcrumbs do
+  %li.breadcrumb-item.active= t('.breadcrumb_conversations')
+
+= react_component 'PrivateMessages', private_messages_props(@conversations, box: @box, conversation: @conversation)

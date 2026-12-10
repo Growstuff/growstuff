@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_000600) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_060000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -601,6 +601,31 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_000600) do
     t.index ["commentable_type", "commentable_id"], name: "index_comments_on_commentable_type_and_commentable_id"
   end
 
+  create_table "conversation_participants", force: :cascade do |t|
+    t.bigint "conversation_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "last_read_at"
+    t.bigint "member_id", null: false
+    t.datetime "trashed_at"
+    t.datetime "updated_at", null: false
+    t.index ["conversation_id", "member_id"], name: "index_participants_on_conversation_and_member", unique: true
+    t.index ["conversation_id"], name: "index_conversation_participants_on_conversation_id"
+    t.index ["member_id", "trashed_at"], name: "index_conversation_participants_on_member_id_and_trashed_at"
+    t.index ["member_id"], name: "index_conversation_participants_on_member_id"
+  end
+
+  create_table "conversations", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.datetime "last_message_at", null: false
+    t.integer "mailboxer_conversation_id"
+    t.string "subject", default: "", null: false
+    t.bigint "topic_id"
+    t.string "topic_type"
+    t.datetime "updated_at", null: false
+    t.index ["mailboxer_conversation_id"], name: "index_conversations_on_mailboxer_conversation_id", unique: true
+    t.index ["topic_type", "topic_id"], name: "index_conversations_on_topic"
+  end
+
   create_table "crop_companions", force: :cascade do |t|
     t.datetime "created_at", precision: nil, null: false
     t.integer "crop_a_id", null: false
@@ -1141,6 +1166,43 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_000600) do
     t.index ["member_id", "role_id"], name: "index_members_roles_on_member_id_and_role_id"
   end
 
+  create_table "messages", force: :cascade do |t|
+    t.text "body", null: false
+    t.bigint "conversation_id", null: false
+    t.datetime "created_at", null: false
+    t.bigint "sender_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["conversation_id", "created_at"], name: "index_messages_on_conversation_id_and_created_at"
+    t.index ["conversation_id"], name: "index_messages_on_conversation_id"
+    t.index ["sender_id"], name: "index_messages_on_sender_id"
+  end
+
+  create_table "noticed_events", force: :cascade do |t|
+    t.bigint "actor_id"
+    t.datetime "created_at", null: false
+    t.integer "notifications_count"
+    t.jsonb "params"
+    t.bigint "record_id"
+    t.string "record_type"
+    t.string "type"
+    t.datetime "updated_at", null: false
+    t.index ["actor_id"], name: "index_noticed_events_on_actor_id"
+    t.index ["record_type", "record_id"], name: "index_noticed_events_on_record"
+  end
+
+  create_table "noticed_notifications", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "event_id", null: false
+    t.datetime "read_at", precision: nil
+    t.bigint "recipient_id", null: false
+    t.string "recipient_type", null: false
+    t.datetime "seen_at", precision: nil
+    t.string "type"
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_noticed_notifications_on_event_id"
+    t.index ["recipient_type", "recipient_id"], name: "index_noticed_notifications_on_recipient"
+  end
+
   create_table "notifications", id: :serial, force: :cascade do |t|
     t.text "body"
     t.datetime "created_at", precision: nil
@@ -1497,6 +1559,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_000600) do
   add_foreign_key "blocks", "members", column: "blocker_id"
   add_foreign_key "claims", "members"
   add_foreign_key "claims", "stall_seeds"
+  add_foreign_key "conversation_participants", "conversations", on_delete: :cascade
+  add_foreign_key "conversation_participants", "members", on_delete: :cascade
   add_foreign_key "crop_dismissals", "crops"
   add_foreign_key "crop_dismissals", "members"
   add_foreign_key "crop_job_steps", "crop_job_templates"
@@ -1513,6 +1577,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_000600) do
   add_foreign_key "mailboxer_receipts", "mailboxer_notifications", column: "notification_id", name: "receipts_on_notification_id"
   add_foreign_key "member_dismissals", "members"
   add_foreign_key "member_dismissals", "members", column: "dismissed_id"
+  add_foreign_key "messages", "conversations", on_delete: :cascade
+  add_foreign_key "messages", "members", column: "sender_id", on_delete: :cascade
   add_foreign_key "observations", "members", column: "author_id"
   add_foreign_key "observations", "plantings"
   add_foreign_key "photo_associations", "crops"

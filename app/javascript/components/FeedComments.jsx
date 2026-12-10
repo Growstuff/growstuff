@@ -1,19 +1,35 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 
 import {postJson} from '../api';
 
 const SHOWN = 2;
 
+// A link to one comment, "#comment-12", is for the page to scroll to once it
+// has been drawn here. Which of the comments it is, or -1.
+function linkedIndex(list) {
+  return list.findIndex((comment) => window.location.hash === `#comment-${comment.id}`);
+}
+
 // The comments under an entry in the friends and neighbours feed, as Facebook
 // does them: the latest couple, a button for the earlier ones, and a box to add
 // one without leaving the feed. `comments` are as CommentsHelper#comment_json
-// draws them, oldest first.
+// draws them, oldest first. Without a `member`, nobody is signed in to write
+// one, so there is no box.
 export default function FeedComments({commentableType, commentableId, comments: given, member, labels}) {
   const [comments, setComments] = useState(given);
-  const [expanded, setExpanded] = useState(false);
+  // Earlier comments are folded away, unless a link is to one of them.
+  const [expanded, setExpanded] = useState(() => {
+    const index = linkedIndex(given);
+    return index !== -1 && index < given.length - SHOWN;
+  });
   const [body, setBody] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const index = linkedIndex(given);
+    if (index !== -1) document.getElementById(`comment-${given[index].id}`)?.scrollIntoView();
+  }, []);
 
   const visible = expanded ? comments : comments.slice(-SHOWN);
   const hidden = comments.length - visible.length;
@@ -54,7 +70,7 @@ export default function FeedComments({commentableType, commentableId, comments: 
       {visible.length > 0 && (
         <ul className="feed-comments-list">
           {visible.map((comment) => (
-            <li key={comment.id} className="feed-comment">
+            <li key={comment.id} id={`comment-${comment.id}`} className="feed-comment">
               <img className="feed-comment-avatar" src={comment.avatar} alt="" width="32" height="32" />
               <div>
                 <div className="feed-comment-bubble">
@@ -67,18 +83,20 @@ export default function FeedComments({commentableType, commentableId, comments: 
           ))}
         </ul>
       )}
-      <form className="feed-comment-form" onSubmit={submit}>
-        {member && <img className="feed-comment-avatar" src={member.avatar} alt="" width="32" height="32" />}
-        <textarea
-          rows="1"
-          value={body}
-          placeholder={labels.placeholder}
-          aria-label={labels.placeholder}
-          onChange={(event) => setBody(event.target.value)}
-          onKeyDown={enterToPost}
-        />
-        <button type="submit" className="btn btn-sm btn-primary" disabled={busy || !body.trim()}>{labels.post}</button>
-      </form>
+      {member && (
+        <form className="feed-comment-form" onSubmit={submit}>
+          <img className="feed-comment-avatar" src={member.avatar} alt="" width="32" height="32" />
+          <textarea
+            rows="1"
+            value={body}
+            placeholder={labels.placeholder}
+            aria-label={labels.placeholder}
+            onChange={(event) => setBody(event.target.value)}
+            onKeyDown={enterToPost}
+          />
+          <button type="submit" className="btn btn-sm btn-primary" disabled={busy || !body.trim()}>{labels.post}</button>
+        </form>
+      )}
       {error && <p className="feed-comments-error" role="alert">{error}</p>}
     </div>
   );

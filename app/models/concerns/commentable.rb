@@ -7,5 +7,7 @@ module Commentable
 
   included do
     has_many :comments, as: :commentable, dependent: :destroy
+    # The notifications about it: that someone commented, or mentioned the member in it.
+    has_many :noticed_events, as: :record, class_name: 'Noticed::Event', dependent: :destroy
   end
 end

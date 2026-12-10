@@ -99,8 +99,8 @@ gem 'rack-attack'
 gem 'loofah', '>= 2.19.1'
 gem 'rack-protection', '>= 2.0.1'
 
-# Member to member messaging system
-gem 'mailboxer', '>= 0.15.1'
+# Notifications, which are shown under the bell
+gem 'noticed', '~> 3.2'
 
 gem 'faraday'
 gem 'ssrf_filter'
