@@ -26,9 +26,7 @@
   },
   "addons": [
     "heroku-postgresql",
-    "newrelic",
-    "scout",
-    "sendgrid"
+    "scout"
   ],
   "buildpacks": [
     { "url": "heroku/nodejs" },
