@@ -5,6 +5,9 @@
 //
 // To add a component: create it in ./components and register it below.
 import AlternateNames from './components/AlternateNames';
+import AnimalDialog from './components/AnimalDialog';
+import AnimalEggsDialog from './components/AnimalEggsDialog';
+import AnimalWeightDialog from './components/AnimalWeightDialog';
 import ApiTokenCopy from './components/ApiTokenCopy';
 import AuthDialog from './components/AuthDialog';
 import CardPhotoDialog from './components/CardPhotoDialog';
@@ -37,9 +40,11 @@ import UseMyLocation from './components/UseMyLocation';
 import SeedLibrary from './components/SeedLibrary';
 import ScientificNames from './components/ScientificNames';
 import SeedStack from './components/SeedStack';
+import FeedComments from './components/FeedComments';
+import PrivateMessages from './components/PrivateMessages';
 import {mountIslands, registerIslands} from './islands';
 
-registerIslands({AlternateNames, ApiTokenCopy, AuthDialog, CardPhotoDialog, CropFilterPicker, EmailStep, FediConnect, FeedMore, FirstStepsPlanter, GardenCards, GardenLayout, GardenPicker, GardenPlanter, GrowingTable, HarvestChart, JobPicker, LocationPicker, NurseryChip, NurseryPlanter, PhotoDialog, PhotoPicker, PlantPicker, PlantingPicker, PlantingActions, PlantingOrigin, PlantingRating, PostEditor, RecordDialog, ScientificNames, SeasonSuggestions, SeedLibrary, SeedStack, UseMyLocation});
+registerIslands({AlternateNames, AnimalDialog, AnimalEggsDialog, AnimalWeightDialog, ApiTokenCopy, AuthDialog, CardPhotoDialog, CropFilterPicker, EmailStep, FediConnect, FeedComments, FeedMore, FirstStepsPlanter, GardenCards, GardenLayout, GardenPicker, GardenPlanter, GrowingTable, HarvestChart, JobPicker, LocationPicker, NurseryChip, NurseryPlanter, PhotoDialog, PhotoPicker, PlantPicker, PlantingPicker, PlantingActions, PlantingOrigin, PlantingRating, PostEditor, PrivateMessages, RecordDialog, ScientificNames, SeasonSuggestions, SeedLibrary, SeedStack, UseMyLocation});
 
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', () => mountIslands());

@@ -17,7 +17,7 @@
     - if group.jobs.empty?
       %p.notepad-drop-hint= t('jobs.pad.drop_here')
     -# Later is rolled up until asked for: it is not for today's list.
-    - row_for = ->(job) { render 'jobs/notepad_row', job:, in_garden: local_assigns[:in_garden], readonly: }
+    - row_for = ->(job) { render 'jobs/notepad_row', job:, in_garden: local_assigns[:in_garden], in_animal: local_assigns[:in_animal], readonly: }
     - if group.key == :later && group.jobs.any?
       %details.notepad-older
         %summary= t('jobs.pad.show_later', count: group.jobs.size)

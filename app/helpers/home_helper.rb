@@ -17,11 +17,13 @@ module HomeHelper
 
   # What the planting dialogs on the home page need to know about each planting
   # the member could pick: where to find it, when it was planted, whether it is
-  # ready, and the crop's name.
+  # ready, and the crop's name and the ids of the crops it is a kind of, so it can be found from its parent crop.
   def planting_picker_props(dashboard)
+    ancestors = Hash.new { |known, crop| known[crop] = crop.self_and_ancestor_ids }
     dashboard.harvest_choices.map do |planting|
       { id: planting.id, url: planting_path(slug: planting.slug), planted_at: planting.planted_at&.iso8601,
-        ready: dashboard.ready.include?(planting), crop: { id: planting.crop_id, name: planting.crop_name },
+        ready: dashboard.ready.include?(planting),
+        crop: { id: planting.crop_id, name: planting.crop_name, ancestor_ids: ancestors[planting.crop] },
         garden: planting.garden&.name, thumbnail: planting.thumbnail_url || placeholder_image }
     end
   end

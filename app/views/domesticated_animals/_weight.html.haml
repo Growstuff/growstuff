@@ -1,0 +1,31 @@
+-# The animal's weight over time: a chart, the latest readings, and for its owner a button to record another.
+- unit, series = weight_series(animal)
+%section#weight
+  .section-header
+    %h2= t('domesticated_animals.weight.title')
+    - if can?(:create, AnimalWeight.new(domesticated_animal: animal))
+      = react_component 'AnimalWeightDialog', weight_dialog_props(animal)
+  - if series.empty?
+    %p= can?(:update, animal) ? t('domesticated_animals.weight.none_own') : t('domesticated_animals.weight.none')
+  - else
+    - label = t('domesticated_animals.weight.chart_label', animal: animal.name, unit:)
+    .animal-weight-chart{ role: 'img', 'aria-label': label }
+      = line_chart series, suffix: " #{unit}", points: true, colors: ['#57803c']
+    %table.table.table-sm.animal-weight-table
+      %caption= t('domesticated_animals.weight.latest')
+      %thead
+        %tr
+          %th{ scope: 'col' }= t('domesticated_animals.weight.date')
+          %th{ scope: 'col' }= t('domesticated_animals.weight.title')
+          - if can?(:update, animal)
+            %th
+      %tbody
+        - animal.weights.chronological.last(10).reverse_each do |weight|
+          %tr
+            %td= l(weight.weighed_on)
+            %td #{weight.weight_quantity.to_f} #{weight.weight_unit}
+            - if can?(:destroy, weight)
+              %td.text-end
+                = button_to t('domesticated_animals.weight.delete'), domesticated_animal_weight_path(animal, weight),
+                            method: :delete, class: 'btn btn-sm btn-outline-danger',
+                            data: { confirm: t('domesticated_animals.weight.confirm') }

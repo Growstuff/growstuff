@@ -17,6 +17,8 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
   end
 
   def failure
+    return deletion_confirmation_failed if deleting_account?
+
     flash[:alert] = failure_message
     redirect_to back_to_origin('/')
   end
@@ -40,6 +42,8 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
 
   def create
     auth = request.env['omniauth.auth']
+    return confirm_account_deletion(auth) if deleting_account?
+
     action = Growstuff::OauthSignupAction.new
 
     @authentication = nil
@@ -67,6 +71,33 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
   # What they ticked on the form before leaving for the provider, which OmniAuth keeps for the way back.
   def terms_agreed?
     request.env['omniauth.params']&.dig('tos_agreement') == '1'
+  end
+
+  def deleting_account?
+    request.env['omniauth.params']&.dig('purpose') == 'delete_account'
+  end
+
+  def confirm_account_deletion(auth)
+    clear_deletion_confirmation
+    return deletion_confirmation_failed unless current_member && auth && auth['uid'].present?
+    return deletion_confirmation_failed unless Authentication::SIGN_IN_PROVIDERS.key?(auth['provider'])
+
+    uid = Growstuff::OauthSignupAction.new.uid_for(auth)
+    return deletion_confirmation_failed if uid.blank? || !current_member.authentications.exists?(provider: auth['provider'], uid:)
+
+    session[AccountDeletionConfirmation::SESSION_KEY] = AccountDeletionConfirmation.issue_for(current_member)
+    redirect_to edit_member_registration_path(anchor: 'delete')
+  rescue Growstuff::OauthSignupAction::InvalidAuthorization
+    deletion_confirmation_failed
+  end
+
+  def clear_deletion_confirmation
+    AccountDeletionConfirmation.clear(session.delete(AccountDeletionConfirmation::SESSION_KEY))
+  end
+
+  def deletion_confirmation_failed
+    clear_deletion_confirmation
+    redirect_to edit_member_registration_path(anchor: 'delete'), alert: t('devise_views.delete_confirmation_failed')
   end
 
   # Someone already signed in is adding this account to their own, not signing in as someone else.

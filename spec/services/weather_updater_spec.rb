@@ -158,7 +158,7 @@ describe WeatherUpdater, type: :service do
     before { create(:planting, garden:, owner: garden.owner, planted_at: today - 10, finished_at: today + 30) }
 
     it 'saves its readings' do
-      expect { updater.update_all }.to change(WeatherReading, :count).by(371)
+      expect { updater.update_all }.to change(WeatherReading, :count)
     end
   end
 

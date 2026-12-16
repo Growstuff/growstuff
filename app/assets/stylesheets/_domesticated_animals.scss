@@ -1,0 +1,108 @@
+// Let the page show through the jobs section, while each job stays white.
+// Keep these overrides local: gardens and standalone notepads are unchanged.
+.domesticated-animal-show {
+  section#jobs {
+    background: transparent;
+    padding: 0;
+  }
+
+  .notepad {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .notepad-job {
+    background: $white;
+  }
+
+  // The title and profile are one block like the sections beside and below it: the green bar runs edge to edge, and
+  // the profile sits under it with the same padding as a section, with no extra space beneath.
+  .record-panel {
+    padding: 0;
+    overflow: hidden;
+
+    > *:last-child {
+      margin-bottom: 0;
+    }
+
+    > .section-header {
+      margin: 0 0 1rem;
+      border-radius: 0;
+    }
+
+    > .animal-profile {
+      padding: 0 1rem 1rem;
+    }
+  }
+}
+
+// A group of animals, on a shelf like the seed library's: a green bar naming it, over a white board.
+.animal-shelf {
+  margin-bottom: 1.4rem;
+
+  .animal-shelf-bar {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 0.9rem;
+    border-radius: 4px 4px 0 0;
+    background: $green;
+
+    h2 {
+      margin: 0;
+      color: $white;
+      font-size: 1.25rem;
+      font-weight: 400;
+    }
+
+    small {
+      margin-left: 0.6rem;
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+  }
+
+  .animal-shelf-board {
+    padding: 1rem 1rem 0.25rem;
+    border: 1px solid rgba(65, 63, 59, 0.25);
+    border-top: 0;
+    border-radius: 0 0 4px 4px;
+    background: $white;
+    box-shadow: 0 3px 3px -1px rgba(65, 63, 59, 0.2);
+  }
+}
+
+// A member's animals as cards of one size, whatever shape their photos are.
+.animal-card {
+  overflow: hidden;
+
+  .animal-card-photo img {
+    object-fit: cover;
+  }
+
+  .card-body h3 a {
+    text-decoration: none;
+  }
+}
+
+// An animal's photo, or a drawing of its kind of animal, beside its details.
+.animal-profile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  align-items: flex-start;
+
+  .animal-profile-photo {
+    flex: none;
+    width: 14rem;
+    max-width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 6px;
+  }
+
+  .animal-profile-details {
+    flex: 1 1 16rem;
+    min-width: 0;
+  }
+}

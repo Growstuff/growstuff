@@ -49,24 +49,29 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
     day == today - 1 ? t('neighbours.day.yesterday', date:) : date
   end
 
-  # Planned and finished jobs, which have a name of their own and no page.
+  # Planned and finished jobs, which have a name of their own and no page, and animals, which have a name.
   JOB_TYPES = %w(job job_finished).freeze
-  NAMED_TYPES = (JOB_TYPES + %w(garden_layout)).freeze
+  ANIMAL_TYPES = %w(animal_added animal_finished).freeze
+  NAMED_TYPES = (JOB_TYPES + ANIMAL_TYPES + %w(garden_layout)).freeze
+  # Things that happened to a planting, which is what they link to.
+  PLANTING_ABOUT = %w(transplant observation).freeze
 
   GROUP_ORDER = %w(planting seed seed_trade harvest transplant planted_out planting_finished seed_finished
-                   job_finished job garden_layout).freeze
+                   observation job_finished job garden_layout animal_added animal_finished).freeze
 
   # The icon that goes with each kind of thing someone did.
   def group_icon(kind)
     case kind
     when 'planting' then planting_icon
-    when 'seed', 'seed_trade' then seed_icon
+    when 'seed', 'seed_trade', 'seed_packet' then seed_icon
     when 'harvest' then harvest_icon
     when 'transplant', 'planted_out' then growing_icon
-    when 'planting_finished', 'seed_finished', 'job_finished' then finished_icon
+    when 'planting_finished', 'seed_finished', 'job_finished', 'animal_finished' then finished_icon
     when 'job' then icon('fas', 'calendar-days')
     when 'garden_layout' then garden_icon
-    when 'photo' then photo_icon
+    when 'animal_added' then domesticated_animal_icon
+    when 'comment' then comment_icon
+    when 'observation' then icon('fas', 'eye')
     end
   end
 
@@ -80,10 +85,22 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
   end
 
   # What someone did in a day, as [kind, sentence] lines: each group of things,
-  # then each photo group.
+  # then each seed packet they photographed and comment they made. Other
+  # photos are not here, the polaroids say that.
   def entry_lines(entry)
-    entry_groups(entry).map { |kind, garden, items| [kind, group_sentence(kind, garden, items)] } +
-      entry.photo_groups.map { |subject, count, alone| ['photo', photo_group_text(subject, count, alone)] }
+    groups = entry_groups(entry).map { |kind, garden, items| [kind, group_sentence(kind, garden, items)] }
+    groups + packet_lines(entry) + remark_lines(entry)
+  end
+
+  # The record an entry's like button is for: the one thing they did, or the
+  # photos of one thing. Nothing when the entry is about more than one thing,
+  # or the one thing cannot be liked.
+  def entry_likeable(entry)
+    return if entry.packets.any? || entry.remarks.any?
+    return if (entry.others.map(&:record) + entry.photo_subjects).uniq.size > 1
+
+    record = (entry.others.first || entry.photos.first)&.record
+    record if record.respond_to?(:liked_by?)
   end
 
   # "Harvested tomato and basil", "Planted out kale into The Deck".
@@ -138,26 +155,101 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
 
   # Where to get the chunk of the feed after the one on the page.
   def next_feed_path(neighbours)
+    if neighbours.profile?
+      return member_feed_path(neighbours.member, offset: neighbours.next_offset, after: neighbours.feed.last.day.iso8601)
+    end
+
     neighbours_feed_path(scope: neighbours.scope, offset: neighbours.next_offset, after: neighbours.feed.last.day.iso8601)
   end
 
-  # Pictures for an entry, photos first, each linking to the thing it is of
-  # (the planting, rather than the photo) when there is one.
+  # Pictures someone took for an entry, photos first, each linking to the thing
+  # it is of (the planting, rather than the photo) when there is one. Things
+  # with no photo of their own are not here, whatever their crop looks like, and
+  # nor are photos of seed packets, which are shown as packets. A photo is shown
+  # once, whether it is in the entry as a photo or as the best photo of a thing.
+  # An animal that was added with no photo stands in a drawing of its kind.
   def entry_images(entry)
-    photos = entry.photos.map { |item| { url: item.record.thumbnail_url, link: item.subject || item.record } }
-    records = entry.others.map(&:record).select { |record| record.respond_to?(:thumbnail_url) }
-    others = records.map { |record| { url: record.thumbnail_url, link: record } }
-    (photos + others).uniq { |image| image[:url] }.select { |image| image[:url] }.first(PICTURES_SHOWN)
+    photos = entry.photos.map { |item| image_of(item.record, item.subject || item.record) }
+    shown = entry.packets.map { |item| item.record.id } + entry.photos.map { |item| item.record.id }
+    records = entry.others.map(&:record).select { |record| record.respond_to?(:default_photo) && record.default_photo }
+    others = records.reject { |record| shown.include?(record.default_photo.id) }.map { |record| image_of(record, record) }
+    (photos + others + animal_drawings(entry)).uniq { |image| image[:url] }.select { |image| image[:url] }.first(PICTURES_SHOWN)
   end
 
-  # "Photo of a tomato planting", "3 photos of a tomato planting": the item
-  # rather than the photo is the interesting part, so that is what links.
-  def photo_group_text(subject, count, alone)
-    if alone
-      link_to t('neighbours.photos.added', count:), subject_path(subject)
-    else
-      t('neighbours.photos.of_html', count:, subject: link_to(subject_label(subject), subject_path(subject)))
+  # The drawing of its kind for each animal added in an entry that has no photo, as a picture of it.
+  def animal_drawings(entry)
+    animals = entry.others.select { |item| item.type == 'animal_added' }.map(&:record).reject(&:default_photo)
+    animals.uniq.map { |animal| { url: animal_photo_url(animal), link: animal, caption: animal.name } }
+  end
+
+  # What is written under a photo on its polaroid, as if by hand: "carrot seed packet", "lettuce harvest", or the name
+  # of the garden, job or animal. Nothing for a photo that is not of anything.
+  def polaroid_caption(subject)
+    case subject
+    when Planting, Harvest, Seed then t("neighbours.caption.#{subject.class.name.downcase}", crop: subject.crop.name)
+    when Garden, Job, DomesticatedAnimal then subject.name
     end
+  end
+
+  # The crop's photo for each crop in an entry that has a thing with no photo of
+  # its own, as [{ crop:, url: }], one to a crop. These are not the gardener's
+  # pictures, so they are shown apart from #entry_images.
+  def entry_crop_cards(entry)
+    records = entry.others.map(&:record).select { |record| record.respond_to?(:crop) && record.respond_to?(:default_photo) }
+    crops = records.reject(&:default_photo).map(&:crop).uniq
+    crops.filter_map { |crop| { crop:, url: crop.thumbnail_url } if crop.thumbnail_url }.first(PICTURES_SHOWN)
+  end
+
+  # What the comments under an entry need to show: those on its day, and who is writing. The day has
+  # no row until someone comments, so it is asked for by its key.
+  def entry_thread(entry)
+    { commentableType: 'DayUpdate', commentableId: DayUpdate.key(entry.owner.id, entry.day),
+      comments: entry.comments.to_a.map { |comment| comment_json(comment) },
+      member: ({ name: current_member.login_name, avatar: avatar_uri(current_member, 64) } if member_signed_in?),
+      labels: t('neighbours.thread') }
+  end
+
+  REMARK_EXCERPT = 140
+
+  # "Commented on kate's tomato planting: “Lovely and sweet”", for each comment.
+  def remark_lines(entry)
+    entry.remarks.map do |item|
+      comment = item.record
+      thing = comment.commentable
+      what = link_to(commented_on(thing), polymorphic_path(thing, anchor: comment_anchor(comment)))
+      excerpt = truncate(Nokogiri::HTML.fragment(markdown_html(comment.body)).text.squish, length: REMARK_EXCERPT)
+      ['comment', t('neighbours.group.comment_html', what:, excerpt:)]
+    end
+  end
+
+  # Where on the page of what it is on a comment is. A day's comments are in the feed, each with its own
+  # anchor; the others are in a section of the page.
+  def comment_anchor(comment)
+    comment.commentable.is_a?(DayUpdate) ? "comment-#{comment.id}" : 'comments'
+  end
+
+  # Whose thing a comment is on, in a few words: "kate's tomato planting".
+  def commented_on(thing)
+    owner = thing.is_a?(Post) || thing.is_a?(Observation) ? thing.author : thing.owner
+    crop = thing.is_a?(Observation) ? thing.planting&.crop : (thing.crop if thing.respond_to?(:crop))
+    words = { owner: owner.login_name, crop: crop&.name }
+    words[:subject] = thing.subject if thing.is_a?(Post)
+    words[:name] = thing.name if thing.is_a?(Job)
+    words[:date] = l(thing.day, format: '%-d %b') if thing.is_a?(DayUpdate)
+    t("neighbours.comment_on.#{thing.class.name.underscore}", **words)
+  end
+
+  # "Added the front and back of a carrot seed packet", for each seed packet.
+  def packet_lines(entry)
+    entry.packets.group_by(&:subject).map do |seed, items|
+      sides = items.map(&:side).uniq.sort_by { |side| PhotoAssociation::LABELS['Seed'].index(side) }
+      crop = link_to(seed.crop.name, seed_path(seed))
+      ['seed_packet', t('neighbours.group.seed_packet_html', crop:, sides: t("neighbours.packet_sides.#{sides.join('_')}"))]
+    end
+  end
+
+  def image_of(photographed, link)
+    { url: photographed.thumbnail_url, link:, caption: polaroid_caption(link) }
   end
 
   def group_key(item)
@@ -190,7 +282,7 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
   end
 
   def thing_record(item)
-    item.type == 'transplant' ? item.record.planting : item.record
+    PLANTING_ABOUT.include?(item.type) ? item.record.planting : item.record
   end
 
   def thing_name(item)
@@ -202,6 +294,7 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
     record = item.record
     case item.type
     when 'harvest' then harvest_details(record)
+    when 'observation' then observation_kind_label(record.kind).downcase if record.kind
     when 'job' then t('neighbours.group.due', date: l(record.due_date, format: '%-d %b')) if record.due_date
     end
   end
@@ -223,13 +316,5 @@ module NeighboursHelper # rubocop:disable Metrics/ModuleLength
     # No comma before the last one: "basil, rocket and tomato".
     and_word = t('support.array.two_words_connector')
     safe_join([safe_join(links.first(links.size - 1), t('support.array.words_connector')), links.last], and_word)
-  end
-
-  def subject_label(subject)
-    case subject
-    when Garden then t('neighbours.subject.garden', name: subject.name)
-    when Job then t('neighbours.subject.job', name: subject.name)
-    else t("neighbours.subject.#{subject.class.name.downcase}", crop: subject.crop.name)
-    end
   end
 end

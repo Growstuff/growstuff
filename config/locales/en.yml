@@ -1,5 +1,149 @@
 ---
 en:
+  domesticated_animals:
+    prompt:
+      title: Add your pets and animals
+      description: Keep profiles and photos for your pets and animals, and plan their care with jobs.
+      dismiss: Dismiss
+      dismissed: We won't show the pets and animals prompt again. You can still add animals from your profile.
+    title: Animals
+    index:
+      title: "%{member}'s animals"
+      empty: "%{member} has not added any animals yet."
+      empty_own: You have not added any animals yet.
+    singular: Animal
+    add: Add an animal
+    new_heading: Add your loved or otherwise animal(s)
+    edit: Edit animal
+    save: Save animal
+    cancel: Cancel
+    delete: Delete animal
+    confirm_delete: Delete this animal? Its jobs and posts will be kept without the link.
+    form_errors: Please check the animal's details.
+    bio_placeholder: Tell us about them, what is their origin story? How do they patrol your garden?
+    death_details: Extras
+    other_category_label: Something even better than all of those
+    loading: Loading animal form…
+    save_error: Your animal could not be saved. Your details are still here. Please try again.
+    alignment_unrated: Not rated
+    photos: Photos
+    add_photo: Add a photo
+    add_job: Plan a job for this animal
+    jobs_title: Jobs for %{animal}
+    eggs:
+      title: Eggs
+      record: Record eggs
+      modal_title: Record %{animal}'s eggs
+      when: When did it lay them?
+      future: Eggs are for today or earlier, not the future.
+      quantity: How many eggs?
+      cancel: Cancel
+      save: Save eggs
+      recorded: Eggs recorded.
+      not_recorded: "The eggs were not recorded: %{errors}"
+      not_laying: "%{animal} is not marked as laying eggs. Edit the animal to change that."
+      removed: Eggs removed.
+      none: No eggs recorded yet.
+      none_own: You have not recorded any eggs yet.
+      recent_total:
+        one: "%{count} egg in the last 30 days"
+        other: "%{count} eggs in the last 30 days"
+      latest: Latest eggs
+      date: Date
+      count: Eggs
+      delete: Remove
+      confirm: Remove these eggs?
+    weight:
+      title: Weight
+      record: Record weight
+      modal_title: Record %{animal}'s weight
+      when: When did you weigh them?
+      future: Weights are for today or earlier, not the future.
+      quantity: Weight
+      unit: Unit
+      cancel: Cancel
+      save: Save weight
+      recorded: Weight recorded.
+      not_recorded: "The weight was not recorded: %{errors}"
+      removed: Weight removed.
+      none: No weights recorded yet.
+      none_own: You have not recorded a weight yet.
+      latest: Latest weights
+      date: Date
+      delete: Remove
+      confirm: Remove this weight?
+      chart_label: "%{animal}'s weight over time, in %{unit}"
+    jobs_note: Jobs added here are linked to %{animal}.
+    fields:
+      name: Name
+      species: Species
+      breed: Breed
+      category: Category
+      description: Bio
+      date_of_birth: Date of birth
+      date_of_death: Date of death
+      biological_sex: Biological sex
+      alignment: Alignment
+      meat_animal: Meat animal
+      dairy_animal: Dairy animal
+      fibre_animal: Fibre animal
+      lays_eggs: Lays eggs
+      lays_eggs_none: No
+      uses: Kept for
+      kept_for: Also kept for
+    uses:
+      meat: meat
+      dairy: dairy
+      eggs: eggs
+      fibre: fibre
+    help:
+      kept_for: In your own words, for example catching mice or pulling a cart.
+      fibre_animal: "Kept for what it grows: wool from sheep, fleece from alpacas and llamas, mohair from goats or angora from rabbits."
+    alignments:
+      lawful_good: Lawful Good
+      neutral_good: Neutral Good
+      chaotic_good: Chaotic Good
+      lawful_neutral: Lawful Neutral
+      true_neutral: True Neutral
+      chaotic_neutral: Chaotic Neutral
+      lawful_evil: Lawful Evil
+      neutral_evil: Neutral Evil
+      chaotic_evil: Chaotic Evil
+    group_count:
+      one: "%{count} animal"
+      other: "%{count} animals"
+    groups:
+      birds: Birds
+      farm_animals: Farm animals
+      companion_and_working_animals: Companion and working animals
+      other: Other
+    categories:
+      dog: Dog
+      cat: Cat
+      chicken: Chicken
+      turkey: Turkey
+      duck: Duck
+      goose: Goose
+      guinea_pig: Guinea pig
+      sheep: Sheep
+      horse: Horse
+      goat: Goat
+      pig: Pig
+      cattle: Cattle
+      rabbit: Rabbit
+      donkey: Donkey
+      alpaca: Alpaca
+      llama: Llama
+      quail: Quail
+      guinea_fowl: Guinea fowl
+      pigeon: Pigeon
+      ferret: Ferret
+      other: Other
+    sexes:
+      female: Female
+      male: Male
+      intersex: Intersex
+      unknown: Unknown
   likes:
     description_html: '%{member} liked %{item}'
   shared:
@@ -10,6 +154,7 @@ en:
       examples: 'For instance, *italic*, **bold**, or a link [like this](http://to.some.site.com/).'
       crop_links: 'Quick crop links: [sweet potato](crop).'
       member_links: 'Quick member links: @Username or [Username](member).'
+      animal_links: 'Animal links: [name](animal:123), using the ID from the animal page address.'
     record_parent:
       growing_in_html: growing in %{garden}
     signin_signup:
@@ -31,6 +176,8 @@ en:
   activerecord:
     errors:
       messages:
+        before_birth: cannot be before the date of birth
+        in_the_future: cannot be in the future
         bed_position_incomplete: must have both a column and a row, or neither
         bed_position_off_grid: would put this plant outside the bed
         calculate_crop_failed: failed to calculate crop
@@ -83,6 +230,12 @@ en:
               url_format: must start with http:// or https://
             website_url:
               url_format: must start with http:// or https://
+        message:
+          attributes:
+            base:
+              blocked: You cannot send a message to a member who has blocked you.
+            sender:
+              not_in_conversation: is not in this conversation
         seed:
           attributes:
             gmo:
@@ -228,6 +381,7 @@ en:
     features:
       member_not_found: Member not found. Enter an existing username.
       descriptions:
+        domesticated_animals: Animal profiles, photos, and links from jobs, posts and comments.
         enable_harvest_reminders: Sends the weekly harvest reminder emails to members who want them.
         enable_planting_reminders: Sends the weekly planting reminder emails to members who want them.
         garden_stall: A page where members offer spare seedlings and seeds to friends. Switch on once all the parts are deployed.
@@ -248,6 +402,7 @@ en:
         switch_on: Switch on
         title: Features
       names:
+        domesticated_animals: Domesticated animals
         enable_harvest_reminders: Harvest reminders
         enable_planting_reminders: Planting reminders
         garden_stall: Garden stall
@@ -490,24 +645,26 @@ en:
     title: Community Gardens on Growstuff
   conversations:
     index:
-      boxes:
-        inbox: Inbox
-        sent: Sent
-        trash: Trash
-      breadcrumb_conversations: Conversations
-      delete: Delete
-      restore: Restore
-      select_for_deletion: Select for deletion
-      time_ago: "%{time} ago"
-      title: Inbox
-    show:
+      breadcrumb_conversations: Private messages
+      title: Private messages
+    labels:
       about: About
-      breadcrumb_conversations: Conversations
-      participants: Participants
-      reply_publicly: Reply
-      send_private_message: Send private message
-      private_reply_hint: This message is private to the participants listed above. It will not appear on the public topic.
-      sent_on: "on %{date}"
+      back: Back to messages
+      choose: Choose a conversation to read it.
+      delete: Move to trash
+      empty: You have no private messages.
+      empty_trash: Nothing in the trash.
+      error: We couldn't do that. Please try again.
+      markdown: You can use Markdown.
+      messages: Messages
+      more: Show more
+      placeholder: Write a reply
+      reply_label: Your reply
+      reply_publicly: Reply publicly
+      restore: Move back to messages
+      send: Send
+      trash: Trash
+      unread: Unread
   crop_companions:
     created: Companion was successfully created.
     deleted: Companion was successfully destroyed.
@@ -2032,6 +2189,8 @@ en:
     harvesting_now: harvesting now
     weeks_until_finished: "%{number} weeks"
     weeks_until_harvest: "%{number} weeks until harvest"
+  day_updates:
+    string: "%{owner}'s update for %{date}"
   devise_views:
     resend_confirmation: Resend confirmation instructions
     confirmation_help: Enter either your login name or your email address to resend the confirmation email.
@@ -2054,12 +2213,23 @@ en:
     missing_unlock: Didn't receive unlock instructions?
     continue_with: Continue with %{provider}
     delete_help: Delete your account from %{site_name}.
-    delete_password: Password required to delete
+    delete_password: Current password
+    delete_password_incorrect: Incorrect password
+    delete_account_button: Delete my account
+    delete_confirm_with: Confirm with %{provider}
+    delete_oauth_help: Confirm your identity with a connected sign-in method, then click Delete my account. Confirming your identity does not delete your account.
+    delete_providers:
+      bluesky: Bluesky
+      mastodon: Mastodon / Fedi
+      github: GitHub
+    delete_confirmed: Your identity is confirmed for 10 minutes. Click Delete my account to finish deleting your account.
+    delete_confirmation_failed: We could not confirm your identity. Sign in with an account already connected to this member and try again. Your account has not been deleted.
+    delete_confirmation_required: Enter your current password or confirm with a connected sign-in method. Confirmations expire after 10 minutes and can only be used once. Your account has not been deleted.
     delete: Delete
     save: Save
     reconfirm_email: If you change your email address you will have to reconfirm.
     show_email: Show email publicly on your profile page.
-    notification_email: Receive emailed copies of Inbox notifications (eg. private messages).
+    notification_email: Receive emails about private messages, comments, mentions and new followers.
     planting_reminders: Receive regular reminders to track your planting and harvesting.
     harvest_reminders: Receive regular reminders of upcoming harvests.
     join_site: Join %{site_name}
@@ -2179,8 +2349,8 @@ en:
       gardens: Gardens
       harvest: Harvest
       harvests: Harvests
-      inbox: Inbox
-      inbox_unread: Inbox (%{unread_count})
+      inbox: Private messages
+      inbox_unread: Private messages (%{unread_count})
       jobs: Jobs
       plantings: Plantings
       posts: Posts
@@ -2214,7 +2384,8 @@ en:
       harvests: Harvests
       help_and_community: Help and community
       how_it_works: How Growstuff works
-      inbox: Inbox
+      inbox: Private messages
+      my_animals: My animals
       my_garden: My garden
       my_harvests: My harvests
       my_jobs: My jobs
@@ -2263,6 +2434,9 @@ en:
       alt: "Avatar of %{name}"
     bio:
       heading: "All about %{name}"
+    feed:
+      posts_title: Recent posts by %{name}
+      title: Recent activity from %{name}
     finish_signup:
       agree_to_tos_html: "I agree to the %{tos_link}"
       continue: Continue
@@ -2339,6 +2513,9 @@ en:
     signup:
       error: Failed to complete signup
     stats:
+      animals:
+        one: "%{count} animal"
+        other: "%{count} animals"
       followers:
         one: "%{count} follower"
         other: "%{count} followers"
@@ -2360,7 +2537,7 @@ en:
       to: To
       type_your_message: Type your message here
     new:
-      breadcrumb_messages: Messages
+      breadcrumb_messages: Private messages
       title: "Send a message to %{recipient}"
     auth_already_linked: That account is already connected to another Growstuff member.
     auth_failed: Authentication failed.
@@ -2392,25 +2569,38 @@ en:
     audience:
       all:
         feed: Following, near you and further out
-        posts: From people you follow and further out
+        posts: From you, people you follow and further out
       anywhere:
         feed: Gardeners around the world
-        posts: From gardeners around the world
+        posts: From you and gardeners around the world
       following:
         feed: People you follow
-        posts: From people you follow
+        posts: From you and people you follow
       following_and_near:
         feed: People you follow and gardeners near you
-        posts: From people you follow and near you
+        posts: From you, people you follow and near you
       me:
         feed: Just you
         posts: From you
       near:
         feed: Gardeners near you
-        posts: From gardeners near you
+        posts: From you and gardeners near you
       region:
         feed: Gardeners within 150 km
-        posts: From gardeners within 150 km
+        posts: From you and gardeners within 150 km
+    caption:
+      harvest: "%{crop} harvest"
+      planting: "%{crop} planting"
+      seed: "%{crop} seed packet"
+    comment_on:
+      day_update: "%{owner}'s update for %{date}"
+      harvest: "%{owner}'s %{crop} harvest"
+      job: "%{owner}'s job, %{name}"
+      observation: "%{owner}'s note on a %{crop} planting"
+      photo: "%{owner}'s photo"
+      planting: "%{owner}'s %{crop} planting"
+      post: "%{owner}'s post, %{subject}"
+      seed: "%{owner}'s %{crop} seeds"
     day:
       from: from %{time}
       today: Today · %{date}
@@ -2424,6 +2614,13 @@ en:
       empty: Nothing to show yet.
       title: Latest from your friends and neighbours
     group:
+      animal_added_html:
+        one: Added an animal, %{things}
+        other: Added %{count} animals, %{things}
+      animal_finished_html:
+        one: Said goodbye to %{things}
+        other: Said goodbye to %{count} animals, %{things}
+      comment_html: "Commented on %{what}: “%{excerpt}”"
       due: for %{date}
       garden_layout_html: Rearranged the layout of %{things}
       harvest_html: Harvested %{things}
@@ -2433,24 +2630,23 @@ en:
       job_html:
         one: Planned a job, %{things}
         other: Planned %{count} jobs, %{things}
+      observation_html: Observed %{things}
       planted_out_html: Planted out %{things} into %{garden}
       planting_finished_html: Finished growing %{things}
       planting_html: Planted %{things}
       seed_finished_html: Finished with %{things} seeds
       seed_html: Saved %{things} seeds
+      seed_packet_html: Added the %{sides} of a %{crop} seed packet
       seed_trade_html: Has %{things} seeds to trade
       transplant_html: Transplanted %{things} into %{garden}
       weighing: weighing %{weight}
     layout:
       crop: "%{crop} ×%{count}"
       label: "%{garden}: its layout"
-    photos:
-      added:
-        one: Added a photo
-        other: Added %{count} photos
-      of_html:
-        one: Photo of %{subject}
-        other: "%{count} photos of %{subject}"
+    packet_sides:
+      back: back
+      front: front
+      front_back: front and back
     posts:
       activity: Most recent activity
       comments: Comments
@@ -2494,17 +2690,43 @@ en:
         body_html: This page is new and we'd love you to try it out. %{link} and tell us what works, what doesn't, and what you'd like to see.
         feedback_link: Send us your feedback
         title: Welcome to your friends and neighbours feed
-    subject:
-      garden: the garden %{name}
-      harvest: a %{crop} harvest
-      job: the job %{name}
-      planting: a %{crop} planting
-      seed: "%{crop} seeds"
     suggestions:
       followed_by: Followed by %{people}
       privacy: We only use your city, never your exact location. Press × to stop suggesting someone.
       title: Who to follow
       why: 'Grows the same crops: %{crops}'
+    thread:
+      earlier: View earlier comments
+      error: Your comment could not be posted.
+      placeholder: Write a comment
+      post: Post
+  notifications:
+    and_others:
+      one: "%{names} and %{count} other"
+      other: "%{names} and %{count} others"
+    bell:
+      label: Notifications
+      see_all: See all notifications
+      unread:
+        one: "%{count} unread notification"
+        other: "%{count} unread notifications"
+    email:
+      footer: You get these emails because you asked for emails about comments, mentions and new followers. You can turn them off in your account settings.
+      view: See it on %{sitename}
+    index:
+      empty: Nothing yet. When people comment on your things, mention you or follow you, you will see it here.
+      mark_all_read: Mark all as read
+      messages: Private messages from other members are kept apart from these.
+      title: Notifications
+    someone: Someone
+    text:
+      comment: "%{actors} commented on %{topic}"
+      follow:
+        one: "%{actors} is now following you"
+        other: "%{actors} are now following you"
+      mention: "%{actors} mentioned you in %{topic}"
+    time_ago: "%{time} ago"
+    unread: Unread
   notifier_mailer:
     crop_request:
       approve_or_reject: approve or reject this request
@@ -2530,6 +2752,11 @@ en:
       subject: Upcoming harvests in your garden - %{sitename}
       unsubscribe: Unsubscribe from harvest reminders
       unsubscribe_prompt: Don't want to get these emails any more?
+    new_message:
+      footer: You get these emails because you asked for emails about messages. You can turn them off in your account settings.
+      intro: "%{sender} sent you a message on %{sitename}."
+      reply: Read and reply
+      subject: "New message from %{sender}: %{subject}"
     outlook:
       expected_weather: If the next two weeks are like last year's, expect %{figures}.
       heading: Your garden right now
@@ -3210,21 +3437,14 @@ en:
         <h2>Forthcoming features</h2>
         <h3>Where can I see what features are planned?</h3>
         <p>
-        Our software developers use a tracking tool called Pivotal Tracker, and you can see ours at
-        <a href="http://tracker.growstuff.org">http://tracker.growstuff.org/</a>. This tells you what features we are
+        Our software developers use GitHub Issues, and you can see our issues at
+        <a href="https://github.com/Growstuff/growstuff/issues">https://github.com/Growstuff/growstuff/issues</a>. This tells you what features we are
         currently working on and plan to work on soon.
         </p>
-        <p>Pivotal Tracker's interface shows three columns of information:</p>
-        <ul>
-        <li>the "Current" section shows the features (called "stories") that we're working on at the moment</li>
-        <li>"Backlog" shows you stories that we're planning to work on in the nearish future</li>
-        <li>
-        "Icebox" contains stories that we've identified as things we'd like to do, but which don't have a timeframe set yet.
-        </li>
-        </ul>
+        <p>Browse open and closed issues, and use labels to find features and bug reports that interest you.</p>
         <h3>Where can I suggest a feature I'd like to see?</h3>
         <p>
-        We suggest checking the <a href="http://tracker.growstuff.org/">tracker</a> first (see above) to see if it's something
+        We suggest checking <a href="https://github.com/Growstuff/growstuff/issues">GitHub Issues</a> first (see above) to see if it's something
         we're already planning or talking about. Once you've done that, if it's not already planned or you have some other
         comments to make, you can post your suggestion in the <a href="/forums/growstuff-feedback-support">Feedback &amp;
         Support forum</a>.
@@ -3270,7 +3490,7 @@ en:
         <h3>How can I get involved as a coder?</h3>
         <p>
         Start by checking out our <a href="https://github.com/Growstuff/growstuff/wiki/">wiki</a>, code on
-        <a href="http://github.com/Growstuff/growstuff">GitHub</a>, and <a href="http://tracker.growstuff.org">tracker</a> to
+        <a href="http://github.com/Growstuff/growstuff">GitHub</a>, and <a href="https://github.com/Growstuff/growstuff/issues">GitHub Issues</a> to
         get an idea of how we work.
         </p>
         <p>
@@ -3282,7 +3502,7 @@ en:
         Sure! We love to mentor new coders, people who haven't coded in a while, or people who are just learning our platform
         (Ruby on Rails) for the first time. We work by pair programming, and can get you started on easy stories, starting
         with something as simple as fixing a typo or HTML tag (check the "easy" tag in our
-        <a href="http://tracker.growstuff.org">tracker</a> for some examples).
+        <a href="https://github.com/Growstuff/growstuff/issues">GitHub Issues</a> for some examples).
         </p>
         <h3>How can I help spread the word about Growstuff?</h3>
         <p>
@@ -3674,6 +3894,7 @@ en:
       germination: Germination
       other: Other
       wilting: Wilting
+    string: "%{kind} on %{planting}"
     wind:
       from: from the %{direction}
       gusts: Gusts up to %{speed} km/h
@@ -3743,6 +3964,7 @@ en:
       delete_confirm: Delete this photo from Growstuff altogether? It is taken off everything it is attached to. It stays on its original hosting service.
       refresh: Refresh photo data from Flickr
       unlink:
+        domesticated_animal: "Remove from the animal: %{name}"
         crop: "Remove from the crop: %{name}"
         garden: "Remove from the garden: %{name}"
         harvest: "Remove from the harvest: %{name}"
@@ -3827,6 +4049,9 @@ en:
       taken: Taken %{date}
       thing_by: A %{thing} by %{owner}
     shows:
+      domesticated_animal:
+        by: Animal of %{owner}
+        kind: Animal
       crop:
         about: Curious how to grow it? See when to plant, who else grows it near you, and what they harvest.
         go: Explore %{crop}

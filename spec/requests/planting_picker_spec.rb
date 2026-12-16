@@ -16,7 +16,7 @@ describe 'Planting picker' do
 
     it { expect(response).to have_http_status(:ok) }
     it { expect(body.pluck('id')).to eq [planting.id] }
-    it { expect(body.first['crop']).to eq('id' => planting.crop_id, 'name' => planting.crop_name) }
+    it { expect(body.first['crop']).to eq('id' => planting.crop_id, 'name' => planting.crop_name, 'ancestor_ids' => planting.crop.self_and_ancestor_ids) }
   end
 
   context 'when signed out' do

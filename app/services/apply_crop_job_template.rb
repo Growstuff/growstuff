@@ -33,7 +33,7 @@ class ApplyCropJobTemplate
   end
 
   def create_job(entry)
-    Job.create!(name: entry.step.name, due_date: entry.date, owner: @planting.owner, garden: @planting.garden,
+    Job.create!(name: entry.step.name, due_date: entry.date, owner: @planting.owner,
                 jobbable: @planting, crop_job_step: entry.step)
   end
 end

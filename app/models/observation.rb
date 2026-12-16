@@ -2,6 +2,8 @@
 
 # Something a grower noticed about a planting, and when: it flowered, it wilted, a disease turned up.
 class Observation < ApplicationRecord
+  include Commentable
+
   KINDS = %w(germination disease_observed flowering fruiting wilting).freeze
   # The kinds that are trouble, to be picked out on the timeline.
   PROBLEM_KINDS = %w(disease_observed wilting).freeze
@@ -21,4 +23,11 @@ class Observation < ApplicationRecord
   def problem?
     PROBLEM_KINDS.include?(kind)
   end
+
+  # "Flowering on a tomato planting", for what a comment on it says it is on.
+  def subject
+    I18n.t('observations.string', kind: I18n.t("observations.kinds.#{kind || 'other'}"), planting:)
+  end
+
+  alias to_s subject
 end

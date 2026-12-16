@@ -97,38 +97,50 @@ describe Post do
   context "notifications" do
     let(:member2) { create(:member) }
 
-    it "sends a notification when a member is mentioned using @-syntax" do
+    it "notifies a member mentioned using @-syntax" do
       expect do
         create(:post, author: member, body: "Hey @#{member2}")
-      end.to change(Notification, :count).by(1)
+      end.to change { member2.notifications.count }.by(1)
     end
 
-    it "sends a notification when a member is mentioned using [](member) syntax" do
+    it "notifies a member mentioned using [](member) syntax" do
       expect do
         create(:post, author: member, body: "Hey [#{member2}](member)")
-      end.to change(Notification, :count).by(1)
+      end.to change { member2.notifications.count }.by(1)
     end
 
-    it "sets the notification field" do
-      p = create(:post, author: member, body: "Hey @#{member2}")
-      n = Notification.first
-      n.sender.should eq member
-      n.recipient.should eq member2
-      n.subject.should match(/mentioned you in their post/)
-      n.body.should eq p.body
+    it "says who mentioned them" do
+      create(:post, author: member, body: "Hey @#{member2}")
+      expect(member2.notifications.first.actor).to eq member
     end
 
-    it "sends notifications to all members mentioned" do
+    it "is about the post" do
+      post = create(:post, author: member, body: "Hey @#{member2}")
+      expect(member2.notifications.first.event.record).to eq post
+    end
+
+    it "is a mention" do
+      create(:post, author: member, body: "Hey @#{member2}")
+      expect(member2.notifications.first.kind).to eq 'mention'
+    end
+
+    it "notifies all members mentioned" do
       member3 = create(:member)
       expect do
         create(:post, author: member, body: "Hey @#{member2} & @#{member3}")
-      end.to change(Notification, :count).by(2)
+      end.to change(Noticed::Notification, :count).by(2)
     end
 
-    it "doesn't send notifications if you mention yourself" do
+    it "doesn't notify you if you mention yourself" do
       expect do
         create(:post, author: member, body: "@#{member}")
-      end.not_to change(Notification, :count)
+      end.not_to change(Noticed::Notification, :count)
+    end
+
+    it "does not start a private message" do
+      expect do
+        create(:post, author: member, body: "Hey @#{member2}")
+      end.not_to change(Message, :count)
     end
   end
 
@@ -319,13 +331,13 @@ describe Post do
     it 'does not notify mentioned members' do
       mentioned = create(:member)
       create(:post, author: member, draft: true, body: "hello @#{mentioned.login_name}")
-      expect(Notification.where(recipient: mentioned)).to be_empty
+      expect(mentioned.notifications).to be_empty
     end
 
     it 'notifies mentioned members once it is published' do
       mentioned = create(:member)
       create(:post, author: member, draft: true, body: "hello @#{mentioned.login_name}").update!(draft: false)
-      expect(Notification.where(recipient: mentioned).count).to eq 1
+      expect(mentioned.notifications.count).to eq 1
     end
   end
 

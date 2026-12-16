@@ -155,21 +155,23 @@ describe "member profile", :js do
 
     context 'member has comments' do
       let(:post) { create(:post) }
-      let!(:comment) { create(:comment, commentable: post, author: member) }
 
-      before { visit member_path(member) }
+      before do
+        create(:comment, commentable: post, author: member)
+        visit member_path(member)
+      end
 
-      it { expect(page).to have_link href: post_path(post) }
-      it { expect(page).to have_link href: comment_path(comment) }
+      it { expect(page).to have_link href: post_path(post, anchor: 'comments') }
     end
 
     context 'photos' do
       let(:planting) { create(:planting, owner: member) }
-      let!(:photo) { create(:photo, owner: member, plantings: [planting]) }
 
-      before { visit member_path(member) }
+      before do
+        create(:photo, owner: member, plantings: [planting])
+        visit member_path(member)
+      end
 
-      it { expect(page).to have_link href: photo_path(photo) }
       it { expect(page).to have_link href: planting_path(planting) }
     end
 

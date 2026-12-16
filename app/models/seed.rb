@@ -6,6 +6,7 @@ class Seed < ApplicationRecord
   include Finishable
   include Ownable
   include Jobbable
+  include Commentable
 
   friendly_id :seed_slug, use: %i(slugged finders)
 
@@ -220,6 +221,15 @@ class Seed < ApplicationRecord
 
   def to_s
     I18n.t('seeds.string', crop: crop.name, owner:)
+  end
+
+  # What a comment on it says it is on, and who to tell.
+  def subject
+    to_s
+  end
+
+  def author
+    owner
   end
 
   def self.homepage_records(limit)

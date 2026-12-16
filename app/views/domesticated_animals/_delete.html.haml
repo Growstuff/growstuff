@@ -1,0 +1,4 @@
+-# Deleting an animal, after asking first.
+.d-flex.justify-content-end.mt-3
+  = button_to t('domesticated_animals.delete'), animal, method: :delete,
+    class: 'btn btn-outline-danger', data: { confirm: t('domesticated_animals.confirm_delete') }

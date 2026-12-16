@@ -6,6 +6,7 @@ class Harvest < ApplicationRecord
   include PhotoCapable
   include Ownable
   include Likeable
+  include Commentable
 
   attr_accessor :overall_rating
 
@@ -48,7 +49,6 @@ class Harvest < ApplicationRecord
   belongs_to :crop, counter_cache: true
   belongs_to :plant_part, counter_cache: true
   belongs_to :planting, optional: true, counter_cache: true
-  has_many :comments, as: :commentable, dependent: :destroy
 
   ##
   ## Scopes

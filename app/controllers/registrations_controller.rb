@@ -2,6 +2,7 @@
 
 class RegistrationsController < Devise::RegistrationsController
   respond_to :json
+  helper_method :account_deletion_confirmed?
 
   prepend_before_action :check_captcha, only: [:create] # Change this to be any actions you want to protect with recaptcha.
 
@@ -63,16 +64,28 @@ class RegistrationsController < Devise::RegistrationsController
   end
 
   def destroy
-    if @member.valid_password?(params.require(:member)[:current_password])
+    token = session.delete(AccountDeletionConfirmation::SESSION_KEY)
+    confirmed = AccountDeletionConfirmation.consume?(@member, token)
+    AccountDeletionConfirmation.clear(token)
+
+    if confirmed || @member.valid_password?(params.dig(:member, :current_password))
       @member.discard
       redirect_to root_path
     else
-      @member.errors.add(:current_password, 'Incorrect password')
+      if token.blank? && @member.usable_password?
+        @member.errors.add(:current_password, t('devise_views.delete_password_incorrect'))
+      else
+        @member.errors.add(:base, t('devise_views.delete_confirmation_required'))
+      end
       render "edit"
     end
   end
 
   private
+
+  def account_deletion_confirmed?
+    AccountDeletionConfirmation.fresh_for(current_member, session[AccountDeletionConfirmation::SESSION_KEY]).exists?
+  end
 
   # The sign up dialog goes to wherever the server would have redirected. A
   # failure is the responder's 422 with the model's `errors`.

@@ -1,0 +1,50 @@
+= bootstrap_form_for(@domesticated_animal) do |f|
+  - if local_assigns[:dialog]
+    = hidden_field_tag :dialog, 'true'
+  = f.alert_message t('domesticated_animals.form_errors')
+  %fieldset.mb-3
+    %legend.form-label.fs-6= t('domesticated_animals.fields.category')
+    .d-flex.flex-wrap.gap-2
+      - DomesticatedAnimal.categories.each_key do |category|
+        - id = "domesticated_animal_category_#{category}"
+        = radio_button_tag 'domesticated_animal[category]', category, @domesticated_animal.category == category, id: id, class: 'btn-check', required: true
+        - label = category == 'other' ? t('domesticated_animals.other_category_label') : t("domesticated_animals.categories.#{category}")
+        = label_tag id, label, class: 'btn btn-outline-primary'
+    - @domesticated_animal.errors.full_messages_for(:category).each do |message|
+      .invalid-feedback.d-block= message
+  = f.text_field :name, required: true, maxlength: 255, label: t('domesticated_animals.fields.name')
+  = f.text_field :species, required: true, maxlength: 255, label: t('domesticated_animals.fields.species')
+  = f.text_field :breed, maxlength: 255, label: t('domesticated_animals.fields.breed')
+  = f.text_area :description, maxlength: 255, label: t('domesticated_animals.fields.description'), placeholder: t('domesticated_animals.bio_placeholder')
+  %fieldset.mb-3.animal-alignment
+    %legend.form-label.fs-6= t('domesticated_animals.fields.alignment')
+    .row.row-cols-3.g-2.mb-2
+      - DomesticatedAnimal.alignments.each_key do |alignment|
+        .col
+          - id = "domesticated_animal_alignment_#{alignment}"
+          = radio_button_tag 'domesticated_animal[alignment]', alignment, @domesticated_animal.alignment == alignment, id: id, class: 'btn-check'
+          = label_tag id, t("domesticated_animals.alignments.#{alignment}"), class: 'btn btn-outline-secondary w-100 h-100'
+    = radio_button_tag 'domesticated_animal[alignment]', '', @domesticated_animal.alignment.blank?, id: 'domesticated_animal_alignment_unrated', class: 'btn-check'
+    = label_tag 'domesticated_animal_alignment_unrated', t('domesticated_animals.alignment_unrated'), class: 'btn btn-outline-secondary btn-sm'
+    - @domesticated_animal.errors.full_messages_for(:alignment).each do |message|
+      .invalid-feedback.d-block= message
+  = f.date_field :date_of_birth, label: t('domesticated_animals.fields.date_of_birth')
+  - sexes = DomesticatedAnimal.biological_sexes.keys.map { |key| [t("domesticated_animals.sexes.#{key}"), key] }
+  = f.select :biological_sex, sexes, include_blank: true, label: t('domesticated_animals.fields.biological_sex')
+  .animal-meat{ hidden: !@domesticated_animal.meat_category?, data: { not_for: DomesticatedAnimal::COMPANION_CATEGORIES.join(' ') } }
+    = f.check_box :meat_animal, label: t('domesticated_animals.fields.meat_animal')
+  .animal-dairy{ hidden: !@domesticated_animal.dairy_category?, data: { only_for: DomesticatedAnimal::DAIRY_CATEGORIES.join(' ') } }
+    = f.check_box :dairy_animal, label: t('domesticated_animals.fields.dairy_animal')
+  .animal-eggs{ hidden: !@domesticated_animal.egg_category?, data: { only_for: DomesticatedAnimal::EGG_CATEGORIES.join(' '), checked_by_default: true } }
+    = f.check_box :lays_eggs, label: t('domesticated_animals.fields.lays_eggs')
+  .animal-fibre{ hidden: !@domesticated_animal.fibre_category?, data: { only_for: DomesticatedAnimal::FIBRE_CATEGORIES.join(' ') } }
+    = f.check_box :fibre_animal, label: t('domesticated_animals.fields.fibre_animal'), aria: { describedby: 'domesticated_animal_fibre_animal_help' }
+    .form-text.mb-3#domesticated_animal_fibre_animal_help= t('domesticated_animals.help.fibre_animal')
+  = f.text_field :kept_for, label: t('domesticated_animals.fields.kept_for'), help: t('domesticated_animals.help.kept_for'), maxlength: 255
+  %details.animal-advanced-options{ open: @domesticated_animal.date_of_death.present? || @domesticated_animal.errors[:date_of_death].any? }
+    %summary.mb-3= t('domesticated_animals.death_details')
+    = f.date_field :date_of_death, label: t('domesticated_animals.fields.date_of_death')
+  .d-flex.justify-content-between.mt-3
+    - cancel_path = @domesticated_animal.persisted? ? @domesticated_animal : current_member
+    = link_to t('domesticated_animals.cancel'), cancel_path, class: 'btn btn-secondary', data: { animal_dialog_cancel: local_assigns[:dialog] }
+    = f.submit t('domesticated_animals.save'), class: 'btn btn-primary'

@@ -1,0 +1,30 @@
+-# The animal's eggs: how many in the last month, the latest days, and for its owner a button to record more.
+- eggs = animal.eggs.chronological.to_a
+- recent = eggs.select { |egg| egg.laid_on >= 30.days.ago.to_date }.sum(&:quantity)
+%section#eggs
+  .section-header
+    %h2= t('domesticated_animals.eggs.title')
+    - if animal.lays_eggs? && can?(:create, AnimalEgg.new(domesticated_animal: animal))
+      = react_component 'AnimalEggsDialog', egg_dialog_props(animal)
+  - if eggs.empty?
+    %p= can?(:update, animal) ? t('domesticated_animals.eggs.none_own') : t('domesticated_animals.eggs.none')
+  - else
+    %p= t('domesticated_animals.eggs.recent_total', count: recent)
+    %table.table.table-sm.animal-egg-table
+      %caption= t('domesticated_animals.eggs.latest')
+      %thead
+        %tr
+          %th{ scope: 'col' }= t('domesticated_animals.eggs.date')
+          %th{ scope: 'col' }= t('domesticated_animals.eggs.count')
+          - if can?(:update, animal)
+            %th
+      %tbody
+        - eggs.last(10).reverse_each do |egg|
+          %tr
+            %td= l(egg.laid_on)
+            %td= egg.quantity
+            - if can?(:destroy, egg)
+              %td.text-end
+                = button_to t('domesticated_animals.eggs.delete'), domesticated_animal_egg_path(animal, egg),
+                            method: :delete, class: 'btn btn-sm btn-outline-danger',
+                            data: { confirm: t('domesticated_animals.eggs.confirm') }

@@ -1,11 +1,16 @@
 import {render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import {describe, expect, it, vi} from 'vitest';
+import {beforeEach, describe, expect, it, vi} from 'vitest';
 
 import PlantingPicker from './PlantingPicker';
 
 vi.mock('./CropPicker', () => ({
-  default: ({onChoose}) => <button type="button" onClick={() => onChoose({id: 9, name: 'Kale'})}>Choose Kale</button>,
+  default: ({onChoose}) => (
+    <>
+      <button type="button" onClick={() => onChoose({id: 9, name: 'Kale'})}>Choose Kale</button>
+      <button type="button" onClick={() => onChoose({id: 5, name: 'Tomato'})}>Choose Tomato</button>
+    </>
+  ),
 }));
 
 vi.mock('./RecordHarvestModal', () => ({
@@ -49,7 +54,7 @@ describe('PlantingPicker', () => {
 
   it('lists the plantings', async () => {
     await open('harvest');
-    expect(screen.getAllByRole('button', {name: /Tomato|Kale/})).toHaveLength(2);
+    expect(screen.getAllByRole('button', {name: /^(Tomato|Kale)/})).toHaveLength(2);
   });
 
   it('shows the garden', async () => {
@@ -61,6 +66,18 @@ describe('PlantingPicker', () => {
   it('offers something else when harvesting', async () => {
     await open('harvest');
     expect(screen.getByRole('button', {name: 'Something else'})).toBeInTheDocument();
+  });
+
+  it('lets you search for the crop that was harvested', async () => {
+    await open('harvest');
+    await userEvent.click(screen.getByRole('button', {name: 'Choose Kale'}));
+    expect(screen.getByRole('dialog', {name: 'Harvest Kale'})).toBeInTheDocument();
+  });
+
+  it('does not offer a crop search when saving seeds from a plant', async () => {
+    await open('seeds');
+    await userEvent.click(screen.getByRole('button', {name: 'Seeds I saved from my plants'}));
+    expect(screen.queryByRole('button', {name: 'Choose Kale'})).not.toBeInTheDocument();
   });
 
   it('stays in the dialog for a crop that is not in the list', async () => {
@@ -101,7 +118,7 @@ describe('PlantingPicker', () => {
 
   it('opens the harvest dialog for the chosen planting', async () => {
     await open('harvest');
-    await userEvent.click(screen.getByRole('button', {name: /Kale/}));
+    await userEvent.click(screen.getByRole('button', {name: /^Kale/}));
     expect(screen.getByRole('dialog', {name: 'Harvest Kale'})).toBeInTheDocument();
   });
 
@@ -116,6 +133,51 @@ describe('PlantingPicker', () => {
     await open('harvest');
     await userEvent.click(screen.getByRole('button', {name: 'Cancel'}));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  describe('when the crop searched for has plantings', () => {
+    const growing = [
+      {id: 1, crop: {id: 9, name: 'Kale', ancestor_ids: [9]}},
+      {id: 2, crop: {id: 20, name: 'Red Russian kale', ancestor_ids: [20, 9]}},
+      {id: 3, crop: {id: 5, name: 'Tomato', ancestor_ids: [5]}},
+    ];
+
+    beforeEach(async () => {
+      await open('harvest', growing);
+      await userEvent.click(screen.getByRole('button', {name: 'Choose Kale'}));
+    });
+
+    it('asks which of the plantings', () => {
+      expect(screen.getByRole('dialog', {name: 'Which Kale did you harvest?'})).toBeInTheDocument();
+    });
+
+    it('lists the plantings of the crop and of its varieties', () => {
+      expect(screen.getAllByRole('button', {name: /^(Kale|Red Russian kale)/})).toHaveLength(2);
+    });
+
+    it('leaves out plantings of other crops', () => {
+      expect(screen.queryByRole('button', {name: /^Tomato/})).not.toBeInTheDocument();
+    });
+
+    it('opens the harvest dialog for the chosen planting', async () => {
+      await userEvent.click(screen.getByRole('button', {name: /^Red Russian kale/}));
+      expect(screen.getByRole('dialog', {name: 'Harvest Red Russian kale'})).toBeInTheDocument();
+    });
+
+    it('harvests the crop itself when none of them is right', async () => {
+      await userEvent.click(screen.getByRole('button', {name: 'None of these'}));
+      expect(screen.getByRole('dialog', {name: 'Harvest Kale'})).toBeInTheDocument();
+    });
+
+    it('changes to another crop without going back', async () => {
+      await userEvent.click(screen.getByRole('button', {name: 'Choose Tomato'}));
+      expect(screen.getByRole('dialog', {name: 'Which Tomato did you harvest?'})).toBeInTheDocument();
+    });
+
+    it('goes back to the first step', async () => {
+      await userEvent.click(screen.getByRole('button', {name: 'Back'}));
+      expect(screen.getByRole('dialog', {name: 'What did you harvest?'})).toBeInTheDocument();
+    });
   });
 
   describe('with nothing growing', () => {

@@ -1,12 +1,13 @@
 # frozen_string_literal: true
 
 # A member's jobs, ready to show as a notepad: on their jobs page, or, with a
-# garden, just their jobs for that garden, on the garden's page. With no member,
-# a garden's jobs from everyone, for a visitor who is only looking.
+# garden or animal, just the jobs for it. With no member, the scoped jobs are
+# shown to a visitor who is only looking.
 class JobsNotepad
-  def initialize(member, garden: nil, pinned: [])
+  def initialize(member, garden: nil, animal: nil, pinned: [])
     @member = member
     @garden = garden
+    @animal = animal
     @pinned = pinned
   end
 
@@ -29,7 +30,9 @@ class JobsNotepad
   end
 
   def scope
-    if @garden
+    if @animal
+      @animal.jobs
+    elsif @garden
       Job.for_garden(@garden)
     elsif @member
       Job.for_member(@member)

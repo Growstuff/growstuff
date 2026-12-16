@@ -3,10 +3,11 @@
 require 'rails_helper'
 
 describe JobsNotepad do
-  subject(:notepad) { described_class.new(member, garden:, pinned:) }
+  subject(:notepad) { described_class.new(member, garden:, animal:, pinned:) }
 
   let(:member) { create(:member) }
   let(:garden) { nil }
+  let(:animal) { nil }
   let(:pinned) { [] }
   let(:berries) { create(:garden, owner: member) }
   let!(:in_berries) { create(:job, owner: member, garden: berries, name: 'Net the berries', due_date: Time.zone.today) }
@@ -48,6 +49,26 @@ describe JobsNotepad do
       other_garden = create(:garden, owner: member)
       create(:job, owner: member, garden: other_garden, name: 'Water the plot', due_date: Time.zone.today)
       expect(names).to eq ['Net the berries']
+    end
+  end
+
+  context 'with an animal', flipper: :domesticated_animals do
+    let(:animal) { create(:domesticated_animal, owner: member) }
+    let(:animal_job) { create(:job, owner: member, jobbable: animal, name: 'Feed the hens') }
+
+    it 'includes only jobs for the animal' do
+      animal_job
+      expect(names).to eq [animal_job.name]
+    end
+
+    it 'includes completed jobs' do
+      animal_job.update!(finished: true)
+      expect(notepad.groups.find { |group| group.key == :done }.jobs).to eq [animal_job]
+    end
+
+    it 'counts only completed jobs for the animal' do
+      elsewhere.update!(finished: true)
+      expect(notepad.done_this_week).to eq 0
     end
   end
 

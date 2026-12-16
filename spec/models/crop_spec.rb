@@ -659,6 +659,13 @@ describe Crop do
     let(:sub_variety) { create(:crop, name: 'striped tomato', parent: variety) }
     let(:other_crop) { create(:crop, name: 'carrot') }
 
+    describe '#self_and_ancestor_ids' do
+      before { sub_variety }
+
+      it { expect(sub_variety.self_and_ancestor_ids).to eq [sub_variety.id, variety.id, crop.id] }
+      it { expect(crop.self_and_ancestor_ids).to eq [crop.id] }
+    end
+
     describe '#self_and_descendant_ids' do
       before { sub_variety }
 

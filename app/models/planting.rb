@@ -9,6 +9,7 @@ class Planting < ApplicationRecord
   include PredictHarvest
   include Likeable
   include Jobbable
+  include Commentable
 
   friendly_id :planting_slug, use: %i(slugged finders)
 
@@ -37,7 +38,6 @@ class Planting < ApplicationRecord
   # The gardens it was in before the one it is in now, oldest first.
   has_many :histories, -> { order(:ended_on, :id) }, class_name: 'PlantingHistory', dependent: :destroy, inverse_of: :planting
   has_many :harvests, dependent: :destroy
-  has_many :comments, as: :commentable, dependent: :destroy
   has_many :observations, dependent: :destroy
   # What it went through, from its weather: see PlantingCondition.
   has_many :conditions, class_name: 'PlantingCondition', dependent: :delete_all, inverse_of: :planting
