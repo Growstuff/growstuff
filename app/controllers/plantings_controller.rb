@@ -69,7 +69,9 @@ class PlantingsController < DataController
     # the following are needed to display the form but aren't used
     @crop = Crop.new
     @gardens = @planting.owner.gardens.active.order_by_name
-    render json: PlantingFormSerializer.new(@planting) if request.format.json?
+    return unless request.format.json?
+
+    render json: PlantingFormSerializer.new(@planting).as_json.merge(origin: helpers.planting_origin_form_props(@planting))
   end
 
   def create
@@ -86,7 +88,15 @@ class PlantingsController < DataController
   end
 
   def update
-    @planting.update(planting_params)
+    attributes = planting_params
+    if attributes[:parent_seed_id].present? && attributes[:parent_seed_id].to_s != @planting.parent_seed_id.to_s
+      current_member.seeds.find(attributes[:parent_seed_id])
+    end
+    if attributes.key?(:planted_from)
+      attributes[:parent_seed_id] = nil unless attributes[:planted_from] == 'seed'
+      attributes.delete(:seedling_attributes) unless attributes[:planted_from] == 'seedling'
+    end
+    @planting.update(attributes)
     return render_card_json(status: :ok) if request.format.json?
 
     respond_with @planting
@@ -185,7 +195,8 @@ class PlantingsController < DataController
       :crop_id, :alternate_name_id, :description, :garden_id, :planted_at,
       :parent_seed_id,
       :quantity, :sunniness, :planted_from, :hardiness, :finished,
-      :finished_at, :failed, :overall_rating
+      :finished_at, :failed, :overall_rating,
+      seedling_attributes: %i(source supplier label_text)
     )
   end
 

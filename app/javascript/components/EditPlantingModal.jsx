@@ -4,6 +4,7 @@ import {getJson, patchJson} from '../api';
 import {errorMessages} from '../errors';
 import CropPicker from './CropPicker';
 import Modal from './Modal';
+import PlantingOriginFields from './PlantingOriginFields';
 import StarRating from './StarRating';
 
 // The same fields as the planting edit page, in a dialog over the garden list.
@@ -11,7 +12,7 @@ import StarRating from './StarRating';
 // with PATCH, and hands the refreshed garden card to onSaved, so the list
 // updates in place and the page is never left.
 export default function EditPlantingModal({planting, onClose, onSaved}) {
-  const [form, setForm] = useState(null); // {planting, planted_from_values, sunniness_values}
+  const [form, setForm] = useState(null); // {planting, origin, sunniness_values}
   const [values, setValues] = useState(null);
   const [loadError, setLoadError] = useState(false);
   const [changingCrop, setChangingCrop] = useState(false);
@@ -26,7 +27,7 @@ export default function EditPlantingModal({planting, onClose, onSaved}) {
         const {ok, data} = await getJson(`${planting.url}/edit.json`, {signal: controller.signal});
         if (!ok) throw new Error('load failed');
         setForm(data);
-        setValues(data.planting);
+        setValues({...data.planting, ...data.origin.initial_value});
       } catch (error) {
         if (error.name !== 'AbortError') setLoadError(true);
       }
@@ -54,6 +55,8 @@ export default function EditPlantingModal({planting, onClose, onSaved}) {
     const attributes = {
       crop_id: crop.id, planted_at: plantedAt, planted_from: plantedFrom, sunniness, quantity,
       overall_rating: rating, description, finished, finished_at: finishedAt, failed,
+      parent_seed_id: values.parent_seed_id,
+      ...(plantedFrom === 'seedling' && {seedling_attributes: values.seedling_attributes}),
     };
     try {
       const {ok, status, data} = await patchJson(planting.url, {planting: attributes});
@@ -107,17 +110,12 @@ export default function EditPlantingModal({planting, onClose, onSaved}) {
               )}
             </div>
 
+            <PlantingOriginFields {...form.origin} value={values} onChange={setValues} />
+
             <div className="row g-3 mb-3">
               <div className="col-md-4">
                 <label className="form-label" htmlFor="edit-planting-planted-at">When?</label>
                 <input id="edit-planting-planted-at" type="date" className="form-control" value={values.planted_at || ''} onChange={set('planted_at')} />
-              </div>
-              <div className="col-md-4">
-                <label className="form-label" htmlFor="edit-planting-planted-from">Planted from</label>
-                <select id="edit-planting-planted-from" className="form-select" value={values.planted_from || ''} onChange={set('planted_from')}>
-                  <option value="" />
-                  {form.planted_from_values.map((value) => <option key={value} value={value}>{value}</option>)}
-                </select>
               </div>
               <div className="col-md-4">
                 <label className="form-label" htmlFor="edit-planting-sunniness">Sun or shade?</label>
