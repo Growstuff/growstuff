@@ -4473,6 +4473,12 @@ en:
         supplier: Where from (optional)
         supplier_placeholder: Shop, nursery, stall or person
         unsaved: That didn't save. Please try again.
+      form:
+        method: Starting method
+        packet: Seed packet (optional)
+        no_packet: No linked packet
+        seedling_details: Seedling details (optional)
+        source: Seedling source (optional)
       grown_from: Grown from
       kind_hints:
         cutting: A piece of another plant
