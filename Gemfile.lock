@@ -156,7 +156,7 @@ GEM
       capybara (>= 1.0, < 4)
       launchy
     cgi (0.5.2)
-    chartkick (5.3.1)
+    chartkick (5.3.2)
     childprocess (5.1.0)
       logger (~> 1.5)
     coderay (1.1.3)
