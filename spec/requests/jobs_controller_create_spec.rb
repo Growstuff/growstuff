@@ -71,6 +71,29 @@ describe JobsController, '#create' do
     end
   end
 
+  context 'when adding from an animal\'s notepad', flipper: :domesticated_animals do
+    let(:animal) { create(:domesticated_animal, owner: member) }
+
+    before do
+      create(:job, owner: member, name: 'Elsewhere')
+      post jobs_path, params: {
+        job: { name: 'Feed the hens', jobbable_type: 'DomesticatedAnimal', jobbable_id: animal.id }, animal_id: animal.id
+      }, headers:
+    end
+
+    it 'links the new job to the animal' do
+      expect(member.jobs.find_by!(name: 'Feed the hens').jobbable).to eq animal
+    end
+
+    it 'returns the animal job in the shared notepad rows' do
+      expect(Capybara.string(response.body)).to have_css('.notepad-name', text: 'Feed the hens')
+    end
+
+    it 'leaves unrelated jobs out of the response' do
+      expect(Capybara.string(response.body)).to have_no_css('.notepad-name', text: 'Elsewhere')
+    end
+  end
+
   context 'with the link left empty, as the notepad sends it' do
     before { post jobs_path, params: { job: { name: 'Sow the peas', jobbable_type: '', jobbable_id: '' } }, headers: }
 

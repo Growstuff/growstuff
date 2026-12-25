@@ -24,18 +24,47 @@ class TimelineService
     garden_layout:     :garden_layouts_query,
     transplant:        :transplants_query,
     planting_finished: :plantings_finished_query,
-    seed_finished:     :seeds_finished_query
+    seed_finished:     :seeds_finished_query,
+    observation:       :observations_query,
+    day_update:        :day_updates_query,
+    animal_added:      :animals_added_query,
+    animal_finished:   :animals_finished_query
   }.freeze
   DEFAULT_EVENTS = %i(planting harvest post comment photo seed planned_job job_finished like).freeze
 
   # Events of the given kinds, newest first. Garden layouts are only here when
   # asked for, since the timeline page has nothing to say about them; the same goes
-  # for transplants, and finished plantings and seeds.
+  # for transplants, finished plantings and seeds, observations, days with comments, and animals.
   def self.query(kinds = DEFAULT_EVENTS)
     kinds.map { |kind| public_send(EVENT_QUERIES.fetch(kind)) }
       .reduce { |all, one| all.union_all(one) }
       .where.not(event_at: nil)
       .order(event_at: :desc)
+  end
+
+  # Animals as the day they were added.
+  def self.animals_added_query
+    DomesticatedAnimal
+      .select(:id, "'animal_added' as event_type", 'domesticated_animals.created_at as event_at', :owner_id, 'null as crop_id')
+  end
+
+  # Animals as the day they died.
+  def self.animals_finished_query
+    DomesticatedAnimal.where(date_of_death: ..Time.zone.today)
+      .select(:id, "'animal_finished' as event_type", 'domesticated_animals.date_of_death as event_at', :owner_id, 'null as crop_id')
+  end
+
+  # Days that have comments, as the day, so that they stay in a feed whatever became of what was done in them.
+  def self.day_updates_query
+    DayUpdate.where('day_updates.comments_count > 0')
+      .select('day_updates.id', "'day_update' as event_type", 'day_updates.day as event_at', 'day_updates.owner_id', 'null as crop_id')
+  end
+
+  # What someone noticed about a planting, as the day they noticed it, by whoever wrote it down.
+  def self.observations_query
+    Observation.joins(:planting)
+      .select('observations.id', "'observation' as event_type", 'observations.observed_at as event_at',
+              'observations.author_id as owner_id', 'plantings.crop_id')
   end
 
   def self.garden_layouts_query

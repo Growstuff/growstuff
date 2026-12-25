@@ -82,6 +82,8 @@ class SeasonalCrops
   # staying within what the crop grows at is needed of each. A plant does its growing in the day, so the high is compared, not
   # the average of the whole day and night, which runs well below it.
   def best?(candidate, cycle)
+    return unless cycle.size.positive?
+
     high = cycle.sum { |month| @days.fetch(month) } / cycle.size
     high.between?(candidate.best_min, candidate.best_max)
   end

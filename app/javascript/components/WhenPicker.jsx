@@ -1,8 +1,19 @@
-import React from 'react';
+import React, {useState} from 'react';
 
-import {formatDate} from '../dates';
+import {daysBefore, formatDate, localToday} from '../dates';
 
 export const WHEN_CHOICES = [['today', 'Today'], ['yesterday', 'Yesterday'], ['other', 'Enter date']];
+
+// The state a WhenPicker needs, and the date it comes to: `date` is "2026-12-08", `inFuture` is whether a date typed
+// under Enter date is after today. Spread `picker` into the WhenPicker.
+export function useWhen() {
+  const today = localToday();
+  const [when, setWhen] = useState('today');
+  const [customDate, setCustomDate] = useState(today);
+  const date = {today, yesterday: daysBefore(today, 1), other: customDate}[when];
+  const picker = {when, onWhen: setWhen, date: customDate, onDate: (event) => setCustomDate(event.target.value), max: today, hint: date};
+  return {today, date, inFuture: date > today, picker};
+}
 
 // Today, Yesterday or Enter date, as pills with a date box under Enter date.
 // `when` is today, yesterday or other; `date` is the date typed under other.

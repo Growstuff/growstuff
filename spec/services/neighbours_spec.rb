@@ -115,6 +115,11 @@ describe Neighbours do
 
       expect(neighbours.posts).to contain_exactly(mine, theirs)
     end
+
+    it 'has their own posts' do
+      own = create(:post, author: member)
+      expect(neighbours.posts).to include(own)
+    end
   end
 
   describe '#feed' do
@@ -225,7 +230,7 @@ describe Neighbours do
       2.times { planting.photos << create(:photo, owner: friend) }
 
       entry = neighbours.feed.flat_map(&:updates).find { |candidate| candidate.photos.any? }
-      expect(entry.photo_groups.map { |subject, count, alone| [subject, count, alone] }).to eq [[planting, 2, false]]
+      expect(entry.photo_subjects).to eq [planting]
     end
 
     it 'says a photo is of the job it is attached to' do
@@ -233,7 +238,150 @@ describe Neighbours do
       job.photos << create(:photo, owner: friend)
 
       entry = neighbours.feed.flat_map(&:updates).find { |candidate| candidate.photos.any? }
-      expect(entry.photo_groups.map { |subject, count, alone| [subject, count, alone] }).to eq [[job, 1, false]]
+      expect(entry.photo_subjects).to eq [job]
+    end
+
+    it 'says a photo is of the animal it is attached to', flipper: :domesticated_animals do
+      animal = create(:domesticated_animal, owner: friend)
+      animal.photos << create(:photo, owner: friend)
+
+      entry = neighbours.feed.flat_map(&:updates).find { |candidate| candidate.photos.any? }
+      expect(entry.photo_subjects).to eq [animal]
+    end
+
+    context 'with a photo of a seed packet' do
+      let(:seed) { create(:seed, owner: friend) }
+      let(:entry) { neighbours.feed.flat_map(&:updates).find { |candidate| candidate.packets.any? } }
+
+      before { seed.photo_associations.create!(photo: create(:photo, owner: friend), label: 'back') }
+
+      it 'says which side it is of' do
+        expect(entry.packets.map(&:side)).to eq ['back']
+      end
+
+      it 'is not among the other photos' do
+        expect(entry.photos).to be_empty
+      end
+    end
+
+    describe 'comments people made' do
+      let(:thing) { create(:planting) }
+      let(:types) { neighbours.feed.flat_map(&:updates).flat_map(&:items).map(&:type) }
+
+      context 'when someone they follow commented on anyone\'s thing' do
+        before { create(:comment, author: friend, commentable: thing) }
+
+        it 'has the comment' do
+          expect(types).to include('comment')
+        end
+      end
+
+      context 'when what they commented on has gone' do
+        before do
+          create(:comment, author: friend, commentable: thing)
+          Planting.where(id: thing.id).delete_all
+        end
+
+        it 'leaves the comment out' do
+          expect(types).not_to include('comment')
+        end
+      end
+
+      context 'when it was on an observation of a planting whose owner has gone' do
+        let(:observation) { create(:observation) }
+
+        before do
+          create(:comment, author: friend, commentable: observation)
+          observation.planting.owner.discard
+        end
+
+        it 'leaves the comment out' do
+          expect(types).not_to include('comment')
+        end
+      end
+
+      context 'when someone nearby, not followed, commented' do
+        before { create(:comment, author: gardener(latitude: -41.3, longitude: 174.8), commentable: thing) }
+
+        it 'leaves the comment out' do
+          expect(types).not_to include('comment')
+        end
+      end
+
+      context 'with only themselves' do
+        subject(:neighbours) { described_class.new(member, scope: 'me') }
+
+        before { create(:comment, author: member, commentable: thing) }
+
+        it 'has their own comment' do
+          expect(types).to include('comment')
+        end
+      end
+    end
+
+    describe 'a day that was commented on' do
+      let(:day) { Date.new(2026, 10, 12) }
+      let(:update) { DayUpdate.from_key(DayUpdate.key(friend.id, day)) }
+      let(:entries) { neighbours.feed.flat_map(&:updates) }
+
+      context 'with its things gone' do
+        before { create(:comment, commentable: update) }
+
+        it 'is still in the feed, with nothing in it' do
+          expect(entries.map { |entry| [entry.owner, entry.day, entry.items] }).to eq [[friend, day, []]]
+        end
+      end
+
+      context 'with its things still there' do
+        before do
+          create(:comment, commentable: update)
+          create(:harvest, owner: friend, harvested_at: day)
+        end
+
+        it 'is one entry' do
+          expect(entries.size).to eq 1
+        end
+      end
+
+      context 'when its comments have gone' do
+        before { create(:comment, commentable: update).destroy }
+
+        it 'is not in the feed' do
+          expect(entries).to be_empty
+        end
+      end
+    end
+
+    describe 'comments' do
+      let(:day) { Date.new(2026, 10, 12) }
+      let(:entry) { neighbours.feed.flat_map(&:updates).find { |candidate| candidate.owner == friend } }
+      let(:update) { DayUpdate.from_key(DayUpdate.key(friend.id, day)) }
+
+      before { create(:harvest, owner: friend, harvested_at: day) }
+
+      context 'when the day was commented on' do
+        let!(:comment) { create(:comment, commentable: update) }
+
+        it 'has its comments' do
+          expect(entry.comments).to eq [comment]
+        end
+      end
+
+      context 'when a thing that day was commented on, and not the day' do
+        before { create(:comment, commentable: create(:planting, owner: friend, planted_at: day)) }
+
+        it 'has none' do
+          expect(entry.comments).to be_empty
+        end
+      end
+
+      context 'when another day was commented on' do
+        before { create(:comment, commentable: DayUpdate.from_key(DayUpdate.key(friend.id, day - 1))) }
+
+        it 'has none' do
+          expect(entry.comments).to be_empty
+        end
+      end
     end
 
     it 'has gardens whose layout was saved' do
@@ -294,11 +442,61 @@ describe Neighbours do
       expect(items.map { |item| [item.type, item.record] }).to include(['planting_finished', planting])
     end
 
+    it 'has what people observed in their plantings' do
+      observation = create(:observation, planting:, observed_at: Time.zone.local(2026, 10, 12, 9, 30))
+
+      items = neighbours.feed.flat_map(&:updates).flat_map(&:items)
+      expect(items.map { |item| [item.type, item.record] }).to include(['observation', observation])
+    end
+
+    it 'gives an observation to whoever wrote it down' do
+      observation = create(:observation, planting:, author: friend)
+
+      entry = neighbours.feed.flat_map(&:updates).find { |candidate| candidate.items.any? { |item| item.record == observation } }
+      expect(entry.owner).to eq friend
+    end
+
     it 'has seeds that were finished' do
       seed = create(:seed, owner: friend, finished: true, finished_at: Date.new(2026, 10, 5))
 
       items = neighbours.feed.flat_map(&:updates).flat_map(&:items)
       expect(items.map { |item| [item.type, item.record] }).to include(['seed_finished', seed])
+    end
+
+    context 'with animals', flipper: :domesticated_animals do
+      let(:items) { neighbours.feed.flat_map(&:updates).flat_map(&:items) }
+
+      it 'has animals that were added' do
+        animal = create(:domesticated_animal, owner: friend)
+
+        expect(items.map { |item| [item.type, item.record] }).to include(['animal_added', animal])
+      end
+
+      it 'has animals that died' do
+        animal = create(:domesticated_animal, owner: friend, date_of_death: Date.new(2026, 10, 5))
+
+        expect(items.map { |item| [item.type, item.record] }).to include(['animal_finished', animal])
+      end
+
+      it 'leaves out a death that has not happened yet' do
+        create(:domesticated_animal, owner: friend, date_of_death: 1.week.from_now.to_date)
+
+        expect(items.map(&:type)).not_to include('animal_finished')
+      end
+
+      it 'leaves out the animals of someone who is not followed or near' do
+        create(:domesticated_animal, owner: create(:member))
+
+        expect(items).to be_empty
+      end
+    end
+
+    context 'without the animals feature' do
+      it 'has no animals' do
+        create(:domesticated_animal, owner: friend, date_of_death: Date.new(2026, 10, 5))
+
+        expect(neighbours.feed.flat_map(&:updates).flat_map(&:items)).to be_empty
+      end
     end
 
     it 'has plantings that were transplanted into another garden' do

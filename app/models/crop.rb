@@ -339,6 +339,18 @@ class Crop < ApplicationRecord
     where(["lower(crops.name) = :value", { value: name.downcase }])
   end
 
+  # Ids of this crop and its parent, and its parent's, and so on up, so a planting of a striped heirloom tomato can be
+  # found from tomato.
+  def self_and_ancestor_ids
+    ids = [id]
+    crop = parent
+    while crop && ids.exclude?(crop.id)
+      ids << crop.id
+      crop = crop.parent
+    end
+    ids
+  end
+
   # Ids of this crop and every variety below it, however deep, so a tomato's
   # page can include a striped heirloom tomato's plantings and photos.
   def self_and_descendant_ids

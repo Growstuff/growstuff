@@ -1,0 +1,14 @@
+-# A member's animals as cards.
+.row.animal-cards
+  - animals.each do |animal|
+    .col-6.col-md-4.col-lg-3.mb-3
+      .card.h-100.animal-card
+        .animal-card-photo.ratio.ratio-1x1
+          = image_tag animal_photo_url(animal), alt: ''
+        .card-body
+          %h3.h5.mb-1= link_to animal.name, animal, class: 'stretched-link'
+          %p.mb-0= t("domesticated_animals.categories.#{animal.category}")
+          - if animal.breed.present?
+            %p.mb-0= animal.breed
+          - if (uses = animal_uses(animal)).present?
+            %small.text-muted= uses

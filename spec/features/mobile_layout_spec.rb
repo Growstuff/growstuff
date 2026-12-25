@@ -55,7 +55,7 @@ describe 'Layout on a phone', :js, :phone do
     it_behaves_like 'fits the screen'
   end
 
-  context 'with the inbox' do
+  context 'with private messages' do
     before do
       login_as member
       visit conversations_path

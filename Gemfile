@@ -99,8 +99,8 @@ gem 'rack-attack'
 gem 'loofah', '>= 2.19.1'
 gem 'rack-protection', '>= 2.0.1'
 
-# Member to member messaging system
-gem 'mailboxer', '>= 0.15.1'
+# Notifications, which are shown under the bell
+gem 'noticed', '~> 3.2'
 
 gem 'faraday'
 gem 'ssrf_filter'
@@ -115,12 +115,10 @@ gem 'recaptcha'
 # External APIs for data
 gem "gbifrb"
 
-gem "msgpack"
 gem "herringbone"
+gem "msgpack"
 
 group :production do
-  gem 'dalli'
-
   gem 'scout_apm' # monitoring
 end
 
@@ -141,6 +139,7 @@ group :development, :test do
   gem 'factory_bot_rails'       # for creating test data
   gem 'faker'
   gem 'haml-rails'              # HTML templating language
+  gem "leftovers", "~> 0.12.2"
   gem 'pry'
   gem 'query_diet'
   gem 'rspec-activemodel-mocks'

@@ -1,6 +1,7 @@
 - owner = entry.owner
 - lines = entry_lines(entry)
 - images = entry_images(entry)
+- crop_cards = entry_crop_cards(entry)
 %article.neighbours-entry
   = link_to image_tag(avatar_uri(owner, 48), alt: '', width: 48, height: 48, class: 'neighbours-avatar'), member_path(owner)
   .neighbours-entry-body
@@ -11,18 +12,32 @@
       %small= entry_when(entry)
     - if lines.one?
       - kind, sentence = lines.first
-      = render 'line', kind:, sentence:
-    - else
-      %p.neighbours-entry-text= t('.did_things_html', count: entry.items.size)
+      = render 'neighbours/line', kind:, sentence:
+    - elsif lines.many?
+      %p.neighbours-entry-text= t('.did_things_html', count: entry.others.size + entry.packets.size + entry.remarks.size)
       %ul.neighbours-entry-list
         - lines.each do |kind, sentence|
-          %li= render 'line', kind:, sentence:
+          %li= render 'neighbours/line', kind:, sentence:
+    - if entry.packets.any?
+      .neighbours-entry-packets
+        - entry.packets.each do |item|
+          = link_to seed_path(item.subject), class: 'neighbours-packet' do
+            = image_tag item.record.thumbnail_url, alt: ''
+            %span.neighbours-packet-side= t("neighbours.packet_sides.#{item.side}")
     - if images.any?
       .neighbours-entry-photos{ class: ('one' if images.one?) }
         - images.each do |image|
-          = link_to subject_path(image[:link]) do
+          = link_to subject_path(image[:link]), class: 'neighbours-polaroid' do
             = image_tag image[:url], alt: ''
+            %span.neighbours-polaroid-caption= image[:caption]
+    - if crop_cards.any?
+      .neighbours-entry-crops
+        - crop_cards.each do |card|
+          = link_to crop_path(card[:crop]), class: 'neighbours-crop-card' do
+            = image_tag card[:url], alt: ''
+            %strong= card[:crop].name
     - entry.others.select { |item| item.type == 'garden_layout' }.each do |item|
-      = render 'layout', garden: item.record, owner:
-    - if lines.one? && entry.others.size <= 1 && (liked = (entry.others.first || entry.photos.first).record).respond_to?(:liked_by?)
+      = render 'neighbours/layout', garden: item.record, owner:
+    - if (liked = entry_likeable(entry))
       .neighbours-entry-actions= render 'likes/likes', object: liked
+    = react_component 'FeedComments', entry_thread(entry)

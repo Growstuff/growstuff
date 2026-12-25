@@ -1,0 +1,16 @@
+-# One line of the notifications: who did it, what they did, and when.
+- actor = group.actors.first
+= link_to notification_path(group.latest), class: "notification-line d-flex align-items-start gap-2 text-decoration-none #{'notification-unread' if group.unread?}" do
+  - if actor
+    = image_tag(avatar_uri(actor, 50), alt: '', height: 36, width: 36, class: 'notification-avatar rounded-circle flex-shrink-0')
+  - else
+    %span.notification-avatar.flex-shrink-0= menu_icon(:bell)
+  %span.flex-grow-1
+    %span.notification-text= notification_text(group)
+    - excerpt = notification_excerpt(group)
+    - if excerpt
+      %small.d-block.text-muted= excerpt
+    %small.d-block.text-muted= t('notifications.time_ago', time: time_ago_in_words(group.created_at))
+  - if group.unread?
+    %span.notification-dot.flex-shrink-0{ title: t('notifications.unread') }
+      %span.visually-hidden= t('notifications.unread')

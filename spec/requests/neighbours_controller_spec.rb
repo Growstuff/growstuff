@@ -33,6 +33,100 @@ describe NeighboursController do
     expect(response.parsed_body['html']).not_to include('neighbours-day')
   end
 
+  describe 'a planting with no photo of its own' do
+    let(:crop) { create(:crop) }
+
+    before do
+      other = create(:planting, crop:)
+      other.photos << create(:photo, owner: other.owner)
+      create(:planting, owner: friend, garden: friend.gardens.first, crop:, planted_at: Time.zone.today)
+    end
+
+    it 'shows the crop photo as a crop card' do
+      get neighbours_path
+      expect(response.body).to include('neighbours-crop-card')
+    end
+
+    it 'does not show it as a polaroid' do
+      get neighbours_path
+      expect(response.body).not_to include('neighbours-polaroid')
+    end
+  end
+
+  describe 'an entry' do
+    before { create(:harvest, owner: friend, harvested_at: Time.zone.today) }
+
+    it 'has a form for comments' do
+      get neighbours_path
+      expect(response.body).to include('data-react-component="FeedComments"')
+    end
+  end
+
+  describe 'a day that was commented on' do
+    before do
+      create(:harvest, owner: friend, harvested_at: Time.zone.today)
+      create(:comment, commentable: DayUpdate.from_key(DayUpdate.key(friend.id, Time.zone.today)), body: 'Lovely tomatoes')
+    end
+
+    it 'has the comment' do
+      get neighbours_path
+      expect(response.body).to include('Lovely tomatoes')
+    end
+  end
+
+  describe 'a comment by someone they follow' do
+    let(:planting) { create(:planting) }
+
+    before { create(:comment, author: friend, commentable: planting) }
+
+    it 'is in the feed, linking to the comments' do
+      get neighbours_path
+      expect(response.body).to include("#{planting_path(planting)}#comments")
+    end
+  end
+
+  describe 'a new comment' do
+    let(:update) { DayUpdate.from_key(DayUpdate.key(friend.id, Time.zone.today)) }
+
+    before { create(:harvest, owner: friend, harvested_at: Time.zone.today) }
+
+    it 'shows at once, not when the page was last cached' do
+      get neighbours_path
+      create(:comment, commentable: update, body: 'Just now')
+      get neighbours_path
+      expect(response.body).to include('Just now')
+    end
+  end
+
+  describe 'a photo of a seed packet' do
+    before do
+      seed = create(:seed, owner: friend)
+      seed.photo_associations.create!(photo: create(:photo, owner: friend), label: 'front')
+    end
+
+    it 'shows it as a packet' do
+      get neighbours_path
+      expect(response.body).to include('neighbours-packet')
+    end
+
+    it 'does not show it as a polaroid' do
+      get neighbours_path
+      expect(response.body).not_to include('neighbours-polaroid')
+    end
+  end
+
+  describe 'a planting with a photo of its own' do
+    before do
+      planting = create(:planting, owner: friend, garden: friend.gardens.first, planted_at: Time.zone.today)
+      planting.photos << create(:photo, owner: friend)
+    end
+
+    it 'shows the photo as a polaroid' do
+      get neighbours_path
+      expect(response.body).to include('neighbours-polaroid')
+    end
+  end
+
   it 'is not for visitors' do
     sign_out member
     get neighbours_feed_path

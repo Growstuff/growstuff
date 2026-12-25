@@ -5,7 +5,6 @@ class Member < ApplicationRecord
 
   include Flipper::Identifier
 
-  acts_as_messageable # messages can be sent to this model
   include Geocodable
   include MemberFlickr
 
@@ -18,6 +17,7 @@ class Member < ApplicationRecord
   has_many :posts, foreign_key: 'author_id', dependent: :destroy, inverse_of: :author
   has_many :comments, foreign_key: 'author_id', dependent: :destroy, inverse_of: :author
   has_many :observations, foreign_key: 'author_id', dependent: :destroy, inverse_of: :author
+  has_many :day_updates, foreign_key: 'owner_id', dependent: :destroy, inverse_of: :owner
   has_many :forums, foreign_key: 'owner_id', dependent: :nullify, inverse_of: :owner
   has_many :gardens, foreign_key: 'owner_id', dependent: :destroy, inverse_of: :owner
   has_one :stall, dependent: :destroy
@@ -30,10 +30,13 @@ class Member < ApplicationRecord
   has_many :seeds, foreign_key: 'owner_id', dependent: :destroy, inverse_of: :owner
   has_many :harvests, foreign_key: 'owner_id', dependent: :destroy, inverse_of: :owner
   has_many :jobs, foreign_key: 'owner_id', dependent: :destroy, inverse_of: :owner
+  has_many :domesticated_animals, foreign_key: 'owner_id', dependent: :destroy, inverse_of: :owner
   has_and_belongs_to_many :roles
-  has_many :notifications, foreign_key: 'recipient_id', inverse_of: :recipient
-  has_many :sent_notifications, foreign_key: 'sender_id', inverse_of: :sender, class_name: "Notification"
+  has_many :notifications, as: :recipient, class_name: 'Noticed::Notification', dependent: :destroy
+  has_many :conversation_participants, dependent: :destroy
+  has_many :conversations, through: :conversation_participants
   has_many :authentications, dependent: :destroy
+  has_many :account_deletion_confirmations, dependent: :delete_all
   has_one :api_token, -> { where(provider: 'api') }, class_name: 'Authentication', dependent: :destroy
 
   def api_token?
@@ -115,6 +118,15 @@ class Member < ApplicationRecord
   # Set while signing someone up through a provider that gave us no email.
   attr_accessor :email_optional
 
+  # Older OAuth signups have the username setting but no explicit password flag.
+  def usable_password?
+    settings.fetch('password_set') { email.present? || !username_step? }
+  end
+
+  def remember_password_set
+    self.settings = settings.merge('password_set' => true)
+  end
+
   # Devise's validatable asks this before insisting on an email.
   def email_required?
     !(email_optional || authentications.exists?(provider: Authentication::EMAIL_OPTIONAL_PROVIDERS))
@@ -159,6 +171,14 @@ class Member < ApplicationRecord
 
   def accept_nursery!
     update_column(:settings, settings.except('nursery_declined')) # rubocop:disable Rails/SkipsModelValidations
+  end
+
+  def animals_prompt_dismissed?
+    settings['animals_prompt_dismissed'] == true
+  end
+
+  def dismiss_animals_prompt!
+    update_column(:settings, settings.merge('animals_prompt_dismissed' => true)) # rubocop:disable Rails/SkipsModelValidations
   end
 
   AVAILABLE_LOCALES = %w[en de es fr ja zh].freeze
@@ -218,6 +238,7 @@ class Member < ApplicationRecord
   # Triggers
   after_validation :geocode
   after_validation :empty_unwanted_geocodes
+  before_update :remember_password_set, if: :will_save_change_to_encrypted_password?
   # Ask for the climate of the place they have said they are, to be fetched before others.
   after_save :request_climate, if: -> { saved_change_to_latitude? || saved_change_to_longitude? }
 
@@ -259,10 +280,6 @@ class Member < ApplicationRecord
 
   def to_param
     slug
-  end
-
-  def mailboxer_email(_messageable)
-    send_notification_email && email.present? ? email : false
   end
 
   def role?(role_sym)
@@ -366,8 +383,14 @@ class Member < ApplicationRecord
     authentications.any? { |authentication| authentication.provider == 'bluesky' }
   end
 
-  def unread_count
-    @unread_count ||= receipts.where(is_read: false).count
+  # How many conversations have a message they have not read, which is the number beside their private messages.
+  def unread_message_count
+    @unread_message_count ||= conversation_participants.kept.unread.count
+  end
+
+  # How many lines of the notifications page are unread, which is the number on the bell.
+  def unread_notification_count
+    @unread_notification_count ||= NotificationGroup.unread_count(self)
   end
 
   def self.login_name_or_email(login)

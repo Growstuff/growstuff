@@ -1,0 +1,17 @@
+-# A working form before React mounts, and for members without JavaScript.
+%fieldset.mb-3
+  %legend.h6= t('plantings.origin.grown_from')
+  :ruby
+    labels = origin[:labels]
+    methods = origin[:kinds].map { |kind| [kind[:label], kind[:value]] }
+    kind = origin[:initial_value][:planted_from]
+  = f.select :planted_from, methods, include_blank: labels[:not_recorded], selected: kind, label: labels[:method]
+  - seeds = origin[:seeds].map { |seed| [seed[:name], seed[:id]] }
+  = f.select :parent_seed_id, seeds, include_blank: labels[:no_packet], label: labels[:packet]
+  %details{ open: @planting.planted_from == 'seedling' }
+    %summary= t('plantings.origin.form.seedling_details')
+    = f.fields_for :seedling, @planting.seedling || PlantingSeedling.new, include_id: false do |seedling|
+      - sources = origin[:seedling_sources].map { |source| [source[:label], source[:value]] }
+      = seedling.select :source, sources, include_blank: labels[:not_recorded], label: labels[:source]
+      = seedling.text_field :supplier, label: t('plantings.origin.dialog.supplier')
+      = seedling.text_area :label_text, label: t('plantings.origin.dialog.label_text'), rows: 3

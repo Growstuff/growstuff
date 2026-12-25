@@ -8,6 +8,11 @@ Rails.application.routes.draw do
 
   resources :garden_types
   resources :plant_parts
+  resources :domesticated_animals, except: :index do
+    resources :weights, only: %i(create destroy), controller: 'domesticated_animals/weights'
+    resources :eggs, only: %i(create destroy), controller: 'domesticated_animals/eggs'
+  end
+  resource :animal_prompt_dismissal, only: :create, controller: 'domesticated_animals/prompt_dismissals'
 
   devise_for :members, controllers: {
     confirmations:      "confirmations",
@@ -162,6 +167,15 @@ Rails.application.routes.draw do
   end
 
   resources :comments
+  # Observations have no page of their own, so a link to one goes to where it is shown.
+  get '/observations/:id', as: :observation, to: redirect { |params, _request|
+    observation = Observation.find(params[:id])
+    planting = observation.planting || raise(ActiveRecord::RecordNotFound)
+    Rails.application.routes.url_helpers.planting_path(planting, anchor: "observation-#{observation.id}")
+  }
+  get '/updates/:id', as: :day_update, to: redirect { |params, _request|
+    Rails.application.routes.url_helpers.member_path(DayUpdate.find(params[:id]).owner)
+  }
   resources :forums
 
   resources :follows, only: %i(create destroy)
@@ -174,7 +188,10 @@ Rails.application.routes.draw do
   get '/timeline', to: redirect('/my/neighbours')
 
   resources :members, param: :slug do
+    # The next days of a profile's activity, for "Show earlier days".
+    get 'feed', to: 'member_feeds#show'
     resource :stall, only: :show
+    resources :domesticated_animals, only: :index
     # Before the gardens resource, so "inactive" isn't taken for a garden's slug.
     get 'gardens/inactive' => 'gardens#inactive', as: :inactive_gardens
     # param: :slug to match the top-level gardens resource, so the controller's
@@ -197,17 +214,20 @@ Rails.application.routes.draw do
     resources :blocks, only: %i(create destroy)
   end
 
-  resources :messages
+  resources :messages, only: %i(new create)
+  resources :notifications, only: %i(index show) do
+    post :read_all, on: :collection
+  end
   get 'jobs/suggestions' => 'job_suggestions#index', as: :job_suggestions
   resources :job_ideas, only: %i(index create) do
     post :hide, on: :collection
   end
   resources :jobs, param: :slug, except: :show
-  resources :conversations do
-    collection do
-      delete 'destroy_multiple'
-    end
-  end
+  # Jobs have no page of their own either. After the routes above, so as not to catch /jobs/new.
+  get '/jobs/:slug', to: redirect { |params, _request|
+    Rails.application.routes.url_helpers.member_jobs_path(Job.friendly.find(params[:slug]).owner)
+  }
+  resources :conversations, only: %i(index show update)
 
   resources :places, only: %i(index show), param: :place do
     get 'search', on: :collection

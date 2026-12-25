@@ -31,6 +31,11 @@ describe 'Signing in with GitHub' do
       expect(Member.last.email).to be_nil
     end
 
+    it 'does not offer the generated password for account deletion' do
+      callback
+      expect(Member.last).not_to be_usable_password
+    end
+
     it 'suggests the GitHub login as a username' do
       callback
       expect(Member.last.login_name).to eq 'alice'

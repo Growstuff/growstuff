@@ -17,15 +17,23 @@ class Neighbours
   NEARBY_LIMIT = 100
   SUGGESTIONS_SHOWN = 4
   POSTS_SHOWN = 5
-  FEED_KINDS = %i(planting harvest seed photo garden_layout transplant planned_job job_finished planting_finished seed_finished).freeze
+  FEED_KINDS = %i(planting harvest seed photo garden_layout transplant planned_job job_finished planting_finished seed_finished
+                  observation comment day_update animal_added animal_finished).freeze
+  # What is left out of the feed for someone who cannot see animals yet.
+  ANIMAL_KINDS = %i(animal_added animal_finished).freeze
   FEED_EVENTS = 15
   FIRST_FEED_EVENTS = 300
   MAX_OFFSET = 500
-  PHOTO_SUBJECTS = %w(Planting Harvest Seed Garden Job).freeze
+  PHOTO_SUBJECTS = %w(Planting Harvest Seed Garden Job DomesticatedAnimal).freeze
   EVENT_MODELS = { 'planting' => Planting, 'harvest' => Harvest, 'seed' => Seed, 'photo' => Photo, 'garden_layout' => Garden,
                   'transplant' => PlantingHistory, 'job' => Job, 'job_finished' => Job, 'planting_finished' => Planting,
-                  'seed_finished' => Seed }.freeze
+                  'seed_finished' => Seed, 'observation' => Observation, 'comment' => Comment,
+                  'animal_added' => DomesticatedAnimal, 'animal_finished' => DomesticatedAnimal }.freeze
   FEED_CACHE_FOR = 5.minutes
+  # What each kind of thing commented on needs to be named in the feed.
+  COMMENTED_THING_NEEDS = { 'Planting' => %i(crop owner), 'Harvest' => %i(crop owner), 'Seed' => %i(crop owner), 'Job' => %i(owner),
+                            'Photo' => %i(owner), 'Post' => %i(author), 'DayUpdate' => %i(owner),
+                            'Observation' => [:author, { planting: :crop }] }.freeze
 
   # One band of distance: :near, :region or :anywhere. A ring that was
   # searched and held nobody is told apart from one never reached.
@@ -35,32 +43,55 @@ class Neighbours
   Suggestion = Struct.new(:member, :crops, :followed_by, keyword_init: true)
   # One person's day: what they did, newest first, with how they are connected.
   # A photo item is about what it shows: its subject, a planting, harvest, seed
-  # or garden.
-  Item = Struct.new(:type, :record, :at, :subject, keyword_init: true)
-  Entry = Struct.new(:owner, :day, :tag, :items, keyword_init: true) do
+  # garden, job or animal. A photo of a seed packet says which side, front or back.
+  Item = Struct.new(:type, :record, :at, :subject, :side, keyword_init: true)
+  # `comments` are the ones on its day, oldest first.
+  Entry = Struct.new(:owner, :day, :tag, :items, :comments, keyword_init: true) do
     def photos
-      items.select { |item| item.type == 'photo' }
+      items.select { |item| item.type == 'photo' && item.side.nil? }
+    end
+
+    def packets
+      items.select { |item| item.type == 'photo' && item.side }
     end
 
     def others
-      items.reject { |item| item.type == 'photo' }
+      items.reject { |item| %w(photo comment).include?(item.type) }
     end
 
-    # Photos of the same thing, together: [subject, how many]. A photo with
-    # nothing to say what it shows is its own group.
-    def photo_groups
-      photos.group_by { |item| item.subject || item.record }.map { |subject, group| [subject, group.size, group.first.subject.nil?] }
+    # Comments they made, on anyone's things.
+    def remarks
+      items.select { |item| item.type == 'comment' }
+    end
+
+    # What the photos show, each once. A photo with nothing to say what it shows
+    # stands for itself.
+    def photo_subjects
+      photos.map { |item| item.subject || item.record }.uniq
     end
   end
   Day = Struct.new(:day, :updates, keyword_init: true)
 
-  attr_reader :member, :scope, :offset, :limit
+  attr_reader :member, :scope, :offset, :limit, :viewer
 
-  def initialize(member, scope: nil, offset: 0, limit: FEED_EVENTS)
+  # What a member's own profile shows: just their own activity, as seen by `viewer`, who may be nobody.
+  def self.profile(member, viewer:, offset: 0, limit: FEED_EVENTS)
+    new(member, scope: 'me', offset:, limit:, viewer:, profile: true)
+  end
+
+  # `viewer` is who is looking, which is the member themselves unless it is their profile.
+  def initialize(member, scope: nil, offset: 0, limit: FEED_EVENTS, viewer: member, profile: false) # rubocop:disable Metrics/ParameterLists
     @member = member
     @scope = SCOPES.include?(scope) ? scope : 'auto'
     @offset = offset.to_i.clamp(0, MAX_OFFSET)
     @limit = limit
+    @viewer = viewer
+    @profile = profile
+  end
+
+  # Whether this is a member's public profile, rather than their own page.
+  def profile?
+    @profile
   end
 
   def shows_following?
@@ -140,13 +171,13 @@ class Neighbours
   end
 
   def posts
-    ids = cached('posts', 10.minutes) { Post.where(author_id: feed_owner_ids).recently_active.limit(POSTS_SHOWN).map(&:id) }
+    ids = cached('posts', 10.minutes) { Post.where(author_id: (feed_owner_ids + [member.id]).uniq).recently_active.limit(POSTS_SHOWN).map(&:id) }
     @posts ||= Post.where(id: ids).preload(:author).index_by(&:id).values_at(*ids).compact
   end
 
   # Days of what people have lately planted, harvested, saved seeds of,
   # photographed, moved to another garden, planned jobs for, finished growing or
-  # with, and rearranged their beds, newest first. One small chunk at a time,
+  # with, noticed in their plantings, and rearranged their beds, newest first. One small chunk at a time,
   # from #offset.
   def feed
     build_feed unless defined?(@feed)
@@ -173,10 +204,11 @@ class Neighbours
   end
 
   # Names a cached piece of the page for this member. It changes with who they
-  # follow, block and have dismissed, and where they live, so those take
-  # effect at once; the rest waits for the entry to expire.
+  # follow, block and have dismissed, where they live, and any new comment, so
+  # those take effect at once; the rest waits for the entry to expire. A profile
+  # is cached for each viewer, as likes and the comment box are theirs.
   def cache_key(*parts)
-    ['neighbours', member.id, scope, member.latitude, member.longitude,
+    ['neighbours', Comment.version, member.id, scope, (['profile', viewer&.id] if profile?), member.latitude, member.longitude,
      Digest::SHA1.hexdigest([followed_ids, blocked_ids, dismissed_ids].map { |ids| ids.sort.join(',') }.join('|')), *parts]
   end
 
@@ -282,7 +314,22 @@ class Neighbours
   def feed_rows
     return [] if feed_owner_ids.empty?
 
-    TimelineService.query(FEED_KINDS).where(owner_id: feed_owner_ids).offset(offset).limit(limit + 1).to_a
+    TimelineService.query(feed_kinds).where(owner_id: feed_owner_ids)
+      .where("event_type <> 'comment' OR owner_id IN (?)", commenter_ids)
+      .offset(offset).limit(limit + 1).to_a
+  end
+
+  # Animals are only for people who can see them, as their pages are not found for anyone else.
+  def feed_kinds
+    Feature.enabled?(:domesticated_animals, viewer) ? FEED_KINDS : FEED_KINDS - ANIMAL_KINDS
+  end
+
+  # Whose comments the feed shows: the people they follow, and themselves when it is only them. Not
+  # those merely nearby, whose comments on other people's things are not news.
+  def commenter_ids
+    return [member.id] if scope == 'me'
+
+    shows_following? ? followed_ids : []
   end
 
   def days_of(rows)
@@ -290,20 +337,51 @@ class Neighbours
     owners = Member.where(id: rows.map(&:owner_id)).index_by(&:id)
     entries = rows.group_by { |row| [day_of(row.event_at), row.owner_id] }.map do |(day, owner_id), group|
       items = group.filter_map { |row| item_for(row, records) }
-      Entry.new(owner: owners[owner_id], day:, tag: tag_for(owner_id), items:) if owners[owner_id] && items.any?
+      # A day with comments is there with nothing in it, if what was done in it has gone.
+      kept = items.any? || group.any? { |row| row.event_type == 'day_update' }
+      Entry.new(owner: owners[owner_id], day:, tag: tag_for(owner_id), items:) if owners[owner_id] && kept
     end
+    attach_comments(entries.compact)
     entries.compact.group_by(&:day).map { |day, updates| Day.new(day:, updates:) }
   end
 
+  # Gives each entry the comments on its day, loading those for the whole page at once. A day only has a
+  # row once someone has commented on it.
+  def attach_comments(entries)
+    days = DayUpdate.where(owner_id: entries.map { |entry| entry.owner.id }.uniq, day: entries.map(&:day).uniq)
+      .index_by { |update| [update.owner_id, update.day] }
+    found = Comment.where(commentable: days.values).includes(:author).order(:created_at, :id).group_by(&:commentable_id)
+    entries.each { |entry| entry.comments = found.fetch(days[[entry.owner.id, entry.day]]&.id, []) }
+  end
+
   def load_records(rows)
-    records = rows.group_by(&:event_type).to_h do |type, group|
+    records = rows.group_by(&:event_type).except('day_update').to_h do |type, group|
       scope = EVENT_MODELS.fetch(type).where(id: group.map(&:id))
-      scope = scope.includes(:crop) if %w(planting harvest seed planting_finished seed_finished).include?(type)
+      scope = scope.includes(:crop, :photos) if %w(planting harvest seed planting_finished seed_finished).include?(type)
+      scope = scope.includes(:photos) if ANIMAL_KINDS.map(&:to_s).include?(type)
+      scope = scope.includes(planting: :crop) if type == 'observation'
+      scope = scope.includes(:commentable) if type == 'comment'
       scope = scope.includes(:garden, planting: [:crop, :garden, { histories: :garden }]) if type == 'transplant'
       [type, scope.index_by(&:id)]
     end
-    records['photo_subjects'] = photo_subjects(records.fetch('photo', {}).keys)
+    photo_ids = records.fetch('photo', {}).keys
+    preload_commented_things(records.fetch('comment', {}).values)
+    records['photo_subjects'] = photo_subjects(photo_ids)
+    records['packet_sides'] = packet_sides(photo_ids)
     records
+  end
+
+  def preload_commented_things(comments)
+    comments.filter_map(&:commentable).group_by { |thing| thing.class.name }.each do |type, things|
+      ActiveRecord::Associations::Preloader.new(records: things, associations: COMMENTED_THING_NEEDS.fetch(type)).call
+    end
+  end
+
+  # Which side of a seed packet each photo of one is of: { photo id => 'front' }.
+  def packet_sides(photo_ids)
+    return {} if photo_ids.empty?
+
+    PhotoAssociation.of_packets.where(photo_id: photo_ids).pluck(:photo_id, :label).to_h
   end
 
   # What each photo is of: the first of a planting, harvest, seed or garden it
@@ -315,7 +393,7 @@ class Neighbours
                                                                                                    :photographable_id)
     subjects = links.group_by { |_photo_id, type, _id| type }.to_h do |type, group|
       model = type.constantize
-      model = model.includes(:crop) unless %w(Garden Job).include?(type)
+      model = model.includes(:crop) unless %w(Garden Job DomesticatedAnimal).include?(type)
       [type, model.where(id: group.map(&:last)).index_by(&:id)]
     end
     links.sort_by { |_photo_id, type, _id| PHOTO_SUBJECTS.index(type) }.each_with_object({}) do |(photo_id, type, id), found|
@@ -324,11 +402,24 @@ class Neighbours
   end
 
   def item_for(row, records)
+    return if row.event_type == 'day_update'
+
     record = records.dig(row.event_type, row.id)
     return unless record
+    return if row.event_type == 'comment' && !commentable_shown?(record.commentable)
 
     at = row.event_at.in_time_zone unless midnight?(row.event_at)
-    Item.new(type: row.event_type, record:, at:, subject: records['photo_subjects'][row.id])
+    subject = records['photo_subjects'][row.id]
+    side = records['packet_sides'][row.id] if subject.is_a?(Seed)
+    Item.new(type: row.event_type, record:, at:, subject:, side:)
+  end
+
+  # What a comment was on, if it can still be shown: it has not gone, and an observation still has its
+  # planting, which goes when the planting's owner does.
+  def commentable_shown?(thing)
+    return false if thing.nil?
+
+    !thing.is_a?(Observation) || thing.planting.present?
   end
 
   # Dates come through the timeline as midnight, in whatever zone the database
