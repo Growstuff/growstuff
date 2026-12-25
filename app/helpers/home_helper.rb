@@ -76,6 +76,7 @@ module HomeHelper
     return link_to(label, new_planting_path(crop_id: crop&.id), class: button_class) unless garden
 
     props = { label:, sublabel: options[:sublabel], buttonClass: button_class, garden: { id: garden.id, name: garden.name },
+              varietyLabel: t('plantings.form.variety_optional'),
              gardens: dashboard.gardens.map { |each| { id: each.id, name: each.name } } }
     props[:crop] = { id: crop.id, name: crop.name } if crop
     react_component('PlantPicker', props, class: options[:wrapper_class])

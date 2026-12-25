@@ -10,6 +10,7 @@ vi.mock('./CropPicker', () => ({
 }));
 
 const garden = {id: 3, name: 'Back yard'};
+const varietyLabel = 'Variety (optional)';
 
 function stubFetch(response) {
   const fetch = vi.fn(async () => ({ok: response.ok, status: response.status, json: async () => response.data || {}}));
@@ -19,7 +20,7 @@ function stubFetch(response) {
 
 function setup(props = {}) {
   const onCreated = vi.fn();
-  render(<PlantSomethingModal garden={garden} onClose={vi.fn()} onCreated={onCreated} {...props} />);
+  render(<PlantSomethingModal garden={garden} varietyLabel={varietyLabel} onClose={vi.fn()} onCreated={onCreated} {...props} />);
   return onCreated;
 }
 
@@ -59,10 +60,40 @@ describe('PlantSomethingModal', () => {
     expect(screen.getByText('Kale')).toBeInTheDocument();
   });
 
-  it('focuses Plant it once a crop is chosen', async () => {
+  it('focuses the variety once a crop is chosen', async () => {
     setup();
     await userEvent.click(screen.getByRole('button', {name: 'Pick tomato'}));
-    expect(screen.getByRole('button', {name: 'Plant it'})).toHaveFocus();
+    expect(screen.getByLabelText(varietyLabel)).toHaveFocus();
+  });
+
+  it('does not ask for variety before choosing a crop', () => {
+    setup();
+    expect(screen.queryByLabelText(varietyLabel)).not.toBeInTheDocument();
+  });
+
+  it('sends the variety with the planting', async () => {
+    const fetch = stubFetch({ok: true, status: 201, data: {garden: {}}});
+    setup();
+    await userEvent.click(screen.getByRole('button', {name: 'Pick tomato'}));
+    await userEvent.type(screen.getByLabelText(varietyLabel), 'Brandywine');
+    await plant();
+    expect(JSON.parse(fetch.mock.calls[0][1].body).planting.variety).toBe('Brandywine');
+  });
+
+  it('clears the variety when changing crops', async () => {
+    setup({crop: {id: 8, name: 'Kale'}});
+    await userEvent.type(screen.getByLabelText(varietyLabel), 'Red Russian');
+    await userEvent.click(screen.getByRole('button', {name: /Change/}));
+    await userEvent.click(screen.getByRole('button', {name: 'Pick tomato'}));
+    expect(screen.getByLabelText(varietyLabel)).toHaveValue('');
+  });
+
+  it('keeps the variety when saving fails', async () => {
+    stubFetch({ok: false, status: 422, data: {errors: {crop: ['is not allowed']}}});
+    setup({crop: {id: 5, name: 'Tomato'}});
+    await userEvent.type(screen.getByLabelText(varietyLabel), 'Brandywine');
+    await plant();
+    expect(screen.getByLabelText(varietyLabel)).toHaveValue('Brandywine');
   });
 
   it('leaves today to the server', async () => {

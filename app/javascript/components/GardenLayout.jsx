@@ -197,6 +197,7 @@ function prefersReducedMotion() {
 export default function GardenLayout({
   garden: initialGarden, editable, resizable, plantable, max_grid_size: maxGridSize, max_diameter: maxDiameter,
   save_url: saveUrl,
+  variety_label: varietyLabel,
   layout_url: layoutUrl, spade_icon_url: spadeIconUrl, compost_icon_url: compostIconUrl, plantings: initialPlantings,
   features: initialFeatures = [], feature_icon_urls: featureIcons = {},
 }) {
@@ -1157,6 +1158,7 @@ export default function GardenLayout({
           {planting && (
             <PlantSomethingModal
               garden={garden}
+              varietyLabel={varietyLabel}
               iconUrl={spadeIconUrl}
               onClose={() => setPlanting(false)}
               onCreated={planted}
