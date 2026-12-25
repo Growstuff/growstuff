@@ -45,6 +45,24 @@ describe('GrowingTable', () => {
     expect(screen.getByRole('link', {name: 'Roma'})).toHaveAttribute('href', '/p/1');
   });
 
+  it('shows the variety beneath the crop name', () => {
+    setup({rows: [row(1, 'Tomato', {variety: 'Brandywine'})]});
+    const crop = screen.getByRole('link', {name: 'Tomato'});
+    expect(crop.nextElementSibling).toHaveTextContent('Brandywine');
+  });
+
+  it('omits the variety line when none is recorded', () => {
+    setup({rows: [row(1, 'Tomato', {variety: null})]});
+    const crop = screen.getByRole('link', {name: 'Tomato'});
+    expect(crop.nextElementSibling).toBeNull();
+  });
+
+  it('shows the variety when viewing ready plantings', async () => {
+    setup({rows: [row(1, 'Tomato', {variety: 'Brandywine', ready: true})]});
+    await userEvent.click(screen.getByText('Ready (1)'));
+    expect(screen.getByText('Brandywine')).toBeInTheDocument();
+  });
+
   it('shows only what is ready from the Ready chip', async () => {
     setup();
     await userEvent.click(screen.getByText('Ready (1)'));
