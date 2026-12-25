@@ -4218,6 +4218,7 @@ en:
     form:
       save: Save
       variety: Variety
+      variety_optional: Variety (optional)
       optional: optional
       finished_date: Finished date
       description: Tell us more about it
