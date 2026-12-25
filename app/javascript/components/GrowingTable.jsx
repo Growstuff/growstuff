@@ -70,7 +70,10 @@ export default function GrowingTable({rows, plants, gardens, initial, labels}) {
               <tr key={row.id}>
                 <td>
                   <img src={row.image_url} alt="" />
-                  <a href={row.url}>{row.name}</a>
+                  <span className="d-inline-block align-middle">
+                    <a href={row.url}>{row.name}</a>
+                    {row.variety && <small className="d-block text-muted growing-variety">{row.variety}</small>}
+                  </span>
                 </td>
                 <td>{row.garden}</td>
                 <td>{row.planted}</td>

@@ -14,6 +14,8 @@
       = render 'plantings/badges', planting: planting
     .garden-planting-body
       = link_to planting.display_name, planting_path(slug: planting.slug), class: 'garden-planting-name'
+      - if planting.variety.present?
+        .garden-planting-variety.planting-variety.text-muted= planting.variety
       .garden-planting-variety.text-muted= planting.crop.name if planting.alternate_name.present?
     .garden-planting-progress= render 'plantings/progress', planting: planting
     .garden-planting-by
