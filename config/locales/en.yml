@@ -4217,6 +4217,7 @@ en:
       variety_from_packet: from the seed packet
     form:
       save: Save
+      variety: Variety
       optional: optional
       finished_date: Finished date
       description: Tell us more about it

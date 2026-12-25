@@ -56,6 +56,7 @@ export default function EditPlantingModal({planting, onClose, onSaved}) {
       crop_id: crop.id, planted_at: plantedAt, planted_from: plantedFrom, sunniness, quantity,
       overall_rating: rating, description, finished, finished_at: finishedAt, failed,
       parent_seed_id: values.parent_seed_id,
+      variety: values.variety,
       ...(plantedFrom === 'seedling' && {seedling_attributes: values.seedling_attributes}),
     };
     try {
@@ -108,6 +109,11 @@ export default function EditPlantingModal({planting, onClose, onSaved}) {
                   </button>
                 </>
               )}
+            </div>
+
+            <div className="mb-3">
+              <label className="form-label" htmlFor="edit-planting-variety">{form.labels.variety}</label>
+              <input id="edit-planting-variety" type="text" className="form-control" maxLength={100} value={values.variety || ''} onChange={set('variety')} />
             </div>
 
             <PlantingOriginFields {...form.origin} value={values} onChange={setValues} />
