@@ -11,6 +11,7 @@ class PlantingFormSerializer
   def as_json(*)
     {
       planting:            values,
+      labels:              { variety: I18n.t('plantings.form.variety') },
       planted_from_values: Planting::PLANTED_FROM_VALUES,
       sunniness_values:    Planting::SUNNINESS_VALUES
     }
@@ -25,7 +26,7 @@ class PlantingFormSerializer
       planted_at: @planting.planted_at,
       planted_from: @planting.planted_from, sunniness: @planting.sunniness,
       quantity: @planting.quantity, overall_rating: @planting.overall_rating,
-      description: @planting.description,
+      variety: @planting.variety, description: @planting.description,
       finished: @planting.finished, finished_at: @planting.finished_at, failed: @planting.failed
     }
   end

@@ -115,6 +115,8 @@ class Planting < ApplicationRecord
     only_integer: true, greater_than_or_equal_to: 0
   }
   validates :hardiness, inclusion: { in: Hardiness::VALUES }
+  normalizes :variety, with: ->(value) { value.presence }
+  validates :variety, length: { maximum: 100 }
   validates :sunniness, allow_blank: true, inclusion: {
     in: SUNNINESS_VALUES, message: :not_a_valid_sunniness
   }
@@ -131,6 +133,7 @@ class Planting < ApplicationRecord
   SHORT_CODE_CHARS = %w[2 3 4 5 6 7 8 9 A B C D E F G H J K L M N P Q R S T U V W X Y Z].freeze
 
   before_validation :assign_short_code
+  before_validation :copy_seed_variety, on: :create
   before_save :assign_short_code
 
   def self.random_short_code
@@ -265,11 +268,6 @@ class Planting < ApplicationRecord
   # Still in the nursery, which is somewhere seedlings are raised before they go out: it has no climate of its own to show.
   def in_nursery?
     garden.nursery?
-  end
-
-  # The variety its parent seed says it is, such as Brandywine, or nil when there is no parent seed or it names none.
-  def variety
-    parent_seed&.variety.presence
   end
 
   # A name for it with its variety in brackets after, when it has one: "tomato (Brandywine)".
@@ -421,6 +419,12 @@ class Planting < ApplicationRecord
 
   def remember_seed_plant_before
     self.seed_plant_before ||= parent_seed&.plant_before
+  end
+
+  # Keep the variety even if the packet is later edited or removed. A variety
+  # supplied for the planting takes precedence over the packet's default.
+  def copy_seed_variety
+    self.variety ||= parent_seed&.variety.presence
   end
 
   def cannot_be_finished_and_failed

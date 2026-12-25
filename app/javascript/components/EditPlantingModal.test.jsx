@@ -12,8 +12,9 @@ const planting = {id: 1, url: '/plantings/tomato', crop: {name: 'Tomato'}};
 const form = {
   planting: {
     crop: {id: 5, name: 'Tomato'}, planted_at: '2025-05-01', planted_from: 'seed', sunniness: 'sun', quantity: 3,
-    overall_rating: 4, description: 'Doing well', finished: false, finished_at: '', failed: false,
+    variety: 'Brandywine', overall_rating: 4, description: 'Doing well', finished: false, finished_at: '', failed: false,
   },
+  labels: {variety: 'Variety'},
   planted_from_values: ['seed', 'seedling'],
   sunniness_values: ['sun', 'shade'],
   origin: {
@@ -69,6 +70,22 @@ describe('EditPlantingModal', () => {
     stubFetch({data: form});
     setup();
     expect(await screen.findByRole('radio', {name: '4 of 5'})).toBeChecked();
+  });
+
+  it('fills in the variety', async () => {
+    stubFetch({data: form});
+    setup();
+    expect(await screen.findByLabelText(form.labels.variety)).toHaveValue('Brandywine');
+  });
+
+  it('saves a changed variety', async () => {
+    const fetch = stubFetch({data: form}, {data: {garden: {}}});
+    setup();
+    const variety = await screen.findByLabelText(form.labels.variety);
+    await userEvent.clear(variety);
+    await userEvent.type(variety, 'Roma');
+    await userEvent.click(screen.getByRole('button', {name: 'Save'}));
+    expect(JSON.parse(fetch.mock.calls[1][1].body).planting.variety).toBe('Roma');
   });
 
   it('has no finished date until finished is ticked', async () => {

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_060000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -603,10 +603,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_060000) do
 
   create_table "conversation_participants", force: :cascade do |t|
     t.bigint "conversation_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "last_read_at"
     t.bigint "member_id", null: false
+    t.datetime "last_read_at"
     t.datetime "trashed_at"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["conversation_id", "member_id"], name: "index_participants_on_conversation_and_member", unique: true
     t.index ["conversation_id"], name: "index_conversation_participants_on_conversation_id"
@@ -615,12 +615,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_060000) do
   end
 
   create_table "conversations", force: :cascade do |t|
-    t.datetime "created_at", null: false
+    t.string "subject", default: "", null: false
+    t.string "topic_type"
+    t.bigint "topic_id"
     t.datetime "last_message_at", null: false
     t.integer "mailboxer_conversation_id"
-    t.string "subject", default: "", null: false
-    t.bigint "topic_id"
-    t.string "topic_type"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["mailboxer_conversation_id"], name: "index_conversations_on_mailboxer_conversation_id", unique: true
     t.index ["topic_type", "topic_id"], name: "index_conversations_on_topic"
@@ -737,10 +737,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_060000) do
   end
 
   create_table "day_updates", force: :cascade do |t|
+    t.bigint "owner_id", null: false
+    t.date "day", null: false
     t.integer "comments_count", default: 0
     t.datetime "created_at", null: false
-    t.date "day", null: false
-    t.bigint "owner_id", null: false
     t.datetime "updated_at", null: false
     t.index ["owner_id", "day"], name: "index_day_updates_on_owner_id_and_day", unique: true
   end
@@ -989,7 +989,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_060000) do
 
   create_table "jobs", force: :cascade do |t|
     t.string "action"
-    t.integer "comments_count", default: 0
     t.datetime "created_at", null: false
     t.bigint "crop_job_step_id"
     t.string "description"
@@ -1005,6 +1004,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_060000) do
     t.string "slug"
     t.datetime "updated_at", null: false
     t.integer "position", default: 0, null: false
+    t.integer "comments_count", default: 0
     t.index ["crop_job_step_id"], name: "index_jobs_on_crop_job_step_id"
     t.index ["garden_id"], name: "index_jobs_on_garden_id"
     t.index ["jobbable_type", "jobbable_id"], name: "index_jobs_on_jobbable"
@@ -1167,10 +1167,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_060000) do
   end
 
   create_table "messages", force: :cascade do |t|
-    t.text "body", null: false
     t.bigint "conversation_id", null: false
-    t.datetime "created_at", null: false
     t.bigint "sender_id", null: false
+    t.text "body", null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["conversation_id", "created_at"], name: "index_messages_on_conversation_id_and_created_at"
     t.index ["conversation_id"], name: "index_messages_on_conversation_id"
@@ -1178,26 +1178,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_060000) do
   end
 
   create_table "noticed_events", force: :cascade do |t|
-    t.bigint "actor_id"
-    t.datetime "created_at", null: false
-    t.integer "notifications_count"
-    t.jsonb "params"
-    t.bigint "record_id"
-    t.string "record_type"
     t.string "type"
+    t.string "record_type"
+    t.bigint "record_id"
+    t.jsonb "params"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "notifications_count"
+    t.bigint "actor_id"
     t.index ["actor_id"], name: "index_noticed_events_on_actor_id"
     t.index ["record_type", "record_id"], name: "index_noticed_events_on_record"
   end
 
   create_table "noticed_notifications", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.bigint "event_id", null: false
-    t.datetime "read_at", precision: nil
-    t.bigint "recipient_id", null: false
-    t.string "recipient_type", null: false
-    t.datetime "seen_at", precision: nil
     t.string "type"
+    t.bigint "event_id", null: false
+    t.string "recipient_type", null: false
+    t.bigint "recipient_id", null: false
+    t.datetime "read_at", precision: nil
+    t.datetime "seen_at", precision: nil
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["event_id"], name: "index_noticed_notifications_on_event_id"
     t.index ["recipient_type", "recipient_id"], name: "index_noticed_notifications_on_recipient"
@@ -1220,13 +1220,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_060000) do
 
   create_table "observations", force: :cascade do |t|
     t.bigint "author_id", null: false
-    t.integer "comments_count", default: 0
     t.datetime "created_at", null: false
     t.text "description"
     t.string "kind"
     t.datetime "observed_at", null: false
     t.bigint "planting_id", null: false
     t.datetime "updated_at", null: false
+    t.integer "comments_count", default: 0
     t.index ["author_id"], name: "index_observations_on_author_id"
     t.index ["planting_id", "observed_at"], name: "index_observations_on_planting_id_and_observed_at"
   end
@@ -1372,6 +1372,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_060000) do
     t.bigint "source_planting_id"
     t.string "sunniness"
     t.datetime "updated_at", precision: nil
+    t.string "variety"
     t.index ["alternate_name_id"], name: "index_plantings_on_alternate_name_id"
     t.index ["crop_id"], name: "index_plantings_on_crop_id"
     t.index ["garden_id"], name: "index_plantings_on_garden_id"
@@ -1448,7 +1449,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_060000) do
 
   create_table "seeds", id: :serial, force: :cascade do |t|
     t.string "batch_number"
-    t.integer "comments_count", default: 0
     t.datetime "created_at", precision: nil
     t.integer "crop_id", null: false
     t.integer "days_until_maturity_max"
@@ -1476,6 +1476,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_060000) do
     t.datetime "updated_at", precision: nil
     t.string "variety"
     t.string "short_code", limit: 10
+    t.integer "comments_count", default: 0
     t.index ["crop_id"], name: "index_seeds_on_crop_id"
     t.index ["owner_id", "short_code"], name: "index_seeds_on_owner_id_and_short_code", unique: true
     t.index ["owner_id"], name: "index_seeds_on_owner_id"
