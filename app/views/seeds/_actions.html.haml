@@ -1,19 +1,23 @@
 -# The same three-dot kebab as every other record page, in the top right of
 -# the hero. Each item carries a green line icon; delete is red.
-- if can?(:edit, seed)
+- if can?(:edit, seed) || can?(:create, Seed)
   -# One flex item, not three: this sits in the hero's justify-content-between
   -# row, and a loose modal or island beside the dropdown would be distributed
   -# across the row and drag the kebab in off the right edge.
   .record-actions
     = actions_menu('seed') do
-      = menu_link_to :edit, t('buttons.edit'), edit_seed_path(seed), data: { packet_sheet_edit: '' }
-      = menu_add_photo_link(seed)
-      - PhotoAssociation::LABELS['Seed'].each do |side|
-        = menu_add_photo_link(seed, text: t("seeds.packet.photo_#{side}"), label: side)
-      - if can?(:create, Planting) && can?(:update, seed) && seed.active
-        = menu_link_to :planting, t('seeds.ui.plant_seeds'), new_planting_path(seed_id: seed)
-      - if can?(:create, Planting) && seed.active
-        = menu_link_to :finish, t('buttons.mark_as_finished'), seed_path(seed, seed: { finished: 1 }),
-                       method: :put
-      .dropdown-divider
-      = menu_delete_button(seed)
+      - if can?(:edit, seed)
+        = menu_link_to :edit, t('buttons.edit'), edit_seed_path(seed), data: { packet_sheet_edit: '' }
+      - if can?(:create, Seed)
+        = menu_link_to :copy, t('buttons.copy'), new_seed_path(copy_from: seed.to_param)
+      - if can?(:edit, seed)
+        = menu_add_photo_link(seed)
+        - PhotoAssociation::LABELS['Seed'].each do |side|
+          = menu_add_photo_link(seed, text: t("seeds.packet.photo_#{side}"), label: side)
+        - if can?(:create, Planting) && can?(:update, seed) && seed.active
+          = menu_link_to :planting, t('seeds.ui.plant_seeds'), new_planting_path(seed_id: seed)
+        - if can?(:create, Planting) && seed.active
+          = menu_link_to :finish, t('buttons.mark_as_finished'), seed_path(seed, seed: { finished: 1 }),
+                         method: :put
+        .dropdown-divider
+        = menu_delete_button(seed)

@@ -74,15 +74,17 @@ class SeedsController < DataController
   end
 
   def new
-    @seed = Seed.new
-    @seed.source = 'my own seed saving'
+    @seed = Seed.new(new_seed_attributes)
+    @seed.source ||= 'my own seed saving'
 
     if params[:planting_slug]
       @planting = Planting.find_by(slug: params[:planting_slug])
     else
-      @crop = Crop.find_or_initialize_by(id: params[:crop_id])
+      @crop = @seed.crop || Crop.find_or_initialize_by(id: params[:crop_id])
     end
-    return render json: SeedFormSerializer.new(@planting, member: current_member, crop: @crop) if request.format.json? && (@planting || @crop&.persisted?)
+    if request.format.json? && (@planting || @crop&.persisted?)
+      return render json: SeedFormSerializer.new(@planting, member: current_member, crop: @crop)
+    end
 
     respond_with(@seed)
   end
@@ -121,6 +123,20 @@ class SeedsController < DataController
   end
 
   private
+
+  # Copy growing details, not the old packet's identity, stock, dates, sharing
+  # choices or relationships. The normal create action assigns the new owner.
+  def new_seed_attributes
+    return {} if params[:copy_from].blank?
+
+    template = Seed.find(params[:copy_from])
+    authorize! :read, template
+    template.attributes.slice(
+      'crop_id', 'description', 'variety', 'source', 'organic', 'gmo', 'heirloom', 'hardiness',
+      'days_until_maturity_min', 'days_until_maturity_max', 'row_spacing',
+      'sow_months', 'how_to_sow', 'germination_days_min', 'germination_days_max'
+    )
+  end
 
   def ask_about_descendants?(previous_crop)
     request.format.html? && SeedCropChange.new(@seed, previous_crop).any?
