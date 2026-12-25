@@ -35,7 +35,7 @@ describe PlantingChipSerializer do
     end
 
     it 'puts the variety in brackets after it' do
-      planting.parent_seed = create(:seed, crop: planting.crop, variety: 'Brandywine')
+      planting.update!(variety: 'Brandywine')
 
       expect(json[:label]).to eq 'love apple (Brandywine)'
     end
