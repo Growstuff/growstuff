@@ -39,4 +39,24 @@ describe HomeHelper do
       expect(props.first[:crop][:ancestor_ids]).to eq [heirloom.id, tomato.id]
     end
   end
+
+  describe '#growing_table_props' do
+    subject(:rows) { helper.growing_table_props(dashboard)[:rows] }
+
+    let(:planting) { create(:planting, variety:) }
+    let(:variety) { 'Brandywine' }
+    let(:dashboard) { instance_double(MemberDashboard, growing: [planting], ready: [], gardens: [planting.garden]) }
+
+    it 'includes the planting variety' do
+      expect(rows.first[:variety]).to eq variety
+    end
+
+    context 'without a variety' do
+      let(:variety) { nil }
+
+      it 'leaves the variety empty' do
+        expect(rows.first[:variety]).to be_nil
+      end
+    end
+  end
 end

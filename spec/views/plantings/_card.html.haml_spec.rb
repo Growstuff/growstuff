@@ -4,7 +4,9 @@ require 'rails_helper'
 
 describe "plantings/_card" do
   let(:owner) { create(:member) }
-  let(:planting) { create(:planting, owner:, garden: create(:garden, owner:)) }
+  let(:planting) { create(:planting, owner:, garden: create(:garden, owner:), variety:) }
+  let(:variety) { nil }
+  let(:partial) { 'plantings/card' }
 
   # The test environment has caching off, so turn it on here: without it these
   # examples pass whatever the cache key is, and prove nothing.
@@ -23,7 +25,31 @@ describe "plantings/_card" do
     allow(view).to receive_messages(member_signed_in?: member.present?, current_member: member)
     # `rendered` accumulates across renders within an example, so take what
     # this render itself returned.
-    render partial: 'plantings/card', locals: { planting: }
+    render partial:, locals: { planting: }
+  end
+
+  shared_examples 'a card with an optional variety' do
+    context 'with a variety' do
+      let(:variety) { 'Brandywine' }
+
+      it 'shows the variety below the crop name' do
+        expect(render_card_as(nil)).to have_css '.planting-variety', text: variety
+      end
+    end
+
+    context 'without a variety' do
+      it 'omits the variety line' do
+        expect(render_card_as(nil)).to have_no_css '.planting-variety'
+      end
+    end
+  end
+
+  it_behaves_like 'a card with an optional variety'
+
+  context 'with the garden card partial' do
+    let(:partial) { 'plantings/garden_card' }
+
+    it_behaves_like 'a card with an optional variety'
   end
 
   # The fragment is cached, so its key has to carry whether the viewer owns the
