@@ -2,6 +2,7 @@
   .section-header
     %h2= t('seeds.ui.product_lookup_heading')
   = react_component 'SeedProductLookup', barcode: seed.barcode, seedUrl: seed_path(seed),
+                  seedBrand: seed.brand, canUpdateBrand: can?(:update, seed),
                   canUpdateGmo: can?(:update, seed) && seed.gmo == 'unknown',
                   canUpdateVariety: can?(:update, seed) && seed.variety.blank?,
                   canAddFrontPhoto: can?(:update, seed) && can?(:create, Photo) && !seed.photos.exists?(source: 'Open Products Facts', source_id: "#{seed.barcode}:front"),
@@ -16,6 +17,8 @@
                             correctingGmo: t('seeds.ui.product_lookup_correcting_gmo'),
                             correctVariety: t('seeds.ui.product_lookup_correct_variety'),
                             correctingVariety: t('seeds.ui.product_lookup_correcting_variety'),
+                            correctBrand: t('seeds.ui.product_lookup_correct_brand'),
+                            correctingBrand: t('seeds.ui.product_lookup_correcting_brand'),
                             correctionError: t('seeds.ui.product_lookup_correction_error'),
                             addFrontPhoto: t('seeds.ui.product_lookup_add_front_photo'),
                             addBackPhoto: t('seeds.ui.product_lookup_add_back_photo'),

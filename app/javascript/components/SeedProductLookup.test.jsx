@@ -7,7 +7,7 @@ import SeedProductLookup from './SeedProductLookup';
 vi.mock('../api', () => ({patchJson: vi.fn(), postJson: vi.fn()}));
 import {patchJson, postJson} from '../api';
 
-const labels = {loading: 'Looking up product…', notFound: 'No product found', error: 'Lookup unavailable', capture: 'Add product', productImage: 'Product photo', rearImage: 'Rear product photo', variety: 'Variety', availableIn: 'Available in', productLabels: 'Labels', correctGmo: 'Mark seeds GMO-free', correctingGmo: 'Updating GMO status…', correctVariety: 'Use this variety', correctingVariety: 'Updating variety…', correctionError: 'Could not update', addFrontPhoto: 'Import front photo', addBackPhoto: 'Import back photo', addingFrontPhoto: 'Adding photo…', photoError: 'Could not add photo', cancelPhoto: 'Close photos', frontPhoto: 'Front', backPhoto: 'Back', photoNumber: 'Photo', confirmPhoto: 'Ready to add this photo?', confirmAddPhoto: 'Add photo', photoAttribution: 'Photo from Open Products Facts', photoLicense: 'CC BY-SA 3.0'};
+const labels = {loading: 'Looking up product…', notFound: 'No product found', error: 'Lookup unavailable', capture: 'Add product', productImage: 'Product photo', rearImage: 'Rear product photo', variety: 'Variety', availableIn: 'Available in', productLabels: 'Labels', correctGmo: 'Mark seeds GMO-free', correctingGmo: 'Updating GMO status…', correctVariety: 'Use this variety', correctingVariety: 'Updating variety…', correctBrand: 'Use this brand', correctingBrand: 'Updating brand…', correctionError: 'Could not update', addFrontPhoto: 'Import front photo', addBackPhoto: 'Import back photo', addingFrontPhoto: 'Adding photo…', photoError: 'Could not add photo', cancelPhoto: 'Close photos', frontPhoto: 'Front', backPhoto: 'Back', photoNumber: 'Photo', confirmPhoto: 'Ready to add this photo?', confirmAddPhoto: 'Add photo', photoAttribution: 'Photo from Open Products Facts', photoLicense: 'CC BY-SA 3.0'};
 const renderLookup = (props = {}) => render(<SeedProductLookup barcode="9310428001017" labels={labels} {...props} />);
 
 afterEach(() => { vi.unstubAllGlobals(); patchJson.mockReset(); postJson.mockReset(); });
@@ -77,6 +77,34 @@ describe('SeedProductLookup', () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ok: true, json: async () => ({status: 1, product: {product_name: 'Tomato seeds', labels: 'No GMOs'}})})));
     renderLookup();
     expect(await screen.findByText('Labels: No GMOs')).toBeInTheDocument();
+  });
+
+  it('offers an editor a different product brand', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ok: true, json: async () => ({status: 1, product: {brands: 'Yates'}})})));
+    renderLookup({canUpdateBrand: true, seedBrand: 'Old brand'});
+    expect(await screen.findByRole('button', {name: labels.correctBrand})).toBeInTheDocument();
+  });
+
+  it('saves only the selected brand', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ok: true, json: async () => ({status: 1, product: {brands: ' Yates '}})})));
+    patchJson.mockImplementation(() => new Promise(() => {}));
+    renderLookup({canUpdateBrand: true, seedUrl: '/seeds/tomato'});
+    await userEvent.click(await screen.findByRole('button', {name: labels.correctBrand}));
+    expect(patchJson).toHaveBeenCalledWith('/seeds/tomato.json', {seed: {brand: 'Yates'}});
+  });
+
+  it('does not offer an existing matching brand', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ok: true, json: async () => ({status: 1, product: {brands: 'Yates', product_name: 'Seeds'}})})));
+    renderLookup({canUpdateBrand: true, seedBrand: 'Yates'});
+    await screen.findByText('Seeds — Yates');
+    expect(screen.queryByRole('button', {name: labels.correctBrand})).not.toBeInTheDocument();
+  });
+
+  it('does not offer a brand exceeding the seed field limit', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ok: true, json: async () => ({status: 1, product: {brands: 'a'.repeat(101), product_name: 'Seeds'}})})));
+    renderLookup({canUpdateBrand: true});
+    await screen.findByText(/^Seeds —/);
+    expect(screen.queryByRole('button', {name: labels.correctBrand})).not.toBeInTheDocument();
   });
 
   it('offers a GMO correction to the owner for a recognized GMO-free label', async () => {

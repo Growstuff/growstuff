@@ -68,7 +68,10 @@ describe SeedsController, '#show' do
   context 'when bought from retail' do
     let(:seed) { create(:seed, source: 'retail outlet', brand: 'Yates', barcode: '9310428001017') }
 
-    before { get seed_path(seed) }
+    before do
+      sign_in create(:member)
+      get seed_path(seed)
+    end
 
     it('lists the brand') { expect(page).to have_css('.fact-row .seedfacts--brand', text: 'Yates') }
     it('lists the barcode') { expect(page).to have_css('.fact-row .seedfacts--barcode', text: '9310428001017') }
@@ -98,21 +101,36 @@ describe SeedsController, '#show' do
       expect(page).to have_css('.fact-row form [data-react-component="BarcodeInlineScanner"]', visible: :all)
     end
     it('allows GMO correction when the value is unknown') { expect(lookup_props['canUpdateGmo']).to be true }
+    it('allows brand correction') { expect(lookup_props['canUpdateBrand']).to be true }
     it('allows variety correction when it is blank') { expect(lookup_props['canUpdateVariety']).to be true }
     it('allows front-photo imports') { expect(lookup_props['canAddFrontPhoto']).to be true }
     it('allows back-photo imports') { expect(lookup_props['canAddBackPhoto']).to be true }
   end
 
-  context 'when a visitor views a retail barcode' do
+  context 'when a signed-in non-owner views a retail barcode' do
     let(:seed) { create(:seed, source: 'retail outlet', barcode: '9310428001017', gmo: 'unknown', variety: nil) }
     let(:lookup_props) { JSON.parse(page.find('.seed-product-lookup [data-react-component="SeedProductLookup"]')['data-props']) }
 
-    before { get seed_path(seed) }
+    before do
+      sign_in create(:member)
+      get seed_path(seed)
+    end
 
     it('does not allow GMO correction') { expect(lookup_props['canUpdateGmo']).to be false }
+    it('does not allow brand correction') { expect(lookup_props['canUpdateBrand']).to be false }
     it('does not allow variety correction') { expect(lookup_props['canUpdateVariety']).to be false }
     it('does not allow front-photo imports') { expect(lookup_props['canAddFrontPhoto']).to be false }
     it('does not allow back-photo imports') { expect(lookup_props['canAddBackPhoto']).to be false }
+  end
+
+  context 'when a visitor views a retail barcode' do
+    let(:seed) { create(:seed, source: 'retail outlet', barcode: '9310428001017') }
+
+    before { get seed_path(seed) }
+
+    it('does not show the product lookup card') { expect(page).to have_no_css('.seed-product-lookup') }
+    it('shows the barcode without linking to Open Products Facts') { expect(page).to have_css('.seedfacts--barcode strong', text: '9310428001017') }
+    it('does not link the barcode to Open Products Facts') { expect(page).to have_no_css('.seedfacts--barcode a[href*="openproductsfacts.org"]') }
   end
 
   context 'when bought from retail but brand and barcode are blank' do
@@ -129,7 +147,10 @@ describe SeedsController, '#show' do
   context 'when not bought from retail' do
     let(:seed) { create(:seed, source: 'my own seed saving', brand: 'Yates', barcode: '9310428001017') }
 
-    before { get seed_path(seed) }
+    before do
+      sign_in create(:member)
+      get seed_path(seed)
+    end
 
     it('does not show the brand row') { expect(page).to have_no_css('.seedfacts--brand') }
     it('links a populated barcode') { expect(page).to have_css('.seedfacts--barcode a', text: '9310428001017') }

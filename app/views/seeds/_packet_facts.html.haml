@@ -21,7 +21,10 @@
            locals: { seed:, label: t('seeds.ui.barcode'), display: 'barcode', muted: seed.barcode.blank?,
                      edit: ['seeds/barcode_field', :barcode] } do
     - if seed.barcode.present?
-      %strong= link_to seed.barcode, "https://world.openproductsfacts.org/product/#{ERB::Util.url_encode(seed.barcode)}", target: '_blank', rel: 'noopener noreferrer'
+      - if current_member
+        %strong= link_to seed.barcode, "https://world.openproductsfacts.org/product/#{ERB::Util.url_encode(seed.barcode)}", target: '_blank', rel: 'noopener noreferrer'
+      - else
+        %strong= seed.barcode
     - else
       %strong= t('seeds.ui.not_specified')
 
