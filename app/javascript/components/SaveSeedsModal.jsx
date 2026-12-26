@@ -3,6 +3,7 @@ import React, {useEffect, useState} from 'react';
 import {getJson, postJson} from '../api';
 import {errorMessages} from '../errors';
 import Modal from './Modal';
+import SeedBarcodeScanner, {canScanBarcode} from './SeedBarcodeScanner';
 import Steps from './Steps';
 
 const SOURCES = {
@@ -44,7 +45,7 @@ export default function SaveSeedsModal({planting, crop: chosenCrop, iconUrl, lea
         const {ok, data} = await getJson(formUrl, {signal: controller.signal});
         if (!ok) throw new Error('load failed');
         setForm(data);
-        setValues({quantity: '', tradable_to: 'nowhere', description: '', source: SOURCES[knownSource] || knownSource || SOURCES.saved});
+        setValues({quantity: '', variety: data.variety || '', tradable_to: 'nowhere', description: '', brand: '', barcode: '', source: SOURCES[knownSource] || knownSource || SOURCES.saved});
       } catch (error) {
         if (error.name !== 'AbortError') setLoadError(true);
       }
@@ -67,7 +68,9 @@ export default function SaveSeedsModal({planting, crop: chosenCrop, iconUrl, lea
     setErrors([]);
     try {
       const {ok, status, data} = await postJson('/seeds.json', {
-        seed: {crop_id: crop.id, parent_planting_id: form.parent_planting_id, saved_at: form.saved_at, ...values},
+        seed: {crop_id: crop.id, parent_planting_id: form.parent_planting_id, saved_at: form.saved_at,
+          quantity: values.quantity, variety: values.variety, tradable_to: values.tradable_to, description: values.description, source: values.source,
+          ...(values.source === SOURCES.bought ? {brand: values.brand, barcode: values.barcode} : {})},
       });
       if (ok) {
         onSaved(data.seed); // closes this dialog
@@ -120,7 +123,7 @@ export default function SaveSeedsModal({planting, crop: chosenCrop, iconUrl, lea
               <div className="crop-confirm mb-4">
                 <dl className="crop-confirm-details">
                   <dt>Crop</dt>
-                  <dd>{crop.name}</dd>
+                  <dd>{crop.name}{values.variety && ` (${values.variety})`}</dd>
                   <dt>Amount</dt>
                   <dd>{amount()}{change(1, 'amount')}</dd>
                   {step > 2 && (
@@ -202,6 +205,23 @@ export default function SaveSeedsModal({planting, crop: chosenCrop, iconUrl, lea
 
             {step === 3 && (
               <div>
+                <div className="mb-3">
+                  <label htmlFor="save-seeds-variety" className="form-label">Variety (optional)</label>
+                  <input id="save-seeds-variety" type="text" className="form-control" maxLength={100} value={values.variety} onChange={set('variety')} />
+                </div>
+                {values.source === SOURCES.bought && (
+                  <div className="row mb-3">
+                    <div className="col-md-6">
+                      <label htmlFor="save-seeds-brand" className="form-label">Brand (optional)</label>
+                      <input id="save-seeds-brand" type="text" className="form-control" maxLength={100} value={values.brand} onChange={set('brand')} />
+                    </div>
+                    <div className="col-md-6">
+                      <label htmlFor="save-seeds-barcode" className="form-label">Barcode (optional)</label>
+                      <input id="save-seeds-barcode" type="text" className="form-control" inputMode="numeric" pattern="[0-9]{12,13}" title="Enter a 12- or 13-digit GTIN" maxLength={13} value={values.barcode} onChange={set('barcode')} />
+                      {canScanBarcode() && <SeedBarcodeScanner onDetected={(barcode) => setValues((current) => ({...current, barcode}))} />}
+                    </div>
+                  </div>
+                )}
                 <label className="crop-picker-label" htmlFor="save-seeds-notes">Any notes?</label>
                 <textarea
                   id="save-seeds-notes"
