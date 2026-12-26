@@ -1,2 +1,2 @@
 = f.text_field :barcode, hide_label: true, inputmode: 'numeric', pattern: '[0-9]{12,13}', maxlength: 13
-= react_component 'BarcodeInlineScanner'
+= react_component 'BarcodeInlineScanner', locale: I18n.locale.to_s

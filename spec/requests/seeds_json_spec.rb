@@ -48,6 +48,12 @@ describe 'Saving seeds as JSON' do
       expect(response.parsed_body['variety']).to eq('Little Gem')
     end
 
+    it 'gives the current locale for the scanner' do
+      get "/plantings/#{planting.slug}/seeds/new.json", headers: { 'ACCEPT' => 'application/json' }
+
+      expect(response.parsed_body['locale']).to eq(I18n.locale.to_s)
+    end
+
     it 'has no location when the member has not set one' do
       member.update_columns(location: nil)
 

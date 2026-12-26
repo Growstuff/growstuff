@@ -2,7 +2,7 @@ import React, {useRef} from 'react';
 
 import SeedBarcodeScanner, {canScanBarcode} from './SeedBarcodeScanner';
 
-export default function BarcodeInlineScanner() {
+export default function BarcodeInlineScanner({locale = 'en'}) {
   const container = useRef(null);
   if (!canScanBarcode()) return null;
 
@@ -12,5 +12,5 @@ export default function BarcodeInlineScanner() {
     input.dispatchEvent(new Event('input', {bubbles: true}));
   }
 
-  return <div ref={container}><SeedBarcodeScanner onDetected={onDetected} /></div>;
+  return <div ref={container}><SeedBarcodeScanner onDetected={onDetected} compactOnMobile locale={locale} /></div>;
 }
