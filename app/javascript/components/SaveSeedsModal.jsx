@@ -218,7 +218,7 @@ export default function SaveSeedsModal({planting, crop: chosenCrop, iconUrl, lea
                     <div className="col-md-6">
                       <label htmlFor="save-seeds-barcode" className="form-label">Barcode (optional)</label>
                       <input id="save-seeds-barcode" type="text" className="form-control" inputMode="numeric" pattern="[0-9]{12,13}" title="Enter a 12- or 13-digit GTIN" maxLength={13} value={values.barcode} onChange={set('barcode')} />
-                      {canScanBarcode() && <SeedBarcodeScanner onDetected={(barcode) => setValues((current) => ({...current, barcode}))} />}
+                      {canScanBarcode() && <SeedBarcodeScanner locale={form.locale} onDetected={(barcode) => setValues((current) => ({...current, barcode}))} />}
                     </div>
                   </div>
                 )}

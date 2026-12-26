@@ -1,7 +1,8 @@
 import {fireEvent, render, waitFor} from '@testing-library/react';
 import {describe, expect, it, vi} from 'vitest';
 
-vi.mock('@openfoodfacts/openfoodfacts-webcomponents', () => ({}));
+const {setLocale} = vi.hoisted(() => ({setLocale: vi.fn(async () => {})}));
+vi.mock('@openfoodfacts/openfoodfacts-webcomponents', () => ({setLocale}));
 
 import SeedBarcodeScanner from './SeedBarcodeScanner';
 
@@ -20,6 +21,18 @@ describe('SeedBarcodeScanner', () => {
     await waitFor(() => expect(container.querySelector('barcode-scanner')).toBeInTheDocument());
     fireEvent(container.querySelector('barcode-scanner'), new CustomEvent('barcode-scanner-state', {detail: {state: 'detected', barcode: '12345678'}}));
     expect(onDetected).not.toHaveBeenCalled();
+  });
+
+  it('uses a shorter scanner on mobile in the inline form', async () => {
+    vi.stubGlobal('matchMedia', () => ({matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn()}));
+    const {container} = render(<SeedBarcodeScanner onDetected={vi.fn()} compactOnMobile />);
+    await waitFor(() => expect(container.querySelector('barcode-scanner')?.wrapperStyle?.height).toBe('150px'));
+    vi.unstubAllGlobals();
+  });
+
+  it('sets the scanner locale before showing it', async () => {
+    render(<SeedBarcodeScanner onDetected={vi.fn()} locale="fr" />);
+    await waitFor(() => expect(setLocale).toHaveBeenCalledWith('fr'));
   });
 
 });
