@@ -40,6 +40,14 @@ describe 'Saving seeds as JSON' do
       expect(response.parsed_body).to include('crop' => { 'id' => crop.id, 'name' => 'lettuce' }, 'parent_planting_id' => nil)
     end
 
+    it 'gives the planting variety for seeds saved from it' do
+      planting.update!(variety: 'Little Gem')
+
+      get "/plantings/#{planting.slug}/seeds/new.json", headers: { 'ACCEPT' => 'application/json' }
+
+      expect(response.parsed_body['variety']).to eq('Little Gem')
+    end
+
     it 'has no location when the member has not set one' do
       member.update_columns(location: nil)
 

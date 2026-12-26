@@ -17,6 +17,7 @@ class SeedFormSerializer
     {
       crop:               { id: @crop.id, name: @crop.name },
       parent_planting_id: @planting&.id,
+      variety:            @planting&.variety,
       saved_at:           Time.zone.today,
       tradable_to_values: Seed::TRADABLE_TO_VALUES,
       location:           @member.location.presence,
