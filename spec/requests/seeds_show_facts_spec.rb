@@ -86,7 +86,8 @@ describe SeedsController, '#show' do
   end
 
   context 'when the grower edits a retail barcode' do
-    let(:seed) { create(:seed, source: 'retail outlet', barcode: '9310428001017') }
+    let(:seed) { create(:seed, source: 'retail outlet', barcode: '9310428001017', gmo: 'unknown', variety: nil) }
+    let(:lookup_props) { JSON.parse(page.find('.seed-product-lookup [data-react-component="SeedProductLookup"]')['data-props']) }
 
     before do
       sign_in seed.owner
@@ -96,6 +97,22 @@ describe SeedsController, '#show' do
     it('includes the scanner in the inline barcode form') do
       expect(page).to have_css('.fact-row form [data-react-component="BarcodeInlineScanner"]', visible: :all)
     end
+    it('allows GMO correction when the value is unknown') { expect(lookup_props['canUpdateGmo']).to be true }
+    it('allows variety correction when it is blank') { expect(lookup_props['canUpdateVariety']).to be true }
+    it('allows front-photo imports') { expect(lookup_props['canAddFrontPhoto']).to be true }
+    it('allows back-photo imports') { expect(lookup_props['canAddBackPhoto']).to be true }
+  end
+
+  context 'when a visitor views a retail barcode' do
+    let(:seed) { create(:seed, source: 'retail outlet', barcode: '9310428001017', gmo: 'unknown', variety: nil) }
+    let(:lookup_props) { JSON.parse(page.find('.seed-product-lookup [data-react-component="SeedProductLookup"]')['data-props']) }
+
+    before { get seed_path(seed) }
+
+    it('does not allow GMO correction') { expect(lookup_props['canUpdateGmo']).to be false }
+    it('does not allow variety correction') { expect(lookup_props['canUpdateVariety']).to be false }
+    it('does not allow front-photo imports') { expect(lookup_props['canAddFrontPhoto']).to be false }
+    it('does not allow back-photo imports') { expect(lookup_props['canAddBackPhoto']).to be false }
   end
 
   context 'when bought from retail but brand and barcode are blank' do

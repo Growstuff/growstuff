@@ -3669,6 +3669,28 @@ zh:
       product_lookup_image: 产品照片
       product_lookup_rear_image: 产品背面照片
       product_lookup_available_in: 销售国家或地区
+      product_lookup_labels: 标签
+      product_lookup_correct_gmo: 将种子标记为非转基因
+      product_lookup_correcting_gmo: 正在更新转基因状态…
+      product_lookup_correct_variety: 使用此品种
+      product_lookup_correcting_variety: 正在更新品种…
+      product_lookup_correction_error: 无法更新种子，请重试。
+      product_lookup_add_front_photo: 添加正面照片
+      product_lookup_add_back_photo: 导入背面照片
+      product_lookup_adding_front_photo: 正在添加照片…
+      product_lookup_photo_error: 无法添加 Open Products Facts 的照片，请重试。
+      product_lookup_choose_photo: 选择其他照片
+      product_lookup_choose_photo_option: 添加
+      product_lookup_no_photos: 没有其他可用照片。
+      product_lookup_cancel_photo: 关闭照片
+      product_lookup_front_photo: 正面
+      product_lookup_back_photo: 背面
+      product_lookup_photo_number: 照片
+      product_lookup_confirm_photo: 要添加这张照片吗？
+      product_lookup_change_photo: 更换照片
+      product_lookup_confirm_add_photo: 添加照片
+      product_lookup_photo_attribution: 照片来自 Open Products Facts。Growstuff 将注明来源和许可协议。
+      product_lookup_photo_license: 知识共享署名-相同方式共享 3.0 (CC BY-SA 3.0)
       product_attribution_database_html: "%{name} 数据库依据 %{license} 提供。"
       product_attribution_contents_html: 数据库中的单项内容依据 %{license} 提供。
       product_attribution_images_html: 产品图片依据 %{license} 许可提供。
