@@ -69,6 +69,105 @@
     hashery "^1.5.1"
     keyv "^5.6.0"
 
+"@cropper/element-canvas@^2.3.1":
+  version "2.3.1"
+  resolved "https://registry.yarnpkg.com/@cropper/element-canvas/-/element-canvas-2.3.1.tgz#133eb0dd148d562d0359a415b477c122c503eba3"
+  integrity sha512-UH3VMyjn58PdwYkPiTHuvRUjGzmyKr6E2pYWxTxN/04wnjgYLA77B5u5c1HhV6vD1ZKSvxJ/i9TkiySR9P1D6A==
+  dependencies:
+    "@cropper/element" "^2.3.1"
+    "@cropper/utils" "^2.3.1"
+
+"@cropper/element-crosshair@^2.3.1":
+  version "2.3.1"
+  resolved "https://registry.yarnpkg.com/@cropper/element-crosshair/-/element-crosshair-2.3.1.tgz#8940a0c85a1a186ce5b6259cc69a5f8b7483d7d3"
+  integrity sha512-Vz2heRwr2nd2rZ161vKyE4JwYV3eSodGCGGZq39TR0LICGOOeggLq0R664Af/eFB9PU8+tfJ42lWLoUdxQlVJQ==
+  dependencies:
+    "@cropper/element" "^2.3.1"
+    "@cropper/utils" "^2.3.1"
+
+"@cropper/element-grid@^2.3.1":
+  version "2.3.1"
+  resolved "https://registry.yarnpkg.com/@cropper/element-grid/-/element-grid-2.3.1.tgz#3b755c0802bb45705f280979d654b1b0077526fa"
+  integrity sha512-6LDaUDxH2xdA7biTcqnihPQVHjlT4bXysA403s9rU4jo5f4pPnFHtNbB+FQTYKNz5EKun52WgVtR+6oWbmbxlg==
+  dependencies:
+    "@cropper/element" "^2.3.1"
+    "@cropper/utils" "^2.3.1"
+
+"@cropper/element-handle@^2.3.1":
+  version "2.3.1"
+  resolved "https://registry.yarnpkg.com/@cropper/element-handle/-/element-handle-2.3.1.tgz#ed49617a3638c876dd686857d441d02d1f041b74"
+  integrity sha512-ygLw89PWu9k8SuKW7rjRBpD6ZfmtVr5ayWux9YKHU7PxX0SeL5kbCD+PpOxQB1ycW4UcyH0tHt77EWnsdSoOHw==
+  dependencies:
+    "@cropper/element" "^2.3.1"
+    "@cropper/utils" "^2.3.1"
+
+"@cropper/element-image@^2.3.1":
+  version "2.3.1"
+  resolved "https://registry.yarnpkg.com/@cropper/element-image/-/element-image-2.3.1.tgz#093241585ee5b1c8dd9c94a1c3994b83280a0bbd"
+  integrity sha512-rPE7OX/BPTw66+DjpN5aOuPb1xSAjQMgAJZXdRgmeJnn0YcDDhfGQm8VwcL8/PMLxtWFcKEM+aUiezbO01j4fg==
+  dependencies:
+    "@cropper/element" "^2.3.1"
+    "@cropper/element-canvas" "^2.3.1"
+    "@cropper/utils" "^2.3.1"
+
+"@cropper/element-selection@^2.3.1":
+  version "2.3.1"
+  resolved "https://registry.yarnpkg.com/@cropper/element-selection/-/element-selection-2.3.1.tgz#2dd89e94d438b5c223aed4877cad50b8c6a9f86f"
+  integrity sha512-b8sabaFbHeQYY459uItDIeDY0IisZBO/wF+SYhKvAgI8TExj/f2mNcBZXjPHYCkWel2+1BSUTTNZxy+tR8sDEA==
+  dependencies:
+    "@cropper/element" "^2.3.1"
+    "@cropper/element-canvas" "^2.3.1"
+    "@cropper/element-image" "^2.3.1"
+    "@cropper/utils" "^2.3.1"
+
+"@cropper/element-shade@^2.3.1":
+  version "2.3.1"
+  resolved "https://registry.yarnpkg.com/@cropper/element-shade/-/element-shade-2.3.1.tgz#ae73e99f7da9858bd8051ec8086d7a9e09712de7"
+  integrity sha512-X5ceZsy7iBxuIRhsL05H9+cPYzxZuvM7/9j5irXIbNsDiNwTedxIHdjhEhPbUYa+FaNn9wsKId24AEyH43JTGw==
+  dependencies:
+    "@cropper/element" "^2.3.1"
+    "@cropper/element-canvas" "^2.3.1"
+    "@cropper/element-selection" "^2.3.1"
+    "@cropper/utils" "^2.3.1"
+
+"@cropper/element-viewer@^2.3.1":
+  version "2.3.1"
+  resolved "https://registry.yarnpkg.com/@cropper/element-viewer/-/element-viewer-2.3.1.tgz#6ce03352ac984450ccb1a792c6966b66e09e14f5"
+  integrity sha512-EdrYDbnkj0IOl/kyWKzzvcDRobr7Tfzho7FkVu8mpSk1ILDHmVf8pfZrYVwou8l4znLqp8ZqwuabAezJPfC2Yg==
+  dependencies:
+    "@cropper/element" "^2.3.1"
+    "@cropper/element-canvas" "^2.3.1"
+    "@cropper/element-image" "^2.3.1"
+    "@cropper/element-selection" "^2.3.1"
+    "@cropper/utils" "^2.3.1"
+
+"@cropper/element@^2.3.1":
+  version "2.3.1"
+  resolved "https://registry.yarnpkg.com/@cropper/element/-/element-2.3.1.tgz#3202427fbaf75eeb8387a2ad590c3caca03b9b1b"
+  integrity sha512-CgrLOx0qERWlfJK1Ed6ePq7SXcB6gLHtj3mtDVypyzti70fJdmNxrFm5Ucbq8vpp2Yo3tW2L6uDI0IBDoiT17A==
+  dependencies:
+    "@cropper/utils" "^2.3.1"
+
+"@cropper/elements@^2.3.1":
+  version "2.3.1"
+  resolved "https://registry.yarnpkg.com/@cropper/elements/-/elements-2.3.1.tgz#648e9801ff48549e1310eaaa96be3b5da037f624"
+  integrity sha512-+D5rFlfFlWSL1lp0vPYI59/R6XM2vMnTSX0/B1zKRvmkc0t0N0m9lxVsaDb+9RkHx6PwAkBBNPZSRUeau33jMg==
+  dependencies:
+    "@cropper/element" "^2.3.1"
+    "@cropper/element-canvas" "^2.3.1"
+    "@cropper/element-crosshair" "^2.3.1"
+    "@cropper/element-grid" "^2.3.1"
+    "@cropper/element-handle" "^2.3.1"
+    "@cropper/element-image" "^2.3.1"
+    "@cropper/element-selection" "^2.3.1"
+    "@cropper/element-shade" "^2.3.1"
+    "@cropper/element-viewer" "^2.3.1"
+
+"@cropper/utils@^2.3.1":
+  version "2.3.1"
+  resolved "https://registry.yarnpkg.com/@cropper/utils/-/utils-2.3.1.tgz#cdd0101864d9feb06ccff74da4b7eb8dc03300a1"
+  integrity sha512-b5qFTwws/osx0asIGLK1V//hdL08frGvfpi6s+p6zj5XH05ofVcz0Xl+Tot7sUx12pbfhhAlsquQTOJ1IsOoFw==
+
 "@esbuild/aix-ppc64@0.28.2":
   version "0.28.2"
   resolved "https://registry.yarnpkg.com/@esbuild/aix-ppc64/-/aix-ppc64-0.28.2.tgz#bf6e10303bcf2e7c686975fa52f937ec2728d8bc"
@@ -372,6 +471,40 @@
   resolved "https://registry.yarnpkg.com/@kurkle/color/-/color-0.6.6.tgz#34e3a0871371987dc00196e8fe883b0e37681faa"
   integrity sha512-Bd1NjGyoe27ExXRIBu13YymFP6k/wFxpUkX97Z3RlofLFV43nECB2G8vETZzcZzz2Ct2oRzwYElX65lxyi5UNg==
 
+"@lit-labs/signals@^0.3.0":
+  version "0.3.0"
+  resolved "https://registry.yarnpkg.com/@lit-labs/signals/-/signals-0.3.0.tgz#773a4406dfdab2e10e7b583e96e44798a17681b3"
+  integrity sha512-PfB5FLtorVfkhwTWXOPNT/rvrVdSDY8siwPyR17ztrViRbMqxy1TQBcHqJoA4303QT8yXPGxYtGKJGj7fEfEwg==
+  dependencies:
+    lit "^2.0.0 || ^3.0.0"
+    signal-polyfill "^0.2.2"
+
+"@lit-labs/ssr-dom-shim@^1.5.0":
+  version "1.6.0"
+  resolved "https://registry.yarnpkg.com/@lit-labs/ssr-dom-shim/-/ssr-dom-shim-1.6.0.tgz#693e129b809741fd23e98fcb57e41fd3d082db1a"
+  integrity sha512-VHb0ALPMTlgKjM6yIxxoQNnpKyUKLD04VzeQdsiXkMqkvYlAHxq9glGLmgbb889/1GsohSOAjvQYoiBppXFqrQ==
+
+"@lit/localize@^0.12.2":
+  version "0.12.2"
+  resolved "https://registry.yarnpkg.com/@lit/localize/-/localize-0.12.2.tgz#5c7819e91693d1de19fd3a97744c105e8d2b3c32"
+  integrity sha512-Qv9kvgJKDq/JVSwXOxuWvQnnOBysHA99ti9im9a4fImCmx+fto+XXcUYQbjZHqiueEEc4V20PcRDPO+1g/6seQ==
+  dependencies:
+    lit "^3.2.0"
+
+"@lit/reactive-element@^1.0.0 || ^2.0.0", "@lit/reactive-element@^2.1.0":
+  version "2.1.2"
+  resolved "https://registry.yarnpkg.com/@lit/reactive-element/-/reactive-element-2.1.2.tgz#4c6af9042603c98e61ba90b294607904d51b61cb"
+  integrity sha512-pbCDiVMnne1lYUIaYNN5wrwQXDtHaYtg7YEFPeW+hws6U47WeFvISGUWekPGKWOP1ygrs0ef0o1VJMk1exos5A==
+  dependencies:
+    "@lit-labs/ssr-dom-shim" "^1.5.0"
+
+"@lit/task@^1.0.2":
+  version "1.0.3"
+  resolved "https://registry.yarnpkg.com/@lit/task/-/task-1.0.3.tgz#52a66f0689d0aa9567b58df46842d29bbb8be20f"
+  integrity sha512-1gJGJl8WON+2j0y9xfcD+XsS1rvcy3XDgsIhcdUW++yTR8ESjZW6o7dn8M8a4SZM8NnJe6ynS2cKWwsbfLOurg==
+  dependencies:
+    "@lit/reactive-element" "^1.0.0 || ^2.0.0"
+
 "@napi-rs/canvas-android-arm64@0.1.100":
   version "0.1.100"
   resolved "https://registry.yarnpkg.com/@napi-rs/canvas-android-arm64/-/canvas-android-arm64-0.1.100.tgz#b7c68b91d57702a5fc523fa82de72ea741e6766e"
@@ -464,6 +597,21 @@
   dependencies:
     "@nodelib/fs.scandir" "2.1.5"
     fastq "^1.6.0"
+
+"@openfoodfacts/openfoodfacts-webcomponents@^1.21.0":
+  version "1.21.0"
+  resolved "https://registry.yarnpkg.com/@openfoodfacts/openfoodfacts-webcomponents/-/openfoodfacts-webcomponents-1.21.0.tgz#85277b7ef47b4af04a1fee63b15b3dd0ca9676d3"
+  integrity sha512-vrTPFAvlHjJ34m7lmtSVX3aUN28Nkdi3oULC2wKIbcP7t7wqYMUN6ZiT8rVclzYvCoAS8N8iMjUCozK7WQZ8eA==
+  dependencies:
+    "@lit-labs/signals" "^0.3.0"
+    "@lit/localize" "^0.12.2"
+    "@lit/task" "^1.0.2"
+    cropperjs "^2.0.0"
+    dayjs "^1.11.18"
+    diff "^9.0.0"
+    dompurify "^3.2.6"
+    lit "^3.3.0"
+    marked "^18.0.3"
 
 "@oxc-project/types@0.163.0", "@oxc-project/types@=0.163.0":
   version "0.163.0"
@@ -1232,6 +1380,11 @@
   dependencies:
     undici-types "~8.9.0"
 
+"@types/trusted-types@^2.0.2", "@types/trusted-types@^2.0.7":
+  version "2.0.7"
+  resolved "https://registry.yarnpkg.com/@types/trusted-types/-/trusted-types-2.0.7.tgz#baccb07a970b91707df3a3e8ba6896c57ead2d11"
+  integrity sha512-ScaPdn1dQczgbl0QFTeTOmVHFULt394XJgOQNoyVhZ6r2vLnMLJfBPd53SB52T/3G36VI1/g2MZaX0cwDuXsfw==
+
 "@types/use-sync-external-store@^0.0.6":
   version "0.0.6"
   resolved "https://registry.yarnpkg.com/@types/use-sync-external-store/-/use-sync-external-store-0.0.6.tgz#60be8d21baab8c305132eb9cb912ed497852aadc"
@@ -1573,6 +1726,14 @@ cosmiconfig@^8.0.0:
     parse-json "^5.2.0"
     path-type "^4.0.0"
 
+cropperjs@^2.0.0:
+  version "2.3.1"
+  resolved "https://registry.yarnpkg.com/cropperjs/-/cropperjs-2.3.1.tgz#44e73333152db03a24694c18f64656223f05dd4c"
+  integrity sha512-bgy+iHRFjsBxBCriXkTuFuHRJGSGZISuqDGhDQG7gLK0F7qOzhH06bdXzGf4b0bZSQ+mApakybiW9xvKnS9dbg==
+  dependencies:
+    "@cropper/elements" "^2.3.1"
+    "@cropper/utils" "^2.3.1"
+
 cross-spawn@^7.0.3, cross-spawn@^7.0.6:
   version "7.1.2"
   resolved "https://registry.yarnpkg.com/cross-spawn/-/cross-spawn-7.1.2.tgz#3e2739b30512a074fd9d40681f087ec1dc961f43"
@@ -1612,6 +1773,11 @@ date-fns@>=2:
   version "4.4.0"
   resolved "https://registry.yarnpkg.com/date-fns/-/date-fns-4.4.0.tgz#806539edf45c616b2b76b5f78b88c56ed3c7e036"
   integrity sha512-+1UMbeh68lH1SegH83CGWwpb6OHHbpSgr3+s5Eww5M4CAgswBpoWS0AjTOfEJ33HiYKz1hdj/KTFprzXHmq/6w==
+
+dayjs@^1.11.18:
+  version "1.11.23"
+  resolved "https://registry.yarnpkg.com/dayjs/-/dayjs-1.11.23.tgz#b0a363506dde5f36cf5075e42ebe8115165a8c79"
+  integrity sha512-QDTCU0M0MxR3hQfnlDJfwekQiaanm1ubOD231u73WBckQ/fsamwRLiE2GBz6D3a/xF1NgfiDLJjXBa1hYOYTtQ==
 
 debug@4, debug@^4.3.1, debug@^4.3.2, debug@^4.3.4, debug@^4.4.3:
   version "4.4.3"
@@ -1666,6 +1832,11 @@ detect-libc@^2.0.3:
   resolved "https://registry.yarnpkg.com/detect-libc/-/detect-libc-2.1.2.tgz#689c5dcdc1900ef5583a4cb9f6d7b473742074ad"
   integrity sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==
 
+diff@^9.0.0:
+  version "9.0.0"
+  resolved "https://registry.yarnpkg.com/diff/-/diff-9.0.0.tgz#297c31cd7c280f13dfe335791ec2063bd4a73a6f"
+  integrity sha512-svtcdpS8CgJyqAjEQIXdb3OjhFVVYjzGAPO8WGCmRbrml64SPw/jJD4GoE98aR7r25A0XcgrK3F02yw9R/vhQw==
+
 dom-accessibility-api@^0.5.9:
   version "0.5.16"
   resolved "https://registry.yarnpkg.com/dom-accessibility-api/-/dom-accessibility-api-0.5.16.tgz#5a7429e6066eb3664d911e33fb0e45de8eb08453"
@@ -1675,6 +1846,13 @@ dom-accessibility-api@^0.6.3:
   version "0.6.3"
   resolved "https://registry.yarnpkg.com/dom-accessibility-api/-/dom-accessibility-api-0.6.3.tgz#993e925cc1d73f2c662e7d75dd5a5445259a8fd8"
   integrity sha512-7ZgogeTnjuHbo+ct10G9Ffp0mif17idi0IyWNVA/wcwcm7NPOD/WEHVP3n7n3MhXqxoIYm8d6MuZohYWIZ4T3w==
+
+dompurify@^3.2.6:
+  version "3.5.2"
+  resolved "https://registry.yarnpkg.com/dompurify/-/dompurify-3.5.2.tgz#073edeb7f76f6d6ad5a3a0c55acfb11efe5cf27e"
+  integrity sha512-RvrJuC66vrhoj+qX7KJCM8b4831WYkav0NakRZhnAT283CIBYTfl87wAkqO6r9OPKJDoaNcMexNQRIDW94azOg==
+  optionalDependencies:
+    "@types/trusted-types" "^2.0.7"
 
 emoji-regex@^8.0.0:
   version "8.0.0"
@@ -2356,6 +2534,31 @@ linkifyjs@^4.3.3:
   resolved "https://registry.yarnpkg.com/linkifyjs/-/linkifyjs-4.4.0.tgz#07e3671964f57bc9d37351b19f1ca9c52c95da2f"
   integrity sha512-InTexvtbai+2c+dEVGcc6O6P2DMVIiwD9a/i4zFroazOIYLOS6FSVmAJ7kFeumnCMx6/gQqNAkbUvgMubV4+MA==
 
+lit-element@^4.2.0:
+  version "4.2.2"
+  resolved "https://registry.yarnpkg.com/lit-element/-/lit-element-4.2.2.tgz#f74fcbfbea945eae5614ece22a674fa52ca3365b"
+  integrity sha512-aFKhNToWxoyhkNDmWZwEva2SlQia+jfG0fjIWV//YeTaWrVnOxD89dPKfigCUspXFmjzOEUQpOkejH5Ly6sG0w==
+  dependencies:
+    "@lit-labs/ssr-dom-shim" "^1.5.0"
+    "@lit/reactive-element" "^2.1.0"
+    lit-html "^3.3.0"
+
+lit-html@^3.3.0:
+  version "3.3.3"
+  resolved "https://registry.yarnpkg.com/lit-html/-/lit-html-3.3.3.tgz#a63fd02fb8c1c7b7057ee805ab6c612fdebef0b1"
+  integrity sha512-el8M6jK2o3RXBnrSHX3ZKrsN8zEV63pSExTO1wYJz7QndGYZ8353e2a5PPX+qHe2aGayfnchQmkAojaWAREOIA==
+  dependencies:
+    "@types/trusted-types" "^2.0.2"
+
+"lit@^2.0.0 || ^3.0.0", lit@^3.2.0, lit@^3.3.0:
+  version "3.3.3"
+  resolved "https://registry.yarnpkg.com/lit/-/lit-3.3.3.tgz#93579885e51a20a772c68482a34706fe1636e8f0"
+  integrity sha512-fycuvZg/hkpozL00lm1pEJH5nN/lr9ZXd6mJI2HSN4+Bzc+LDNdEApJ6HFbPkdFNHLvOplIIuJvxkS4XUxqirw==
+  dependencies:
+    "@lit/reactive-element" "^2.1.0"
+    lit-element "^4.2.0"
+    lit-html "^3.3.0"
+
 locate-path@^6.0.0:
   version "6.0.0"
   resolved "https://registry.yarnpkg.com/locate-path/-/locate-path-6.0.0.tgz#55321eb309febbc59c4801d931a72452a681d286"
@@ -2510,6 +2713,11 @@ marked@^17.0.1:
   version "17.0.6"
   resolved "https://registry.yarnpkg.com/marked/-/marked-17.0.6.tgz#2a97586a272d3be5880f198e020b74ad27cf86ba"
   integrity sha512-gB0gkNafnonOw0obSTEGZTT86IuhILt2Wfx0mWH/1Au83kybTayroZ/V6nS25mN7u8ASy+5fMhgB3XPNrOZdmA==
+
+marked@^18.0.3:
+  version "18.4.4"
+  resolved "https://registry.yarnpkg.com/marked/-/marked-18.4.4.tgz#97a2d6697c78b0ce518b27dcbe464f9ca2fb4008"
+  integrity sha512-ckL5Z3LCJOwBqkBvc8CyXeLTQEuudO3UPs7aqAt//ffRQX8vsX/T5aIHmyl4ppMXUwQbZCRzGCQVtlYRgPbGkA==
 
 mem@^8.0.0:
   version "8.1.1"
@@ -3131,6 +3339,11 @@ shebang-regex@^3.0.0:
   version "3.0.0"
   resolved "https://registry.yarnpkg.com/shebang-regex/-/shebang-regex-3.0.0.tgz#ae16f1644d873ecad843b0307b143362d4c42172"
   integrity sha512-7++dFhtcx3353uBaq8DDR4NuxBetBzC7ZQOhmTQInHEd6bSrXdiEyzCvG07Z44UYdLShWUyXt5M/yhz8ekcb1A==
+
+signal-polyfill@^0.2.2:
+  version "0.2.3"
+  resolved "https://registry.yarnpkg.com/signal-polyfill/-/signal-polyfill-0.2.3.tgz#0527f0c439501efd10332f2f67a40c0725c59723"
+  integrity sha512-9lnybFqkhtuH5xJ0IoRMs+k0HhiNEHAqcedRL2gKGI9bLyPWqlhrNSXTi8PRTwx5XiMktQh954gR5q3dBimwXA==
 
 smart-buffer@^4.2.0:
   version "4.2.0"

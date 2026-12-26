@@ -9,6 +9,7 @@ import AnimalDialog from './components/AnimalDialog';
 import AnimalEggsDialog from './components/AnimalEggsDialog';
 import AnimalWeightDialog from './components/AnimalWeightDialog';
 import ApiTokenCopy from './components/ApiTokenCopy';
+import BarcodeInlineScanner from './components/BarcodeInlineScanner';
 import AuthDialog from './components/AuthDialog';
 import CardPhotoDialog from './components/CardPhotoDialog';
 import CropFilterPicker from './components/CropFilterPicker';
@@ -45,7 +46,7 @@ import FeedComments from './components/FeedComments';
 import PrivateMessages from './components/PrivateMessages';
 import {mountIslands, registerIslands} from './islands';
 
-registerIslands({AlternateNames, AnimalDialog, AnimalEggsDialog, AnimalWeightDialog, ApiTokenCopy, AuthDialog, CardPhotoDialog, CropFilterPicker, EmailStep, FediConnect, FeedComments, FeedMore, FirstStepsPlanter, GardenCards, GardenLayout, GardenPicker, GardenPlanter, GrowingTable, HarvestChart, JobPicker, LocationPicker, NurseryChip, NurseryPlanter, PhotoDialog, PhotoPicker, PlantPicker, PlantingPicker, PlantingActions, PlantingOrigin, PlantingOriginFields, PlantingRating, PostEditor, PrivateMessages, RecordDialog, ScientificNames, SeasonSuggestions, SeedLibrary, SeedStack, UseMyLocation});
+registerIslands({AlternateNames, AnimalDialog, AnimalEggsDialog, AnimalWeightDialog, ApiTokenCopy, AuthDialog, BarcodeInlineScanner, CardPhotoDialog, CropFilterPicker, EmailStep, FediConnect, FeedComments, FeedMore, FirstStepsPlanter, GardenCards, GardenLayout, GardenPicker, GardenPlanter, GrowingTable, HarvestChart, JobPicker, LocationPicker, NurseryChip, NurseryPlanter, PhotoDialog, PhotoPicker, PlantPicker, PlantingPicker, PlantingActions, PlantingOrigin, PlantingOriginFields, PlantingRating, PostEditor, PrivateMessages, RecordDialog, ScientificNames, SeasonSuggestions, SeedLibrary, SeedStack, UseMyLocation});
 
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', () => mountIslands());

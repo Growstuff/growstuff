@@ -16,10 +16,14 @@
                      edit: [:text_field, :brand] } do
     %strong= seed.brand.presence || t('seeds.ui.not_specified')
 
+- if seed.bought_from_retail? || seed.barcode.present?
   = render layout: 'seeds/fact_row',
            locals: { seed:, label: t('seeds.ui.barcode'), display: 'barcode', muted: seed.barcode.blank?,
-                     edit: [:text_field, :barcode] } do
-    %strong= seed.barcode.presence || t('seeds.ui.not_specified')
+                     edit: ['seeds/barcode_field', :barcode] } do
+    - if seed.barcode.present?
+      %strong= link_to seed.barcode, "https://world.openproductsfacts.org/product/#{ERB::Util.url_encode(seed.barcode)}", target: '_blank', rel: 'noopener noreferrer'
+    - else
+      %strong= t('seeds.ui.not_specified')
 
 = render layout: 'seeds/fact_row',
          locals: { seed:, label: t('seeds.ui.quantity'), display: 'quantity', muted: seed.quantity.blank?,

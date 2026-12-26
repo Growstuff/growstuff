@@ -72,6 +72,22 @@ describe SeedsController, '#show' do
 
     it('lists the brand') { expect(page).to have_css('.fact-row .seedfacts--brand', text: 'Yates') }
     it('lists the barcode') { expect(page).to have_css('.fact-row .seedfacts--barcode', text: '9310428001017') }
+    it('links the barcode to Open Products Facts in a new tab') do
+      expect(page).to have_css('.seedfacts--barcode a[href="https://world.openproductsfacts.org/product/9310428001017"][target="_blank"][rel="noopener noreferrer"]')
+    end
+  end
+
+  context 'when the grower edits a retail barcode' do
+    let(:seed) { create(:seed, source: 'retail outlet', barcode: '9310428001017') }
+
+    before do
+      sign_in seed.owner
+      get seed_path(seed)
+    end
+
+    it('includes the scanner in the inline barcode form') do
+      expect(page).to have_css('.fact-row form [data-react-component="BarcodeInlineScanner"]', visible: :all)
+    end
   end
 
   context 'when bought from retail but brand and barcode are blank' do
@@ -81,6 +97,7 @@ describe SeedsController, '#show' do
 
     it('marks the brand as unspecified') { expect(page).to have_css('.fact-row.text-muted .seedfacts--brand') }
     it('marks the barcode as unspecified') { expect(page).to have_css('.fact-row.text-muted .seedfacts--barcode') }
+    it('does not link an empty barcode') { expect(page).to have_no_css('.seedfacts--barcode a') }
   end
 
   context 'when not bought from retail' do
@@ -89,6 +106,6 @@ describe SeedsController, '#show' do
     before { get seed_path(seed) }
 
     it('does not show the brand row') { expect(page).to have_no_css('.seedfacts--brand') }
-    it('does not show the barcode row') { expect(page).to have_no_css('.seedfacts--barcode') }
+    it('links a populated barcode') { expect(page).to have_css('.seedfacts--barcode a', text: '9310428001017') }
   end
 end
