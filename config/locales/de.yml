@@ -3669,6 +3669,43 @@ de:
       batch_number: Chargennummer
       brand: Marke
       barcode: Strichcode
+      product_lookup_heading: Open Products Facts
+      product_attribution_summary: OpenProductFacts-Lizenzen
+      product_lookup_image: Produktfoto
+      product_lookup_rear_image: Rückseite des Produkts
+      product_lookup_available_in: Erhältlich in
+      product_lookup_labels: Kennzeichnungen
+      product_lookup_correct_gmo: Saatgut als gentechnikfrei markieren
+      product_lookup_correcting_gmo: Gentechnikstatus wird aktualisiert…
+      product_lookup_correct_variety: Diese Sorte übernehmen
+      product_lookup_correcting_variety: Sorte wird aktualisiert…
+      product_lookup_correct_brand: Diese Marke übernehmen
+      product_lookup_correcting_brand: Marke wird aktualisiert…
+      product_lookup_correction_error: Das Saatgut konnte nicht aktualisiert werden. Bitte erneut versuchen.
+      product_lookup_add_front_photo: Vorderseitenfoto hinzufügen
+      product_lookup_add_back_photo: Rückseitenfoto importieren
+      product_lookup_adding_front_photo: Foto wird hinzugefügt…
+      product_lookup_photo_error: Das Foto von Open Products Facts konnte nicht hinzugefügt werden. Bitte erneut versuchen.
+      product_lookup_choose_photo: Weiteres Foto auswählen
+      product_lookup_other_photos: Weitere Fotos
+      product_lookup_choose_photo_option: Hinzufügen
+      product_lookup_no_photos: Keine weiteren Fotos verfügbar.
+      product_lookup_cancel_photo: Fotos schließen
+      product_lookup_front_photo: Vorderseite
+      product_lookup_back_photo: Rückseite
+      product_lookup_photo_number: Foto
+      product_lookup_confirm_photo: Dieses Foto hinzufügen?
+      product_lookup_change_photo: Foto wechseln
+      product_lookup_confirm_add_photo: Foto hinzufügen
+      product_lookup_photo_attribution: Foto von Open Products Facts. Quelle und Lizenz werden auf Growstuff angegeben.
+      product_lookup_photo_license: Creative Commons Namensnennung – Weitergabe unter gleichen Bedingungen 3.0 (CC BY-SA 3.0)
+      product_attribution_database_html: Die Datenbank %{name} ist unter der %{license} verfügbar.
+      product_attribution_contents_html: Einzelne Inhalte der Datenbank sind unter der %{license} verfügbar.
+      product_attribution_images_html: Produktbilder sind unter der %{license}-Lizenz verfügbar.
+      product_lookup_capture: Produkt hinzufügen
+      product_lookup_loading: Produkt wird gesucht…
+      product_lookup_not_found: Für diesen Strichcode wurde kein Produkt gefunden.
+      product_lookup_error: Die Produktsuche ist nicht verfügbar. Versuche stattdessen den Strichcode-Link.
       maturity_min: Tage bis zur Reife (min.)
       maturity_max: Tage bis zur Reife (max.)
       row_spacing_cm: Reihenabstand (cm)

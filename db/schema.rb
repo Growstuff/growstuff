@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1270,10 +1270,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000000) do
     t.string "thumbnail_url", null: false
     t.string "title", null: false
     t.datetime "updated_at", precision: nil
-    t.index ["fullsize_url"], name: "index_photos_on_fullsize_url", unique: true
+    t.index ["fullsize_url"], name: "index_photos_on_fullsize_url"
     t.index ["owner_id"], name: "index_photos_on_owner_id"
     t.index ["source_id"], name: "index_photos_on_source_id"
-    t.index ["thumbnail_url"], name: "index_photos_on_thumbnail_url", unique: true
+    t.index ["thumbnail_url"], name: "index_photos_on_thumbnail_url"
   end
 
   create_table "photos_plantings", id: false, force: :cascade do |t|

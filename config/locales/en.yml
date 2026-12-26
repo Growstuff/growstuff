@@ -388,6 +388,7 @@ en:
         job_ideas: Suggested jobs for members, from their past jobs and plantings, crop templates and what gardeners nearby are doing.
         planting_weather: Temperature and rainfall charts on each planting, from daily weather for the garden's area.
         planting_codes: Shows planting codes to the planting owner and collaborators in its garden, and seed packet codes to the packet's owner.
+        open_products_facts_seed_corrections: One-click Brand, Variety and GMO corrections from Open Products Facts. Do not enable before ODCL-1.0 consent is collected on sign-in and signup.
       index:
         disabled: 'Off'
         enabled: 'On'
@@ -409,6 +410,7 @@ en:
         job_ideas: Job ideas
         planting_weather: Planting weather
         planting_codes: Planting and seed packet codes
+        open_products_facts_seed_corrections: Open Products Facts seed corrections
       update:
         disabled: "%{feature} is now off."
         enabled: "%{feature} is now on."
@@ -4848,6 +4850,43 @@ en:
       batch_number: Batch number
       brand: Brand
       barcode: Barcode
+      product_lookup_heading: Open Products Facts
+      product_attribution_summary: Licence
+      product_lookup_image: Product photo
+      product_lookup_rear_image: Rear product photo
+      product_lookup_available_in: Available in
+      product_lookup_labels: Labels
+      product_lookup_correct_gmo: Mark seeds GMO-free
+      product_lookup_correcting_gmo: Updating GMO status…
+      product_lookup_correct_variety: Use this variety
+      product_lookup_correcting_variety: Updating variety…
+      product_lookup_correct_brand: Use this brand
+      product_lookup_correcting_brand: Updating brand…
+      product_lookup_correction_error: Could not update the seed. Please try again.
+      product_lookup_add_front_photo: Import front photo
+      product_lookup_add_back_photo: Import back photo
+      product_lookup_adding_front_photo: Adding photo…
+      product_lookup_photo_error: Could not add the photo from Open Products Facts. Please try again.
+      product_lookup_choose_photo: Choose another photo
+      product_lookup_other_photos: Other photos
+      product_lookup_choose_photo_option: Add
+      product_lookup_no_photos: No other photos are available.
+      product_lookup_cancel_photo: Close photos
+      product_lookup_front_photo: Front
+      product_lookup_back_photo: Back
+      product_lookup_photo_number: Photo
+      product_lookup_confirm_photo: Ready to add this photo?
+      product_lookup_change_photo: Change photo
+      product_lookup_confirm_add_photo: Add photo
+      product_lookup_photo_attribution: Photo from Open Products Facts. Its source and licence will be credited on Growstuff.
+      product_lookup_photo_license: Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0)
+      product_attribution_database_html: The %{name} database is available under the %{license}.
+      product_attribution_contents_html: Individual contents of the database are available under the %{license}.
+      product_attribution_images_html: Products images are available under the %{license} licence.
+      product_lookup_capture: Add product
+      product_lookup_loading: Looking up product…
+      product_lookup_not_found: No product found for this barcode.
+      product_lookup_error: Product lookup is unavailable. Try the barcode link instead.
       maturity_min: Days until maturity (min)
       maturity_max: Days until maturity (max)
       row_spacing_cm: Row spacing (cm)

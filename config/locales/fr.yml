@@ -3673,6 +3673,43 @@ fr:
       batch_number: Numéro de lot
       brand: Marque
       barcode: Code-barres
+      product_lookup_heading: Open Products Facts
+      product_attribution_summary: Licences OpenProductFacts
+      product_lookup_image: Photo du produit
+      product_lookup_rear_image: Photo du dos du produit
+      product_lookup_available_in: Disponible dans
+      product_lookup_labels: Labels
+      product_lookup_correct_gmo: Marquer les graines sans OGM
+      product_lookup_correcting_gmo: Mise à jour du statut OGM…
+      product_lookup_correct_variety: Utiliser cette variété
+      product_lookup_correcting_variety: Mise à jour de la variété…
+      product_lookup_correct_brand: Utiliser cette marque
+      product_lookup_correcting_brand: Mise à jour de la marque…
+      product_lookup_correction_error: Impossible de mettre à jour les graines. Veuillez réessayer.
+      product_lookup_add_front_photo: Ajouter la photo de face
+      product_lookup_add_back_photo: Importer la photo du dos
+      product_lookup_adding_front_photo: Ajout de la photo…
+      product_lookup_photo_error: Impossible d’ajouter la photo d’Open Products Facts. Veuillez réessayer.
+      product_lookup_choose_photo: Choisir une autre photo
+      product_lookup_other_photos: Autres photos
+      product_lookup_choose_photo_option: Ajouter
+      product_lookup_no_photos: Aucune autre photo disponible.
+      product_lookup_cancel_photo: Fermer les photos
+      product_lookup_front_photo: Face
+      product_lookup_back_photo: Dos
+      product_lookup_photo_number: Photo
+      product_lookup_confirm_photo: Ajouter cette photo ?
+      product_lookup_change_photo: Changer de photo
+      product_lookup_confirm_add_photo: Ajouter la photo
+      product_lookup_photo_attribution: Photo provenant d’Open Products Facts. La source et la licence seront indiquées sur Growstuff.
+      product_lookup_photo_license: Creative Commons Attribution - Partage dans les Mêmes Conditions 3.0 (CC BY-SA 3.0)
+      product_attribution_database_html: La base de données %{name} est disponible sous la %{license}.
+      product_attribution_contents_html: Les contenus individuels de la base de données sont disponibles sous la %{license}.
+      product_attribution_images_html: Les images des produits sont disponibles sous la licence %{license}.
+      product_lookup_capture: Ajouter le produit
+      product_lookup_loading: Recherche du produit…
+      product_lookup_not_found: Aucun produit trouvé pour ce code-barres.
+      product_lookup_error: La recherche est indisponible. Essayez le lien du code-barres.
       maturity_min: Jours jusqu’à maturité (min.)
       maturity_max: Jours jusqu’à maturité (max.)
       row_spacing_cm: Espacement des rangs (cm)

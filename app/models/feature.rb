@@ -3,7 +3,11 @@
 # Features admins can enable globally or grant to individual members in Flipper.
 class Feature
   NAMES = %i(job_ideas enable_planting_reminders enable_harvest_reminders planting_weather garden_stall planting_codes
-             domesticated_animals).freeze
+              domesticated_animals open_products_facts_seed_corrections).freeze
+
+  # Keep open_products_facts_seed_corrections off until users are asked for
+  # ODCL-1.0 consent when signing in, and the signup process is amended to
+  # collect that consent before offering one-click product-data corrections.
 
   attr_reader :name
 

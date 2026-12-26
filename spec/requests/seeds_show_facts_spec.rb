@@ -68,17 +68,29 @@ describe SeedsController, '#show' do
   context 'when bought from retail' do
     let(:seed) { create(:seed, source: 'retail outlet', brand: 'Yates', barcode: '9310428001017') }
 
-    before { get seed_path(seed) }
+    before do
+      sign_in create(:member)
+      get seed_path(seed)
+    end
 
     it('lists the brand') { expect(page).to have_css('.fact-row .seedfacts--brand', text: 'Yates') }
     it('lists the barcode') { expect(page).to have_css('.fact-row .seedfacts--barcode', text: '9310428001017') }
+    it('offers a product lookup in the sidebar') { expect(page).to have_css('.seed-product-lookup [data-react-component="SeedProductLookup"]') }
+    it('credits the database and its license') do
+      expect(page).to have_css('.seed-product-lookup a[href="https://opendatacommons.org/licenses/odbl/1.0/"]', visible: :all)
+    end
+    it('groups the licensing details under a summary') do
+      expect(page).to have_css('.seed-product-lookup details > summary', text: I18n.t('seeds.ui.product_attribution_summary'))
+    end
+    it('lists the licensing terms') { expect(page).to have_css('.seed-product-lookup details ul > li', count: 3, visible: :all) }
     it('links the barcode to Open Products Facts in a new tab') do
       expect(page).to have_css('.seedfacts--barcode a[href="https://world.openproductsfacts.org/product/9310428001017"][target="_blank"][rel="noopener noreferrer"]')
     end
   end
 
-  context 'when the grower edits a retail barcode' do
-    let(:seed) { create(:seed, source: 'retail outlet', barcode: '9310428001017') }
+  context 'when the grower edits a retail barcode with product corrections enabled', flipper: :open_products_facts_seed_corrections do
+    let(:seed) { create(:seed, source: 'retail outlet', barcode: '9310428001017', gmo: 'unknown', variety: nil) }
+    let(:lookup_props) { JSON.parse(page.find('.seed-product-lookup [data-react-component="SeedProductLookup"]')['data-props']) }
 
     before do
       sign_in seed.owner
@@ -88,6 +100,54 @@ describe SeedsController, '#show' do
     it('includes the scanner in the inline barcode form') do
       expect(page).to have_css('.fact-row form [data-react-component="BarcodeInlineScanner"]', visible: :all)
     end
+    it('allows GMO correction when the value is unknown') { expect(lookup_props['canUpdateGmo']).to be true }
+    it('allows brand correction') { expect(lookup_props['canUpdateBrand']).to be true }
+    it('allows variety correction when it is blank') { expect(lookup_props['canUpdateVariety']).to be true }
+    it('allows front-photo imports') { expect(lookup_props['canAddFrontPhoto']).to be true }
+    it('allows back-photo imports') { expect(lookup_props['canAddBackPhoto']).to be true }
+    it('allows importing other photos') { expect(lookup_props['canImportPhoto']).to be true }
+  end
+
+  context 'when product corrections are off' do
+    let(:seed) { create(:seed, source: 'retail outlet', barcode: '9310428001017', gmo: 'unknown', variety: nil) }
+    let(:lookup_props) { JSON.parse(page.find('.seed-product-lookup [data-react-component="SeedProductLookup"]')['data-props']) }
+
+    before do
+      sign_in seed.owner
+      get seed_path(seed)
+    end
+
+    it('disables the brand correction') { expect(lookup_props['canUpdateBrand']).to be false }
+    it('disables the variety correction') { expect(lookup_props['canUpdateVariety']).to be false }
+    it('disables the GMO correction') { expect(lookup_props['canUpdateGmo']).to be false }
+    it('still allows photo imports') { expect(lookup_props['canImportPhoto']).to be true }
+  end
+
+  context 'when a signed-in non-owner views a retail barcode' do
+    let(:seed) { create(:seed, source: 'retail outlet', barcode: '9310428001017', gmo: 'unknown', variety: nil) }
+    let(:lookup_props) { JSON.parse(page.find('.seed-product-lookup [data-react-component="SeedProductLookup"]')['data-props']) }
+
+    before do
+      sign_in create(:member)
+      get seed_path(seed)
+    end
+
+    it('does not allow GMO correction') { expect(lookup_props['canUpdateGmo']).to be false }
+    it('does not allow brand correction') { expect(lookup_props['canUpdateBrand']).to be false }
+    it('does not allow variety correction') { expect(lookup_props['canUpdateVariety']).to be false }
+    it('does not allow front-photo imports') { expect(lookup_props['canAddFrontPhoto']).to be false }
+    it('does not allow back-photo imports') { expect(lookup_props['canAddBackPhoto']).to be false }
+    it('does not allow importing other photos') { expect(lookup_props['canImportPhoto']).to be false }
+  end
+
+  context 'when a visitor views a retail barcode' do
+    let(:seed) { create(:seed, source: 'retail outlet', barcode: '9310428001017') }
+
+    before { get seed_path(seed) }
+
+    it('does not show the product lookup card') { expect(page).to have_no_css('.seed-product-lookup') }
+    it('shows the barcode without linking to Open Products Facts') { expect(page).to have_css('.seedfacts--barcode strong', text: '9310428001017') }
+    it('does not link the barcode to Open Products Facts') { expect(page).to have_no_css('.seedfacts--barcode a[href*="openproductsfacts.org"]') }
   end
 
   context 'when bought from retail but brand and barcode are blank' do
@@ -98,12 +158,16 @@ describe SeedsController, '#show' do
     it('marks the brand as unspecified') { expect(page).to have_css('.fact-row.text-muted .seedfacts--brand') }
     it('marks the barcode as unspecified') { expect(page).to have_css('.fact-row.text-muted .seedfacts--barcode') }
     it('does not link an empty barcode') { expect(page).to have_no_css('.seedfacts--barcode a') }
+    it('does not show the product lookup card') { expect(page).to have_no_css('.seed-product-lookup') }
   end
 
   context 'when not bought from retail' do
     let(:seed) { create(:seed, source: 'my own seed saving', brand: 'Yates', barcode: '9310428001017') }
 
-    before { get seed_path(seed) }
+    before do
+      sign_in create(:member)
+      get seed_path(seed)
+    end
 
     it('does not show the brand row') { expect(page).to have_no_css('.seedfacts--brand') }
     it('links a populated barcode') { expect(page).to have_css('.seedfacts--barcode a', text: '9310428001017') }
