@@ -43,6 +43,7 @@ describe 'Importing seed packet photos from Open Products Facts' do
   context 'when importing the front photo' do
     before { import_photo }
 
+    it('creates the photo') { expect(response).to have_http_status(:created) }
     it('attaches a photo labelled front') { expect(seed.photo_associations.last.label).to eq('front') }
     it('credits Open Products Facts contributors') { expect(seed.photos.last.author_name).to eq('Open Products Facts contributors') }
     it('links to the original product') { expect(seed.photos.last.link_url).to eq('https://world.openproductsfacts.org/product/0681131094924') }
@@ -82,6 +83,7 @@ describe 'Importing seed packet photos from Open Products Facts' do
 
   it('rejects a selected image without a full-size version') do
     product[:product][:images]['back_en'][:sizes].delete(:full)
+    allow(connection).to receive(:get).and_return(instance_double(Faraday::Response, success?: true, body: product.to_json))
     import_photo(side: 'back')
     expect(response).to have_http_status(:unprocessable_content)
   end
