@@ -105,6 +105,7 @@ describe SeedsController, '#show' do
     it('allows variety correction when it is blank') { expect(lookup_props['canUpdateVariety']).to be true }
     it('allows front-photo imports') { expect(lookup_props['canAddFrontPhoto']).to be true }
     it('allows back-photo imports') { expect(lookup_props['canAddBackPhoto']).to be true }
+    it('allows importing other photos') { expect(lookup_props['canImportPhoto']).to be true }
   end
 
   context 'when a signed-in non-owner views a retail barcode' do
@@ -121,6 +122,7 @@ describe SeedsController, '#show' do
     it('does not allow variety correction') { expect(lookup_props['canUpdateVariety']).to be false }
     it('does not allow front-photo imports') { expect(lookup_props['canAddFrontPhoto']).to be false }
     it('does not allow back-photo imports') { expect(lookup_props['canAddBackPhoto']).to be false }
+    it('does not allow importing other photos') { expect(lookup_props['canImportPhoto']).to be false }
   end
 
   context 'when a visitor views a retail barcode' do

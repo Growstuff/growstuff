@@ -3691,6 +3691,7 @@ fr:
       product_lookup_adding_front_photo: Ajout de la photo…
       product_lookup_photo_error: Impossible d’ajouter la photo d’Open Products Facts. Veuillez réessayer.
       product_lookup_choose_photo: Choisir une autre photo
+      product_lookup_other_photos: Autres photos
       product_lookup_choose_photo_option: Ajouter
       product_lookup_no_photos: Aucune autre photo disponible.
       product_lookup_cancel_photo: Fermer les photos

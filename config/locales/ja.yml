@@ -3216,6 +3216,7 @@ ja:
       product_lookup_adding_front_photo: 写真を追加中…
       product_lookup_photo_error: Open Products Facts の写真を追加できませんでした。もう一度お試しください。
       product_lookup_choose_photo: 別の写真を選ぶ
+      product_lookup_other_photos: その他の写真
       product_lookup_choose_photo_option: 追加
       product_lookup_no_photos: 他の写真はありません。
       product_lookup_cancel_photo: 写真を閉じる

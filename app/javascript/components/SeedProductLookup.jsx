@@ -1,9 +1,9 @@
 import React, {useEffect, useState} from 'react';
 
-import {patchJson, postJson} from '../api';
+import {getJson, patchJson, postJson} from '../api';
 import Modal from './Modal';
 
-export default function SeedProductLookup({barcode, labels, seedUrl, seedBrand, canUpdateBrand = false, canUpdateGmo = false, canUpdateVariety = false, canAddFrontPhoto = false, canAddBackPhoto = false, importPhotoUrl}) {
+export default function SeedProductLookup({barcode, labels, seedUrl, seedBrand, canUpdateBrand = false, canUpdateGmo = false, canUpdateVariety = false, canImportPhoto = false, canAddFrontPhoto = false, canAddBackPhoto = false, importPhotoUrl, productPhotosUrl}) {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [savingField, setSavingField] = useState(null);
@@ -11,6 +11,8 @@ export default function SeedProductLookup({barcode, labels, seedUrl, seedBrand, 
   const [photoError, setPhotoError] = useState(false);
   const [photoDialogOpen, setPhotoDialogOpen] = useState(false);
   const [chosenPhoto, setChosenPhoto] = useState(null);
+  const [photoOptions, setPhotoOptions] = useState(null);
+  const [loadingPhotos, setLoadingPhotos] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -69,15 +71,36 @@ export default function SeedProductLookup({barcode, labels, seedUrl, seedBrand, 
 
   function openPhoto(side) {
     setPhotoDialogOpen(true);
+    setPhotoOptions(null);
     setChosenPhoto({id: side, thumbnail_url: result.product[`image_${side}_url`], label: side});
     setPhotoError(false);
   }
 
-  async function addPhoto(side) {
+  async function openPhotoPicker() {
+    setPhotoDialogOpen(true);
+    setChosenPhoto(null);
+    setPhotoOptions(null);
+    setPhotoError(false);
+    setLoadingPhotos(true);
+    try {
+      const response = await getJson(productPhotosUrl);
+      if (response.ok && Array.isArray(response.data?.photos)) {
+        setPhotoOptions(response.data.photos);
+        return;
+      }
+    } catch (_) {
+      // Offer a retry if the provider is unavailable.
+    } finally {
+      setLoadingPhotos(false);
+    }
+    setPhotoError(true);
+  }
+
+  async function addPhoto(photo) {
     setSavingField('photo');
     setPhotoError(false);
     try {
-      const response = await postJson(importPhotoUrl, {side});
+      const response = await postJson(importPhotoUrl, photo.raw ? {image_id: photo.id} : {side: photo.id});
       if (response.ok) {
         setPhotoDialogOpen(false);
         window.location.reload();
@@ -128,7 +151,7 @@ export default function SeedProductLookup({barcode, labels, seedUrl, seedBrand, 
         canUpdateVariety && suggestedVariety && suggestedVariety.length <= 100 ||
         canUpdateGmo && result.product.labels_tags?.includes('en:no-gmos') ||
         canAddFrontPhoto && result.product.image_front_url ||
-        canAddBackPhoto && result.product.image_back_url
+        canAddBackPhoto && result.product.image_back_url || canImportPhoto
       ) && (
         <div className="d-flex flex-wrap gap-2 mt-3 seed-product-lookup-actions">
             {showBrandAction && (
@@ -161,26 +184,43 @@ export default function SeedProductLookup({barcode, labels, seedUrl, seedBrand, 
             {canAddBackPhoto && result.product.image_back_url && (
               <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => openPhoto('back')} disabled={!!savingField}>{labels.addBackPhoto}</button>
             )}
+            {canImportPhoto && <button type="button" className="btn btn-outline-secondary btn-sm" onClick={openPhotoPicker} disabled={!!savingField}>{labels.otherPhotos}</button>}
         </div>
       )}
       {photoDialogOpen && (
-        <Modal title={chosenPhoto.label === 'front' ? labels.addFrontPhoto : labels.addBackPhoto} titleId="product-photo-title" onClose={() => !savingField && setPhotoDialogOpen(false)}>
+        <Modal title={chosenPhoto ? (chosenPhoto.label === 'front' ? labels.addFrontPhoto : chosenPhoto.label === 'back' ? labels.addBackPhoto : labels.otherPhotos) : labels.otherPhotos} titleId="product-photo-title" onClose={() => !savingField && setPhotoDialogOpen(false)}>
           <div className="modal-body plant-dialog-body">
             {photoError && <div className="alert alert-danger" role="alert">{labels.photoError}</div>}
+            {chosenPhoto ? (
               <div className="crop-confirm photo-picker-confirm">
                 <p className="crop-confirm-label">{labels.confirmPhoto}</p>
                 <div className="photo-picker-confirm-card">
-                  <img src={chosenPhoto.thumbnail_url} alt={chosenPhoto.label === 'front' ? labels.frontPhoto : labels.backPhoto} className="photo-picker-preview" />
+                  <img src={chosenPhoto.thumbnail_url} alt={chosenPhoto.label === 'front' ? labels.frontPhoto : chosenPhoto.label === 'back' ? labels.backPhoto : `${labels.photoNumber} ${chosenPhoto.id}`} className="photo-picker-preview" />
                   <div className="photo-picker-confirm-details">
-                    <p className="photo-picker-confirm-title">{chosenPhoto.label === 'front' ? labels.frontPhoto : labels.backPhoto}</p>
+                    <p className="photo-picker-confirm-title">{chosenPhoto.label === 'front' ? labels.frontPhoto : chosenPhoto.label === 'back' ? labels.backPhoto : `${labels.photoNumber} ${chosenPhoto.id}`}</p>
+                    {photoOptions && <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setChosenPhoto(null)} disabled={!!savingField}>{labels.changePhoto}</button>}
                   </div>
                 </div>
                 <p className="photo-picker-hint mb-0">{labels.photoAttribution} <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.en" target="_blank" rel="noopener noreferrer">{labels.photoLicense}</a></p>
               </div>
+            ) : (
+              <div className="photo-picker">
+                <h3 className="crop-picker-label">{labels.otherPhotos}</h3>
+                {loadingPhotos && <p role="status">{labels.loading}</p>}
+                {photoError && <button type="button" className="btn btn-outline-secondary btn-sm" onClick={openPhotoPicker}>{labels.otherPhotos}</button>}
+                {photoOptions?.length === 0 && <p className="photo-picker-hint">{labels.noPhotos}</p>}
+                <div className="photo-picker-grid" aria-busy={loadingPhotos}>
+                  {photoOptions?.map((photo) => {
+                    const name = photo.label === 'front' ? labels.frontPhoto : photo.label === 'back' ? labels.backPhoto : `${labels.photoNumber} ${photo.id}`;
+                    return <button type="button" key={photo.id} className="photo-picker-photo" title={name} aria-label={`${labels.choosePhotoOption} ${name}`} onClick={() => setChosenPhoto({...photo, raw: true})}><img src={photo.thumbnail_url} alt={name} loading="lazy" /></button>;
+                  })}
+                </div>
+              </div>
+            )}
           </div>
           <div className="modal-footer justify-content-between">
             <button type="button" className="btn btn-link" onClick={() => setPhotoDialogOpen(false)} disabled={!!savingField}>{labels.cancelPhoto}</button>
-            <button type="button" className="btn btn-success btn-plant" onClick={() => addPhoto(chosenPhoto.id)} disabled={!!savingField}>{savingField === 'photo' ? labels.addingFrontPhoto : labels.confirmAddPhoto}</button>
+            {chosenPhoto && <button type="button" className="btn btn-success btn-plant" onClick={() => addPhoto(chosenPhoto)} disabled={!!savingField}>{savingField === 'photo' ? labels.addingFrontPhoto : labels.confirmAddPhoto}</button>}
           </div>
         </Modal>
       )}

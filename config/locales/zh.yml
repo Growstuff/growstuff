@@ -3682,6 +3682,7 @@ zh:
       product_lookup_adding_front_photo: 正在添加照片…
       product_lookup_photo_error: 无法添加 Open Products Facts 的照片，请重试。
       product_lookup_choose_photo: 选择其他照片
+      product_lookup_other_photos: 其他照片
       product_lookup_choose_photo_option: 添加
       product_lookup_no_photos: 没有其他可用照片。
       product_lookup_cancel_photo: 关闭照片
