@@ -3198,6 +3198,18 @@ ja:
       batch_number: ロット番号
       brand: ブランド
       barcode: バーコード
+      product_lookup_heading: Open Products Facts
+      product_attribution_summary: OpenProductFacts のライセンス
+      product_lookup_image: 商品の写真
+      product_lookup_rear_image: 商品の裏面の写真
+      product_lookup_available_in: 販売国
+      product_attribution_database_html: "%{name} のデータベースは %{license} の下で提供されています。"
+      product_attribution_contents_html: データベース内の個別のコンテンツは %{license} の下で提供されています。
+      product_attribution_images_html: 商品画像は %{license} ライセンスの下で提供されています。
+      product_lookup_capture: 商品を登録
+      product_lookup_loading: 商品を検索中…
+      product_lookup_not_found: このバーコードの商品は見つかりませんでした。
+      product_lookup_error: 商品検索を利用できません。代わりにバーコードのリンクをお試しください。
       maturity_min: 成熟までの日数（最短）
       maturity_max: 成熟までの日数（最長）
       row_spacing_cm: 畝間（cm）

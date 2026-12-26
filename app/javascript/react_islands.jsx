@@ -38,6 +38,7 @@ import PlantingOriginFields from './components/PlantingOriginFields';
 import PlantingRating from './components/PlantingRating';
 import PostEditor from './components/PostEditor';
 import SeasonSuggestions from './components/SeasonSuggestions';
+import SeedProductLookup from './components/SeedProductLookup';
 import UseMyLocation from './components/UseMyLocation';
 import SeedLibrary from './components/SeedLibrary';
 import ScientificNames from './components/ScientificNames';
@@ -46,7 +47,7 @@ import FeedComments from './components/FeedComments';
 import PrivateMessages from './components/PrivateMessages';
 import {mountIslands, registerIslands} from './islands';
 
-registerIslands({AlternateNames, AnimalDialog, AnimalEggsDialog, AnimalWeightDialog, ApiTokenCopy, AuthDialog, BarcodeInlineScanner, CardPhotoDialog, CropFilterPicker, EmailStep, FediConnect, FeedComments, FeedMore, FirstStepsPlanter, GardenCards, GardenLayout, GardenPicker, GardenPlanter, GrowingTable, HarvestChart, JobPicker, LocationPicker, NurseryChip, NurseryPlanter, PhotoDialog, PhotoPicker, PlantPicker, PlantingPicker, PlantingActions, PlantingOrigin, PlantingOriginFields, PlantingRating, PostEditor, PrivateMessages, RecordDialog, ScientificNames, SeasonSuggestions, SeedLibrary, SeedStack, UseMyLocation});
+registerIslands({AlternateNames, AnimalDialog, AnimalEggsDialog, AnimalWeightDialog, ApiTokenCopy, AuthDialog, BarcodeInlineScanner, CardPhotoDialog, CropFilterPicker, EmailStep, FediConnect, FeedComments, FeedMore, FirstStepsPlanter, GardenCards, GardenLayout, GardenPicker, GardenPlanter, GrowingTable, HarvestChart, JobPicker, LocationPicker, NurseryChip, NurseryPlanter, PhotoDialog, PhotoPicker, PlantPicker, PlantingActions, PlantingOrigin, PlantingOriginFields, PlantingRating, PostEditor, PrivateMessages, RecordDialog, ScientificNames, SeasonSuggestions, SeedLibrary, SeedProductLookup, SeedStack, UseMyLocation});
 
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', () => mountIslands());

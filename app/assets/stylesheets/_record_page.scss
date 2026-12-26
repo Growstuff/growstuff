@@ -42,6 +42,16 @@
     }
   }
 
+  .seed-product-lookup:not(:has([data-product-found])) details {
+    display: none;
+  }
+
+  .seed-product-lookup img {
+    max-width: 120px;
+    max-height: 120px;
+    object-fit: contain;
+  }
+
   // The fact cards share the panel's width evenly instead of being fixed at
   // 170px and leaving a third of the row empty. auto-fit drops a column at a
   // time as the panel narrows, so a row is never short on the right.
