@@ -52,7 +52,7 @@ class OpenProductsFactsPhoto
         thumbnail_url = product["image_#{side}_small_url"]
         selected_url = product["image_#{side}_url"]
         selected = images.find do |key, image|
-          key.start_with?("#{side}_") && image.is_a?(Hash) && image.dig('sizes', 'full').present? &&
+          key.start_with?("#{side}_") && image.is_a?(Hash) && image['sizes'].is_a?(Hash) && image['sizes'].key?('full') &&
             selected_url.to_s.end_with?("/#{key}.#{image['rev']}.400.jpg")
         end if images.is_a?(Hash)
         raise Unavailable unless selected && valid_image_url?(selected_url)
