@@ -1,15 +1,35 @@
 %section.seed-product-lookup
   .section-header
     %h2= t('seeds.ui.product_lookup_heading')
-  = react_component 'SeedProductLookup', barcode: seed.barcode,
+  = react_component 'SeedProductLookup', barcode: seed.barcode, seedUrl: seed_path(seed),
+                  canUpdateGmo: can?(:update, seed) && seed.gmo == 'unknown',
+                  canUpdateVariety: can?(:update, seed) && seed.variety.blank?,
+                  canAddFrontPhoto: can?(:update, seed) && can?(:create, Photo) && !seed.photos.exists?(source: 'Open Products Facts', source_id: "#{seed.barcode}:front"),
+                  canAddBackPhoto: can?(:update, seed) && can?(:create, Photo) && !seed.photos.exists?(source: 'Open Products Facts', source_id: "#{seed.barcode}:back"),
+                  importPhotoUrl: import_product_photo_seed_path(seed),
                   labels: { loading: t('seeds.ui.product_lookup_loading'),
                             notFound: t('seeds.ui.product_lookup_not_found'), error: t('seeds.ui.product_lookup_error'),
                             capture: t('seeds.ui.product_lookup_capture'), productImage: t('seeds.ui.product_lookup_image'),
                             rearImage: t('seeds.ui.product_lookup_rear_image'), variety: t('seeds.ui.variety'),
-                            availableIn: t('seeds.ui.product_lookup_available_in') }
+                            availableIn: t('seeds.ui.product_lookup_available_in'), productLabels: t('seeds.ui.product_lookup_labels'),
+                            correctGmo: t('seeds.ui.product_lookup_correct_gmo'),
+                            correctingGmo: t('seeds.ui.product_lookup_correcting_gmo'),
+                            correctVariety: t('seeds.ui.product_lookup_correct_variety'),
+                            correctingVariety: t('seeds.ui.product_lookup_correcting_variety'),
+                            correctionError: t('seeds.ui.product_lookup_correction_error'),
+                            addFrontPhoto: t('seeds.ui.product_lookup_add_front_photo'),
+                            addBackPhoto: t('seeds.ui.product_lookup_add_back_photo'),
+                            addingFrontPhoto: t('seeds.ui.product_lookup_adding_front_photo'),
+                            photoError: t('seeds.ui.product_lookup_photo_error'),
+                            cancelPhoto: t('seeds.ui.product_lookup_cancel_photo'),
+                            frontPhoto: t('seeds.ui.product_lookup_front_photo'), backPhoto: t('seeds.ui.product_lookup_back_photo'),
+                            confirmPhoto: t('seeds.ui.product_lookup_confirm_photo'),
+                            confirmAddPhoto: t('seeds.ui.product_lookup_confirm_add_photo'),
+                            photoAttribution: t('seeds.ui.product_lookup_photo_attribution'),
+                            photoLicense: t('seeds.ui.product_lookup_photo_license') }
   %details.small.text-muted.mt-3
     %summary= t('seeds.ui.product_attribution_summary')
     %ul.mb-0.mt-2
       %li= t('seeds.ui.product_attribution_database_html', name: link_to('Open Products Facts', 'https://world.openproductsfacts.org/'), license: link_to('Open Database License', 'https://opendatacommons.org/licenses/odbl/1.0/'))
       %li= t('seeds.ui.product_attribution_contents_html', license: link_to('Database Contents License', 'https://opendatacommons.org/licenses/dbcl/1.0/'))
-      %li= t('seeds.ui.product_attribution_images_html', license: link_to('Creative Commons Attribution ShareAlike', 'https://creativecommons.org/licenses/by-sa/4.0/'))
+      %li= t('seeds.ui.product_attribution_images_html', license: link_to('Creative Commons Attribution ShareAlike', 'https://creativecommons.org/licenses/by-sa/3.0/deed.en'))

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class SeedsController < DataController
+  skip_load_and_authorize_resource only: :import_product_photo
   GROUPINGS = %w(crop source year use_by heirloom gardener).freeze
   PER_PAGE = 30 # piles of packets on a page of the web page, seeds in the data formats
   NO_USE_BY = 'no use-by date'
@@ -113,6 +114,17 @@ class SeedsController < DataController
       return redirect_to seed_crop_change_path(@seed, from: previous_crop.id) if ask_about_descendants?(previous_crop)
     end
     respond_with(@seed, location: seed_path(@seed, anchor: seed_section_anchor))
+  end
+
+  def import_product_photo
+    seed = Seed.friendly.find(params[:slug])
+    authorize! :update, seed
+    authorize! :create, Photo
+
+    photo = OpenProductsFactsPhoto.new(seed).import!(side: params[:side] || 'front')
+    render json: { photo: { id: photo.id, url: photo_path(photo) } }, status: :created
+  rescue OpenProductsFactsPhoto::Unavailable
+    render json: { error: t('seeds.ui.product_lookup_photo_error') }, status: :unprocessable_content
   end
 
   def destroy

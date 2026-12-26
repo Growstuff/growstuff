@@ -3673,6 +3673,28 @@ es:
       product_lookup_image: Foto del producto
       product_lookup_rear_image: Foto posterior del producto
       product_lookup_available_in: Disponible en
+      product_lookup_labels: Etiquetas
+      product_lookup_correct_gmo: Marcar las semillas como libres de OGM
+      product_lookup_correcting_gmo: Actualizando estado OGM…
+      product_lookup_correct_variety: Usar esta variedad
+      product_lookup_correcting_variety: Actualizando variedad…
+      product_lookup_correction_error: No se pudieron actualizar las semillas. Inténtalo de nuevo.
+      product_lookup_add_front_photo: Añadir foto frontal
+      product_lookup_add_back_photo: Importar foto posterior
+      product_lookup_adding_front_photo: Añadiendo foto…
+      product_lookup_photo_error: No se pudo añadir la foto de Open Products Facts. Inténtalo de nuevo.
+      product_lookup_choose_photo: Elegir otra foto
+      product_lookup_choose_photo_option: Añadir
+      product_lookup_no_photos: No hay más fotos disponibles.
+      product_lookup_cancel_photo: Cerrar fotos
+      product_lookup_front_photo: Frontal
+      product_lookup_back_photo: Posterior
+      product_lookup_photo_number: Foto
+      product_lookup_confirm_photo: ¿Añadir esta foto?
+      product_lookup_change_photo: Cambiar foto
+      product_lookup_confirm_add_photo: Añadir foto
+      product_lookup_photo_attribution: Foto de Open Products Facts. Se indicarán la fuente y la licencia en Growstuff.
+      product_lookup_photo_license: Creative Commons Atribución-CompartirIgual 3.0 (CC BY-SA 3.0)
       product_attribution_database_html: La base de datos de %{name} está disponible bajo la %{license}.
       product_attribution_contents_html: Los contenidos individuales de la base de datos están disponibles bajo la %{license}.
       product_attribution_images_html: Las imágenes de productos están disponibles bajo la licencia %{license}.

@@ -1,12 +1,16 @@
 import {render, screen, waitFor} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 
 import SeedProductLookup from './SeedProductLookup';
 
-const labels = {loading: 'Looking up product…', notFound: 'No product found', error: 'Lookup unavailable', capture: 'Add product', productImage: 'Product photo', rearImage: 'Rear product photo', variety: 'Variety', availableIn: 'Available in'};
-const renderLookup = () => render(<SeedProductLookup barcode="9310428001017" labels={labels} />);
+vi.mock('../api', () => ({patchJson: vi.fn(), postJson: vi.fn()}));
+import {patchJson, postJson} from '../api';
 
-afterEach(() => vi.unstubAllGlobals());
+const labels = {loading: 'Looking up product…', notFound: 'No product found', error: 'Lookup unavailable', capture: 'Add product', productImage: 'Product photo', rearImage: 'Rear product photo', variety: 'Variety', availableIn: 'Available in', productLabels: 'Labels', correctGmo: 'Mark seeds GMO-free', correctingGmo: 'Updating GMO status…', correctVariety: 'Use this variety', correctingVariety: 'Updating variety…', correctionError: 'Could not update', addFrontPhoto: 'Import front photo', addBackPhoto: 'Import back photo', addingFrontPhoto: 'Adding photo…', photoError: 'Could not add photo', cancelPhoto: 'Close photos', frontPhoto: 'Front', backPhoto: 'Back', photoNumber: 'Photo', confirmPhoto: 'Ready to add this photo?', confirmAddPhoto: 'Add photo', photoAttribution: 'Photo from Open Products Facts', photoLicense: 'CC BY-SA 3.0'};
+const renderLookup = (props = {}) => render(<SeedProductLookup barcode="9310428001017" labels={labels} {...props} />);
+
+afterEach(() => { vi.unstubAllGlobals(); patchJson.mockReset(); postJson.mockReset(); });
 
 describe('SeedProductLookup', () => {
   it('requests product data when displayed', async () => {
@@ -35,16 +39,131 @@ describe('SeedProductLookup', () => {
     expect(await screen.findByRole('img', {name: 'Tomato seeds'})).toHaveAttribute('src', 'https://images.openproductsfacts.org/example.jpg');
   });
 
-  it('shows the product variety when supplied', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => ({ok: true, json: async () => ({status: 1, product: {product_name: 'Tomato seeds', variety: 'Roma'}})})));
+  it('shows the product variety from Folksonomy', async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce({ok: true, json: async () => ({status: 1, product: {product_name: 'Tomato seeds'}})})
+      .mockResolvedValueOnce({ok: true, json: async () => [{k: 'variety', v: 'Roma', owner: ''}]});
+    vi.stubGlobal('fetch', fetch);
     renderLookup();
     expect(await screen.findByText('Variety: Roma')).toBeInTheDocument();
+  });
+
+  it('requests variety from the Folksonomy API', async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce({ok: true, json: async () => ({status: 1, product: {product_name: 'Tomato seeds'}})})
+      .mockResolvedValueOnce({ok: true, json: async () => []});
+    vi.stubGlobal('fetch', fetch);
+    renderLookup();
+    await screen.findByText('Tomato seeds');
+    expect(fetch).toHaveBeenCalledWith('https://api.folksonomy.openfoodfacts.org/product/9310428001017/variety', expect.objectContaining({signal: expect.any(AbortSignal)}));
+  });
+
+  it('still shows the product if Folksonomy is unavailable', async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce({ok: true, json: async () => ({status: 1, product: {product_name: 'Tomato seeds'}})})
+      .mockRejectedValueOnce(new Error('network error'));
+    vi.stubGlobal('fetch', fetch);
+    renderLookup();
+    expect(await screen.findByText('Tomato seeds')).toBeInTheDocument();
   });
 
   it('shows countries where the product is available', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ok: true, json: async () => ({status: 1, product: {product_name: 'Tomato seeds', countries: 'Australia, New Zealand'}})})));
     renderLookup();
     expect(await screen.findByText('Available in: Australia, New Zealand')).toBeInTheDocument();
+  });
+
+  it('shows labels from the product API', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ok: true, json: async () => ({status: 1, product: {product_name: 'Tomato seeds', labels: 'No GMOs'}})})));
+    renderLookup();
+    expect(await screen.findByText('Labels: No GMOs')).toBeInTheDocument();
+  });
+
+  it('offers a GMO correction to the owner for a recognized GMO-free label', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ok: true, json: async () => ({status: 1, product: {labels_tags: ['en:no-gmos']}})})));
+    renderLookup({seedUrl: '/seeds/tomato', canUpdateGmo: true});
+    expect(await screen.findByRole('button', {name: labels.correctGmo})).toBeInTheDocument();
+  });
+
+  it('places GMO and variety corrections together below the product details', async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce({ok: true, json: async () => ({status: 1, product: {product_name: 'Tomato seeds', labels: 'No GMOs', labels_tags: ['en:no-gmos']}})})
+      .mockResolvedValueOnce({ok: true, json: async () => [{k: 'variety', v: 'Roma'}]});
+    vi.stubGlobal('fetch', fetch);
+    const {container} = renderLookup({canUpdateGmo: true, canUpdateVariety: true});
+    const varietyButton = await screen.findByRole('button', {name: labels.correctVariety});
+    const actions = container.querySelector('.seed-product-lookup-actions');
+    expect(actions).toContainElement(varietyButton);
+  });
+
+  it('updates only the GMO field when correcting it', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ok: true, json: async () => ({status: 1, product: {labels_tags: ['en:no-gmos']}})})));
+    patchJson.mockImplementation(() => new Promise(() => {}));
+    renderLookup({seedUrl: '/seeds/tomato', canUpdateGmo: true});
+    await userEvent.click(await screen.findByRole('button', {name: labels.correctGmo}));
+    expect(patchJson).toHaveBeenCalledWith('/seeds/tomato.json', {seed: {gmo: 'non-certified GMO-free'}});
+  });
+
+  it('reports a failed GMO correction without changing the seed', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ok: true, json: async () => ({status: 1, product: {labels_tags: ['en:no-gmos']}})})));
+    patchJson.mockResolvedValue({ok: false});
+    renderLookup({seedUrl: '/seeds/tomato', canUpdateGmo: true});
+    await userEvent.click(await screen.findByRole('button', {name: labels.correctGmo}));
+    expect(await screen.findByRole('alert')).toHaveTextContent(labels.correctionError);
+  });
+
+  it('does not offer a GMO correction to other viewers', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ok: true, json: async () => ({status: 1, product: {labels_tags: ['en:no-gmos']}})})));
+    renderLookup();
+    await screen.findByText(labels.notFound);
+    expect(screen.queryByRole('button', {name: labels.correctGmo})).not.toBeInTheDocument();
+  });
+
+  it('does not infer GMO status from unrelated labels', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ok: true, json: async () => ({status: 1, product: {product_name: 'Tomato seeds', labels: 'Organic', labels_tags: ['en:organic']}})})));
+    renderLookup({seedUrl: '/seeds/tomato', canUpdateGmo: true});
+    await screen.findByText('Tomato seeds');
+    expect(screen.queryByRole('button', {name: labels.correctGmo})).not.toBeInTheDocument();
+  });
+
+  it('offers a variety correction for a blank seed variety', async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce({ok: true, json: async () => ({status: 1, product: {product_name: 'Tomato seeds'}})})
+      .mockResolvedValueOnce({ok: true, json: async () => [{k: 'variety', v: 'Roma', owner: ''}]});
+    vi.stubGlobal('fetch', fetch);
+    renderLookup({seedUrl: '/seeds/tomato', canUpdateVariety: true});
+    expect(await screen.findByRole('button', {name: labels.correctVariety})).toBeInTheDocument();
+  });
+
+  it('updates only the variety field when correcting it', async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce({ok: true, json: async () => ({status: 1, product: {product_name: 'Tomato seeds'}})})
+      .mockResolvedValueOnce({ok: true, json: async () => [{k: 'variety', v: 'Roma', owner: ''}]});
+    vi.stubGlobal('fetch', fetch);
+    patchJson.mockImplementation(() => new Promise(() => {}));
+    renderLookup({seedUrl: '/seeds/tomato', canUpdateVariety: true});
+    await userEvent.click(await screen.findByRole('button', {name: labels.correctVariety}));
+    expect(patchJson).toHaveBeenCalledWith('/seeds/tomato.json', {seed: {variety: 'Roma'}});
+  });
+
+  it('does not offer a variety correction to other viewers', async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce({ok: true, json: async () => ({status: 1, product: {product_name: 'Tomato seeds'}})})
+      .mockResolvedValueOnce({ok: true, json: async () => [{k: 'variety', v: 'Roma', owner: ''}]});
+    vi.stubGlobal('fetch', fetch);
+    renderLookup();
+    await screen.findByText('Variety: Roma');
+    expect(screen.queryByRole('button', {name: labels.correctVariety})).not.toBeInTheDocument();
+  });
+
+  it('does not offer a variety that exceeds the seed field limit', async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce({ok: true, json: async () => ({status: 1, product: {product_name: 'Tomato seeds'}})})
+      .mockResolvedValueOnce({ok: true, json: async () => [{k: 'variety', v: 'a'.repeat(101), owner: ''}]});
+    vi.stubGlobal('fetch', fetch);
+    renderLookup({seedUrl: '/seeds/tomato', canUpdateVariety: true});
+    await screen.findByText(/^Variety:/);
+    expect(screen.queryByRole('button', {name: labels.correctVariety})).not.toBeInTheDocument();
   });
 
   it('shows a rear thumbnail when available', async () => {
@@ -65,6 +184,58 @@ describe('SeedProductLookup', () => {
     renderLookup();
     const thumbnail = await screen.findByRole('img', {name: 'Tomato seeds'});
     expect(thumbnail.closest('a')).toHaveAttribute('href', 'https://world.openproductsfacts.org/product/9310428001017');
+  });
+
+  it('offers to add the front photo when permitted', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ok: true, json: async () => ({status: 1, product: {image_front_url: 'https://images.openproductsfacts.org/front.jpg', image_front_small_url: 'https://images.openproductsfacts.org/thumb.jpg'}})})));
+    renderLookup({canAddFrontPhoto: true, importPhotoUrl: '/seeds/tomato/import_product_photo'});
+    expect(await screen.findByRole('button', {name: labels.addFrontPhoto})).toBeInTheDocument();
+  });
+
+  it('places the front-photo import in the common actions area', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ok: true, json: async () => ({status: 1, product: {image_front_url: 'https://images.openproductsfacts.org/front.jpg'}})})));
+    const {container} = renderLookup({canAddFrontPhoto: true});
+    const button = await screen.findByRole('button', {name: labels.addFrontPhoto});
+    expect(container.querySelector('.seed-product-lookup-actions')).toContainElement(button);
+  });
+
+  it('imports the front photo without browser-provided attribution', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ok: true, json: async () => ({status: 1, product: {image_front_url: 'https://images.openproductsfacts.org/front.jpg', image_front_small_url: 'https://images.openproductsfacts.org/thumb.jpg'}})})));
+    postJson.mockImplementation(() => new Promise(() => {}));
+    renderLookup({canAddFrontPhoto: true, importPhotoUrl: '/seeds/tomato/import_product_photo'});
+    await userEvent.click(await screen.findByRole('button', {name: labels.addFrontPhoto}));
+    await userEvent.click(screen.getByRole('button', {name: labels.confirmAddPhoto}));
+    expect(postJson).toHaveBeenCalledWith('/seeds/tomato/import_product_photo', {side: 'front'});
+  });
+
+  it('links the photo licence explanation to CC BY-SA 3.0', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ok: true, json: async () => ({status: 1, product: {image_front_url: 'https://images.openproductsfacts.org/front.jpg', image_front_small_url: 'https://images.openproductsfacts.org/thumb.jpg'}})})));
+    renderLookup({canAddFrontPhoto: true});
+    await userEvent.click(await screen.findByRole('button', {name: labels.addFrontPhoto}));
+    expect(screen.getByRole('link', {name: labels.photoLicense})).toHaveAttribute('href', 'https://creativecommons.org/licenses/by-sa/3.0/deed.en');
+  });
+
+  it('does not offer importing photos to visitors', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ok: true, json: async () => ({status: 1, product: {product_name: 'Tomato seeds', image_front_url: 'https://images.openproductsfacts.org/front.jpg', image_front_small_url: 'https://images.openproductsfacts.org/thumb.jpg'}})})));
+    renderLookup();
+    await screen.findByText('Tomato seeds');
+    expect(screen.queryByRole('button', {name: labels.addFrontPhoto})).not.toBeInTheDocument();
+  });
+
+  it('offers a back-photo import in the common actions area', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ok: true, json: async () => ({status: 1, product: {image_back_url: 'https://images.openproductsfacts.org/back.jpg'}})})));
+    const {container} = renderLookup({canAddBackPhoto: true});
+    const button = await screen.findByRole('button', {name: labels.addBackPhoto});
+    expect(container.querySelector('.seed-product-lookup-actions')).toContainElement(button);
+  });
+
+  it('imports the back photo without browser-provided attribution', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ok: true, json: async () => ({status: 1, product: {image_back_url: 'https://images.openproductsfacts.org/back.jpg'}})})));
+    postJson.mockImplementation(() => new Promise(() => {}));
+    renderLookup({canAddBackPhoto: true, importPhotoUrl: '/seeds/tomato/import_product_photo'});
+    await userEvent.click(await screen.findByRole('button', {name: labels.addBackPhoto}));
+    await userEvent.click(screen.getByRole('button', {name: labels.confirmAddPhoto}));
+    expect(postJson).toHaveBeenCalledWith('/seeds/tomato/import_product_photo', {side: 'back'});
   });
 
   it('opens the thumbnail link safely in a new tab', async () => {
@@ -92,7 +263,7 @@ describe('SeedProductLookup', () => {
     const fetch = vi.fn(async () => ({status: 404}));
     vi.stubGlobal('fetch', fetch);
     renderLookup();
-    await waitFor(() => expect(fetch).toHaveBeenCalledWith('https://world.openproductsfacts.org/api/v2/product/9310428001017.json?fields=product_name,brands,variety,countries,image_front_small_url,image_back_small_url', expect.objectContaining({signal: expect.any(AbortSignal)})));
+    await waitFor(() => expect(fetch).toHaveBeenCalledWith('https://world.openproductsfacts.org/api/v2/product/9310428001017.json?fields=product_name,brands,countries,labels,labels_tags,image_front_url,image_front_small_url,image_back_url,image_back_small_url', expect.objectContaining({signal: expect.any(AbortSignal)})));
   });
 
   it('reports when the barcode is not in the database', async () => {
