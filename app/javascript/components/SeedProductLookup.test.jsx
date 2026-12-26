@@ -4,13 +4,13 @@ import {afterEach, describe, expect, it, vi} from 'vitest';
 
 import SeedProductLookup from './SeedProductLookup';
 
-vi.mock('../api', () => ({patchJson: vi.fn(), postJson: vi.fn()}));
-import {patchJson, postJson} from '../api';
+vi.mock('../api', () => ({getJson: vi.fn(), patchJson: vi.fn(), postJson: vi.fn()}));
+import {getJson, patchJson, postJson} from '../api';
 
-const labels = {loading: 'Looking up product…', notFound: 'No product found', error: 'Lookup unavailable', capture: 'Add product', productImage: 'Product photo', rearImage: 'Rear product photo', variety: 'Variety', availableIn: 'Available in', productLabels: 'Labels', correctGmo: 'Mark seeds GMO-free', correctingGmo: 'Updating GMO status…', correctVariety: 'Use this variety', correctingVariety: 'Updating variety…', correctBrand: 'Use this brand', correctingBrand: 'Updating brand…', correctionError: 'Could not update', addFrontPhoto: 'Import front photo', addBackPhoto: 'Import back photo', addingFrontPhoto: 'Adding photo…', photoError: 'Could not add photo', cancelPhoto: 'Close photos', frontPhoto: 'Front', backPhoto: 'Back', photoNumber: 'Photo', confirmPhoto: 'Ready to add this photo?', confirmAddPhoto: 'Add photo', photoAttribution: 'Photo from Open Products Facts', photoLicense: 'CC BY-SA 3.0'};
+const labels = {loading: 'Looking up product…', notFound: 'No product found', error: 'Lookup unavailable', capture: 'Add product', productImage: 'Product photo', rearImage: 'Rear product photo', variety: 'Variety', availableIn: 'Available in', productLabels: 'Labels', correctGmo: 'Mark seeds GMO-free', correctingGmo: 'Updating GMO status…', correctVariety: 'Use this variety', correctingVariety: 'Updating variety…', correctBrand: 'Use this brand', correctingBrand: 'Updating brand…', correctionError: 'Could not update', addFrontPhoto: 'Import front photo', addBackPhoto: 'Import back photo', otherPhotos: 'Other photos', choosePhotoOption: 'Add', noPhotos: 'No other photos', changePhoto: 'Change photo', addingFrontPhoto: 'Adding photo…', photoError: 'Could not add photo', cancelPhoto: 'Close photos', frontPhoto: 'Front', backPhoto: 'Back', photoNumber: 'Photo', confirmPhoto: 'Ready to add this photo?', confirmAddPhoto: 'Add photo', photoAttribution: 'Photo from Open Products Facts', photoLicense: 'CC BY-SA 3.0'};
 const renderLookup = (props = {}) => render(<SeedProductLookup barcode="9310428001017" labels={labels} {...props} />);
 
-afterEach(() => { vi.unstubAllGlobals(); patchJson.mockReset(); postJson.mockReset(); });
+afterEach(() => { vi.unstubAllGlobals(); getJson.mockReset(); patchJson.mockReset(); postJson.mockReset(); });
 
 describe('SeedProductLookup', () => {
   it('requests product data when displayed', async () => {
@@ -264,6 +264,25 @@ describe('SeedProductLookup', () => {
     await userEvent.click(await screen.findByRole('button', {name: labels.addBackPhoto}));
     await userEvent.click(screen.getByRole('button', {name: labels.confirmAddPhoto}));
     expect(postJson).toHaveBeenCalledWith('/seeds/tomato/import_product_photo', {side: 'back'});
+  });
+
+  it('shows all available product photos in a modal', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ok: true, json: async () => ({status: 1, product: {product_name: 'Seeds'}})})));
+    getJson.mockResolvedValue({ok: true, data: {photos: [{id: '3', thumbnail_url: 'https://images.openproductsfacts.org/3.100.jpg'}]}});
+    renderLookup({canImportPhoto: true, productPhotosUrl: '/seeds/tomato/product_photos'});
+    await userEvent.click(await screen.findByRole('button', {name: labels.otherPhotos}));
+    expect(await screen.findByRole('button', {name: 'Add Photo 3'})).toBeInTheDocument();
+  });
+
+  it('imports a chosen additional photo by ID', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ok: true, json: async () => ({status: 1, product: {product_name: 'Seeds'}})})));
+    getJson.mockResolvedValue({ok: true, data: {photos: [{id: '3', thumbnail_url: 'https://images.openproductsfacts.org/3.100.jpg'}]}});
+    postJson.mockImplementation(() => new Promise(() => {}));
+    renderLookup({canImportPhoto: true, productPhotosUrl: '/seeds/tomato/product_photos', importPhotoUrl: '/seeds/tomato/import_product_photo'});
+    await userEvent.click(await screen.findByRole('button', {name: labels.otherPhotos}));
+    await userEvent.click(await screen.findByRole('button', {name: 'Add Photo 3'}));
+    await userEvent.click(screen.getByRole('button', {name: labels.confirmAddPhoto}));
+    expect(postJson).toHaveBeenCalledWith('/seeds/tomato/import_product_photo', {image_id: '3'});
   });
 
   it('opens the thumbnail link safely in a new tab', async () => {

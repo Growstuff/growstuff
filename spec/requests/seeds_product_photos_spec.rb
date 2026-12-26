@@ -18,6 +18,7 @@ describe 'Importing seed packet photos from Open Products Facts' do
         images: {
           '1' => { sizes: { '100' => {}, '400' => {} } },
           '2' => { sizes: { '100' => {}, '400' => {} } },
+          '3' => { sizes: { '100' => {}, '400' => {}, 'full' => {} } },
           'front_en' => { imgid: '1', rev: '3', sizes: { full: {} } },
           'back_en' => { imgid: '2', rev: '2', sizes: { full: {} } }
         }
@@ -64,6 +65,21 @@ describe 'Importing seed packet photos from Open Products Facts' do
     expect(seed.photos.last.fullsize_url).to end_with('/back_en.2.full.jpg')
   end
 
+  it('lists additional images for the picker') do
+    get product_photos_seed_path(seed, format: :json)
+    expect(response.parsed_body['photos']).to include(hash_including('id' => '3'))
+  end
+
+  it('imports an additional image at its original resolution') do
+    import_photo(image_id: '3')
+    expect(seed.photos.last.fullsize_url).to eq('https://images.openproductsfacts.org/images/products/068/113/109/4924/3.jpg')
+  end
+
+  it('rejects an image ID missing from the provider response') do
+    import_photo(image_id: '4')
+    expect(response).to have_http_status(:unprocessable_content)
+  end
+
   it('rejects a selected image without a full-size version') do
     product[:product][:images]['back_en'][:sizes].delete(:full)
     import_photo(side: 'back')
@@ -84,6 +100,11 @@ describe 'Importing seed packet photos from Open Products Facts' do
 
     it('rejects the import request') do
       import_photo
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it('cannot load the other-photo picker') do
+      get product_photos_seed_path(seed, format: :json)
       expect(response).to have_http_status(:forbidden)
     end
 
