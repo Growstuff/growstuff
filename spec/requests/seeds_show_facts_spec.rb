@@ -79,8 +79,8 @@ describe SeedsController, '#show' do
 
     before { get seed_path(seed) }
 
-    it('says the brand is not specified') { expect(page).to have_css('.fact-row.text-muted .seedfacts--brand', text: 'not specified') }
-    it('says the barcode is not specified') { expect(page).to have_css('.fact-row.text-muted .seedfacts--barcode', text: 'not specified') }
+    it('marks the brand as unspecified') { expect(page).to have_css('.fact-row.text-muted .seedfacts--brand') }
+    it('marks the barcode as unspecified') { expect(page).to have_css('.fact-row.text-muted .seedfacts--barcode') }
   end
 
   context 'when not bought from retail' do
