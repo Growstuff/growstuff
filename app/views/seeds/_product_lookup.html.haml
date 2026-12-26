@@ -1,0 +1,15 @@
+%section.seed-product-lookup
+  .section-header
+    %h2= t('seeds.ui.product_lookup_heading')
+  = react_component 'SeedProductLookup', barcode: seed.barcode,
+                  labels: { loading: t('seeds.ui.product_lookup_loading'),
+                            notFound: t('seeds.ui.product_lookup_not_found'), error: t('seeds.ui.product_lookup_error'),
+                            capture: t('seeds.ui.product_lookup_capture'), productImage: t('seeds.ui.product_lookup_image'),
+                            rearImage: t('seeds.ui.product_lookup_rear_image'), variety: t('seeds.ui.variety'),
+                            availableIn: t('seeds.ui.product_lookup_available_in') }
+  %details.small.text-muted.mt-3
+    %summary= t('seeds.ui.product_attribution_summary')
+    %ul.mb-0.mt-2
+      %li= t('seeds.ui.product_attribution_database_html', name: link_to('Open Products Facts', 'https://world.openproductsfacts.org/'), license: link_to('Open Database License', 'https://opendatacommons.org/licenses/odbl/1.0/'))
+      %li= t('seeds.ui.product_attribution_contents_html', license: link_to('Database Contents License', 'https://opendatacommons.org/licenses/dbcl/1.0/'))
+      %li= t('seeds.ui.product_attribution_images_html', license: link_to('Creative Commons Attribution ShareAlike', 'https://creativecommons.org/licenses/by-sa/4.0/'))

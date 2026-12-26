@@ -4848,6 +4848,18 @@ en:
       batch_number: Batch number
       brand: Brand
       barcode: Barcode
+      product_lookup_heading: Open Products Facts
+      product_attribution_summary: Licence
+      product_lookup_image: Product photo
+      product_lookup_rear_image: Rear product photo
+      product_lookup_available_in: Available in
+      product_attribution_database_html: The %{name} database is available under the %{license}.
+      product_attribution_contents_html: Individual contents of the database are available under the %{license}.
+      product_attribution_images_html: Products images are available under the %{license} licence.
+      product_lookup_capture: Add product
+      product_lookup_loading: Looking up product…
+      product_lookup_not_found: No product found for this barcode.
+      product_lookup_error: Product lookup is unavailable. Try the barcode link instead.
       maturity_min: Days until maturity (min)
       maturity_max: Days until maturity (max)
       row_spacing_cm: Row spacing (cm)

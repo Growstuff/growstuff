@@ -3669,6 +3669,18 @@ de:
       batch_number: Chargennummer
       brand: Marke
       barcode: Strichcode
+      product_lookup_heading: Open Products Facts
+      product_attribution_summary: OpenProductFacts-Lizenzen
+      product_lookup_image: Produktfoto
+      product_lookup_rear_image: Rückseite des Produkts
+      product_lookup_available_in: Erhältlich in
+      product_attribution_database_html: Die Datenbank %{name} ist unter der %{license} verfügbar.
+      product_attribution_contents_html: Einzelne Inhalte der Datenbank sind unter der %{license} verfügbar.
+      product_attribution_images_html: Produktbilder sind unter der %{license}-Lizenz verfügbar.
+      product_lookup_capture: Produkt hinzufügen
+      product_lookup_loading: Produkt wird gesucht…
+      product_lookup_not_found: Für diesen Strichcode wurde kein Produkt gefunden.
+      product_lookup_error: Die Produktsuche ist nicht verfügbar. Versuche stattdessen den Strichcode-Link.
       maturity_min: Tage bis zur Reife (min.)
       maturity_max: Tage bis zur Reife (max.)
       row_spacing_cm: Reihenabstand (cm)

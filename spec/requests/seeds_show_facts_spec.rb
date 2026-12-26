@@ -72,6 +72,14 @@ describe SeedsController, '#show' do
 
     it('lists the brand') { expect(page).to have_css('.fact-row .seedfacts--brand', text: 'Yates') }
     it('lists the barcode') { expect(page).to have_css('.fact-row .seedfacts--barcode', text: '9310428001017') }
+    it('offers a product lookup in the sidebar') { expect(page).to have_css('.seed-product-lookup [data-react-component="SeedProductLookup"]') }
+    it('credits the database and its license') do
+      expect(page).to have_css('.seed-product-lookup a[href="https://opendatacommons.org/licenses/odbl/1.0/"]')
+    end
+    it('groups the licensing details under a summary') do
+      expect(page).to have_css('.seed-product-lookup details > summary', text: I18n.t('seeds.ui.product_attribution_summary'))
+    end
+    it('lists the licensing terms') { expect(page).to have_css('.seed-product-lookup details ul > li', count: 3) }
     it('links the barcode to Open Products Facts in a new tab') do
       expect(page).to have_css('.seedfacts--barcode a[href="https://world.openproductsfacts.org/product/9310428001017"][target="_blank"][rel="noopener noreferrer"]')
     end
@@ -98,6 +106,7 @@ describe SeedsController, '#show' do
     it('marks the brand as unspecified') { expect(page).to have_css('.fact-row.text-muted .seedfacts--brand') }
     it('marks the barcode as unspecified') { expect(page).to have_css('.fact-row.text-muted .seedfacts--barcode') }
     it('does not link an empty barcode') { expect(page).to have_no_css('.seedfacts--barcode a') }
+    it('does not show the product lookup card') { expect(page).to have_no_css('.seed-product-lookup') }
   end
 
   context 'when not bought from retail' do

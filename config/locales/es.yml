@@ -3668,6 +3668,18 @@ es:
       batch_number: Número de lote
       brand: Marca
       barcode: Código de barras
+      product_lookup_heading: Open Products Facts
+      product_attribution_summary: Licencias de OpenProductFacts
+      product_lookup_image: Foto del producto
+      product_lookup_rear_image: Foto posterior del producto
+      product_lookup_available_in: Disponible en
+      product_attribution_database_html: La base de datos de %{name} está disponible bajo la %{license}.
+      product_attribution_contents_html: Los contenidos individuales de la base de datos están disponibles bajo la %{license}.
+      product_attribution_images_html: Las imágenes de productos están disponibles bajo la licencia %{license}.
+      product_lookup_capture: Añadir producto
+      product_lookup_loading: Buscando producto…
+      product_lookup_not_found: No se encontró ningún producto para este código de barras.
+      product_lookup_error: La búsqueda no está disponible. Prueba el enlace del código de barras.
       maturity_min: Días hasta la madurez (mín.)
       maturity_max: Días hasta la madurez (máx.)
       row_spacing_cm: Distancia entre filas (cm)

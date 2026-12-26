@@ -3664,6 +3664,18 @@ zh:
       batch_number: 批次编号
       brand: 品牌
       barcode: 条形码
+      product_lookup_heading: Open Products Facts
+      product_attribution_summary: OpenProductFacts 许可信息
+      product_lookup_image: 产品照片
+      product_lookup_rear_image: 产品背面照片
+      product_lookup_available_in: 销售国家或地区
+      product_attribution_database_html: "%{name} 数据库依据 %{license} 提供。"
+      product_attribution_contents_html: 数据库中的单项内容依据 %{license} 提供。
+      product_attribution_images_html: 产品图片依据 %{license} 许可提供。
+      product_lookup_capture: 添加产品
+      product_lookup_loading: 正在查询产品…
+      product_lookup_not_found: 未找到此条形码对应的产品。
+      product_lookup_error: 产品查询暂时不可用，请尝试条形码链接。
       maturity_min: 成熟天数（最少）
       maturity_max: 成熟天数（最多）
       row_spacing_cm: 行距（厘米）
