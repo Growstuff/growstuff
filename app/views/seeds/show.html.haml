@@ -90,5 +90,5 @@
         .section-header
           %h2= t('seeds.ui.crop')
         = render 'plantings/crop', crop: @seed.crop
-      = render 'seeds/product_lookup', seed: @seed if @seed.barcode.present?
+      = render 'seeds/product_lookup', seed: @seed if current_member && @seed.barcode.present?
       = render 'crops/nutritional_data', crop: @seed.crop

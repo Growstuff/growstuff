@@ -3,7 +3,7 @@ import React, {useEffect, useState} from 'react';
 import {patchJson, postJson} from '../api';
 import Modal from './Modal';
 
-export default function SeedProductLookup({barcode, labels, seedUrl, canUpdateGmo = false, canUpdateVariety = false, canAddFrontPhoto = false, canAddBackPhoto = false, importPhotoUrl}) {
+export default function SeedProductLookup({barcode, labels, seedUrl, seedBrand, canUpdateBrand = false, canUpdateGmo = false, canUpdateVariety = false, canAddFrontPhoto = false, canAddBackPhoto = false, importPhotoUrl}) {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [savingField, setSavingField] = useState(null);
@@ -91,6 +91,8 @@ export default function SeedProductLookup({barcode, labels, seedUrl, canUpdateGm
   }
 
   const suggestedVariety = typeof result?.product?.variety === 'string' ? result.product.variety.trim() : '';
+  const suggestedBrand = typeof result?.product?.brands === 'string' ? result.product.brands.trim() : '';
+  const showBrandAction = canUpdateBrand && suggestedBrand && suggestedBrand.length <= 100 && suggestedBrand !== (seedBrand || '').trim();
 
   return (
     <div className="mt-1">
@@ -122,12 +124,21 @@ export default function SeedProductLookup({barcode, labels, seedUrl, canUpdateGm
         </p>
       )}
       {result?.product && (
+        showBrandAction ||
         canUpdateVariety && suggestedVariety && suggestedVariety.length <= 100 ||
         canUpdateGmo && result.product.labels_tags?.includes('en:no-gmos') ||
         canAddFrontPhoto && result.product.image_front_url ||
         canAddBackPhoto && result.product.image_back_url
       ) && (
         <div className="d-flex flex-wrap gap-2 mt-3 seed-product-lookup-actions">
+            {showBrandAction && (
+              <div>
+                <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => correct('brand', suggestedBrand)} disabled={!!savingField}>
+                  {savingField === 'brand' ? labels.correctingBrand : labels.correctBrand}
+                </button>
+                {saveError === 'brand' && <p role="alert">{labels.correctionError}</p>}
+              </div>
+            )}
             {canUpdateVariety && suggestedVariety && suggestedVariety.length <= 100 && (
               <div>
                 <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => correct('variety', suggestedVariety)} disabled={!!savingField}>
