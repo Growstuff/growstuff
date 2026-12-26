@@ -11,7 +11,7 @@ export function canScanBarcode() {
     globalThis.isSecureContext !== false;
 }
 
-export default function SeedBarcodeScanner({onDetected}) {
+export default function SeedBarcodeScanner({onDetected, compactOnMobile = false, locale = 'en'}) {
   const scanner = useRef(null);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
@@ -19,10 +19,17 @@ export default function SeedBarcodeScanner({onDetected}) {
   useEffect(() => {
     let mounted = true;
     import('@openfoodfacts/openfoodfacts-webcomponents')
-      .then(() => { if (mounted) setReady(true); })
+      .then(async ({setLocale}) => {
+        try {
+          await setLocale(locale || 'en');
+        } catch (_) {
+          await setLocale('en');
+        }
+        if (mounted) setReady(true);
+      })
       .catch(() => { if (mounted) setError('Could not load the barcode scanner. You can enter the barcode manually.'); });
     return () => { mounted = false; };
-  }, []);
+  }, [locale]);
 
   useEffect(() => {
     if (!ready) return undefined;
@@ -40,11 +47,22 @@ export default function SeedBarcodeScanner({onDetected}) {
     return () => element.removeEventListener('barcode-scanner-state', onState);
   }, [ready, onDetected]);
 
+  useEffect(() => {
+    if (!ready || !compactOnMobile || !window.matchMedia) return undefined;
+    const media = window.matchMedia('(max-width: 767px)');
+    const resize = () => {
+      scanner.current.wrapperStyle = {height: media.matches ? '150px' : '300px', width: '100%', 'max-width': '100%'};
+    };
+    resize();
+    media.addEventListener('change', resize);
+    return () => media.removeEventListener('change', resize);
+  }, [ready, compactOnMobile]);
+
   return (
     <div className="mt-2">
       {error && <p role="alert">{error}</p>}
       {!error && !ready && <p role="status">Loading scanner…</p>}
-      {!error && ready && <barcode-scanner ref={scanner}><span slot="message-before-scanning">Tap to scan the barcode on your seed packet</span></barcode-scanner>}
+      {!error && ready && <barcode-scanner ref={scanner}>{(!locale || locale === 'en') && <span slot="message-before-scanning">{compactOnMobile ? 'Tap to scan' : 'Tap to scan the barcode on your seed packet'}</span>}</barcode-scanner>}
     </div>
   );
 }

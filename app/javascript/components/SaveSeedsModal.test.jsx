@@ -4,7 +4,7 @@ import {afterEach, describe, expect, it, vi} from 'vitest';
 
 import SaveSeedsModal from './SaveSeedsModal';
 
-vi.mock('@openfoodfacts/openfoodfacts-webcomponents', () => ({}));
+vi.mock('@openfoodfacts/openfoodfacts-webcomponents', () => ({setLocale: vi.fn(async () => {})}));
 
 const planting = {id: 1, url: '/plantings/tomato', crop: {name: 'Tomato'}};
 const form = {parent_planting_id: 77, saved_at: '2025-06-10', tradable_to_values: ['nowhere', 'locally'], location: 'Wellington', settings_url: '/settings'};
