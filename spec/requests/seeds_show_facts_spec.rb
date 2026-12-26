@@ -88,7 +88,7 @@ describe SeedsController, '#show' do
     end
   end
 
-  context 'when the grower edits a retail barcode' do
+  context 'when the grower edits a retail barcode with product corrections enabled', flipper: :open_products_facts_seed_corrections do
     let(:seed) { create(:seed, source: 'retail outlet', barcode: '9310428001017', gmo: 'unknown', variety: nil) }
     let(:lookup_props) { JSON.parse(page.find('.seed-product-lookup [data-react-component="SeedProductLookup"]')['data-props']) }
 
@@ -106,6 +106,21 @@ describe SeedsController, '#show' do
     it('allows front-photo imports') { expect(lookup_props['canAddFrontPhoto']).to be true }
     it('allows back-photo imports') { expect(lookup_props['canAddBackPhoto']).to be true }
     it('allows importing other photos') { expect(lookup_props['canImportPhoto']).to be true }
+  end
+
+  context 'when product corrections are off' do
+    let(:seed) { create(:seed, source: 'retail outlet', barcode: '9310428001017', gmo: 'unknown', variety: nil) }
+    let(:lookup_props) { JSON.parse(page.find('.seed-product-lookup [data-react-component="SeedProductLookup"]')['data-props']) }
+
+    before do
+      sign_in seed.owner
+      get seed_path(seed)
+    end
+
+    it('disables the brand correction') { expect(lookup_props['canUpdateBrand']).to be false }
+    it('disables the variety correction') { expect(lookup_props['canUpdateVariety']).to be false }
+    it('disables the GMO correction') { expect(lookup_props['canUpdateGmo']).to be false }
+    it('still allows photo imports') { expect(lookup_props['canImportPhoto']).to be true }
   end
 
   context 'when a signed-in non-owner views a retail barcode' do

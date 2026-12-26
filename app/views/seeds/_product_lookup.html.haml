@@ -1,10 +1,11 @@
 %section.seed-product-lookup
+  - product_corrections_enabled = Feature.enabled?(:open_products_facts_seed_corrections, current_member)
   .section-header
     %h2= t('seeds.ui.product_lookup_heading')
   = react_component 'SeedProductLookup', barcode: seed.barcode, seedUrl: seed_path(seed),
-                  seedBrand: seed.brand, canUpdateBrand: can?(:update, seed),
-                  canUpdateGmo: can?(:update, seed) && seed.gmo == 'unknown',
-                  canUpdateVariety: can?(:update, seed) && seed.variety.blank?,
+                   seedBrand: seed.brand, canUpdateBrand: product_corrections_enabled && can?(:update, seed),
+                   canUpdateGmo: product_corrections_enabled && can?(:update, seed) && seed.gmo == 'unknown',
+                   canUpdateVariety: product_corrections_enabled && can?(:update, seed) && seed.variety.blank?,
                   canImportPhoto: can?(:update, seed) && can?(:create, Photo),
                   canAddFrontPhoto: can?(:update, seed) && can?(:create, Photo) && !seed.photos.exists?(source: 'Open Products Facts', source_id: "#{seed.barcode}:front"),
                   canAddBackPhoto: can?(:update, seed) && can?(:create, Photo) && !seed.photos.exists?(source: 'Open Products Facts', source_id: "#{seed.barcode}:back"),
