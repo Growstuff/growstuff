@@ -101,6 +101,7 @@ Rails.application.routes.draw do
   end
 
   resources :seeds, concerns: :has_photos, param: :slug do
+    get :barcode_match, on: :collection
     post :import_product_photo, on: :member
     get :product_photos, on: :member
     resource :crop_change, only: %i(show update), module: :seeds
