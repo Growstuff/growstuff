@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class SeedsController < DataController
-  skip_load_and_authorize_resource only: %i(import_product_photo product_photos)
+  skip_load_and_authorize_resource only: %i(import_product_photo product_photos barcode_match)
   GROUPINGS = %w(crop source year use_by heirloom gardener).freeze
   PER_PAGE = 30 # piles of packets on a page of the web page, seeds in the data formats
   NO_USE_BY = 'no use-by date'
@@ -89,6 +89,24 @@ class SeedsController < DataController
   end
 
   def edit; end
+
+  def barcode_match
+    authorize! :create, Seed
+    fields = %w(variety brand batch_number organic gmo heirloom hardiness row_spacing how_to_sow
+                germination_days_min germination_days_max days_until_maturity_min days_until_maturity_max)
+    details = {}
+    if params[:barcode].to_s.match?(/\A\d{12,13}\z/)
+      Seed.where(barcode: params[:barcode], crop_id: params[:crop_id])
+          .order(created_at: :desc, id: :desc).limit(3).each do |packet|
+        fields.each do |field|
+          value = packet.public_send(field).presence
+          details[field] ||= value if value
+        end
+        details['sow_months'] ||= packet.sow_months.presence if packet.owner_id == current_member.id
+      end
+    end
+    render json: {seed: details}
+  end
 
   def create
     @seed = Seed.new(seed_params)
