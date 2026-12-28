@@ -1065,7 +1065,47 @@ $seed-rule: rgba($brown, 0.15);
   gap: 0.5rem;
 }
 
+// What was read on the packet, for the owner to tick, above the facts it would change.
+.seed-suggestions {
+  margin: 0.75rem 0;
+  padding: 0.75rem;
+  border: 1px solid rgba($brown, 0.25);
+  border-radius: 0.25rem;
+  background: rgba($brown, 0.05);
+
+  h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .seed-suggestions-note,
+  .seed-suggestion-current {
+    color: $ink-muted;
+    font-size: 0.85rem;
+  }
+
+  .seed-suggestions-note {
+    margin: 0 0 0.5rem;
+  }
+
+  .seed-suggestion-label::after {
+    content: ':';
+  }
+
+  .seed-suggestion-current {
+    display: block;
+  }
+}
+
+.seed-suggestions-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
 .packet-sheet.is-editing {
+  .seed-suggestions,
   .packet-facts,
   .packet-sheet-edit-all {
     display: none;

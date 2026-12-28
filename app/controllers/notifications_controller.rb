@@ -33,7 +33,14 @@ class NotificationsController < ApplicationController
     elsif group.topic.nil?
       notifications_path
     else
-      polymorphic_path(group.topic, anchor: (helpers.comment_anchor(group.comment) if group.kind == 'comment'))
+      polymorphic_path(group.topic, anchor: notification_anchor(group))
+    end
+  end
+
+  def notification_anchor(group)
+    case group.kind
+    when 'comment' then helpers.comment_anchor(group.comment)
+    when 'seed_suggestions' then 'facts'
     end
   end
 end

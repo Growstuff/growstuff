@@ -15,6 +15,24 @@ class SeedResource < ApplicationResource
 
   attribute :crop_id, :integer, readable: false
 
+  # What a program read on the packet, for the owner to accept on the seed's page: { facts: {}, by: '' }. Written by
+  # the script, which an admin runs. Not readable, as nobody has checked it.
+  attribute :suggestions, :hash, readable: false, filterable: false, sortable: false
+  before_save do |record|
+    if written?(record) && record.suggestions_changed?
+      context.authorize!(:manage, record)
+      record.suggestions = SeedSuggestions.clean(record.suggestions, record)
+    end
+  end
+  after_save do |record|
+    SeedSuggestions.new(record).notify if written?(record) && record.saved_change_to_suggestions?
+  end
+
+  # Those whose packet has not been read for suggestions yet: what the script reads.
+  filter :needs_suggestions, :boolean do
+    eq { |scope, value| value ? scope.merge(Seed.awaiting_suggestions) : scope }
+  end
+
   belongs_to :crop
   owned
   photos_of 'Seed'

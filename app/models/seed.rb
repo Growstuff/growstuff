@@ -164,6 +164,10 @@ class Seed < ApplicationRecord
   # Seeds of a crop and of its varieties: choosing tomato finds Brandywine
   # tomato seeds too.
   scope :of_crop, ->(crop) { where(crop_id: Crop.where(id: crop.id).or(Crop.where(parent_id: crop.id)).select(:id)) }
+  # Those with a photo of the packet that has not been read for suggestions yet, which is what the script reads.
+  scope :awaiting_suggestions, lambda {
+    current.where(suggestions: nil, id: PhotoAssociation.of_packets.select(:photographable_id))
+  }
   scope :expired, -> { active.where('seeds.plant_before < ?', Time.zone.today) }
 
   # In the last days of a month it is already time to sow for the next one.
@@ -217,6 +221,11 @@ class Seed < ApplicationRecord
   # 'heirloom' or 'hybrid', or nil when it isn't known.
   def heirloom_kind
     heirloom unless heirloom == 'unknown'
+  end
+
+  # Suggestions are guesses for the owner to check, so the public JSON of a seed leaves them out.
+  def serializable_hash(options = nil)
+    super.except('suggestions')
   end
 
   def seed_slug
