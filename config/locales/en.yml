@@ -5136,7 +5136,7 @@ en:
       note: Read automatically from your photos, so it makes mistakes. Tick what matches the packet.
       note_by: Read from your photos by %{by}, which makes mistakes. Tick what matches the packet.
       replaces: 'Replaces: %{value}'
-      save: Save ticked
+      save: Save suggestions
       unticked: Anything you leave unticked is dismissed.
       update:
         saved: Saved to your seeds.
