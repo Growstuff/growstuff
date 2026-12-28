@@ -37,3 +37,6 @@ cc-test-reporter
 /config/*.key
 
 .envrc
+
+# Python caches
+__pycache__/
