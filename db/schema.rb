@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1474,6 +1474,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_000000) do
     t.string "slug"
     t.integer "sow_months", default: [], null: false, comment: "The months, 1 to 12, the packet says to sow in. Empty when it says nothing.", array: true
     t.string "source"
+    t.jsonb "suggestions", comment: "What a program read on the packet, for the owner to accept or not. Null until it has been looked at."
     t.string "tradable_to", default: "nowhere"
     t.datetime "updated_at", precision: nil
     t.string "variety"

@@ -1,0 +1,22 @@
+-# What was read on the packet's photos that isn't on the seed yet, for its owner to
+-# tick. What fills a gap starts ticked; what would replace something doesn't.
+- suggestions = SeedSuggestions.new(seed)
+- if suggestions.any?
+  - form_id = "seed-suggestions-#{seed.id}"
+  %section.seed-suggestions
+    %h3= t('.heading')
+    %p.seed-suggestions-note= suggestions.by ? t('.note_by', by: suggestions.by) : t('.note')
+    = form_with url: seed_suggestions_path(seed), method: :patch, id: form_id do
+      - suggestions.groups.each do |group|
+        - fills_a_gap = suggestions.fills_a_gap?(group)
+        .form-check
+          = check_box_tag 'accept[]', group, fills_a_gap, id: "#{form_id}-#{group}", class: 'form-check-input'
+          = label_tag "#{form_id}-#{group}", nil, class: 'form-check-label' do
+            %span.seed-suggestion-label= seed_suggestion_label(group)
+            %strong= seed_suggestion_text(suggestions.suggested, group)
+            - unless fills_a_gap
+              %span.seed-suggestion-current= t('.replaces', value: seed_suggestion_text(seed, group))
+    %p.seed-suggestions-note= t('.unticked')
+    .seed-suggestions-actions
+      = button_to t('.dismiss'), seed_suggestions_path(seed), method: :delete, class: 'btn btn-secondary'
+      %button.btn.btn-primary{ type: 'submit', form: form_id }= t('.save')

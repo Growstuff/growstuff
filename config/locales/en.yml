@@ -2727,6 +2727,7 @@ en:
         one: "%{actors} is now following you"
         other: "%{actors} are now following you"
       mention: "%{actors} mentioned you in %{topic}"
+      seed_suggestions: "%{actors} read the packet of %{topic}, and has suggestions for you"
     time_ago: "%{time} ago"
     unread: Unread
   notifier_mailer:
@@ -5126,6 +5127,19 @@ en:
     show:
       heading: "%{crop} seeds"
     string: "%{crop} seeds belonging to %{owner}"
+    suggestions:
+      destroy:
+        dismissed: Suggestions dismissed.
+      dismiss: Dismiss all
+      hardiness: Hardiness
+      heading: Suggested from your packet
+      note: Read automatically from your photos, so it makes mistakes. Tick what matches the packet.
+      note_by: Read from your photos by %{by}, which makes mistakes. Tick what matches the packet.
+      replaces: 'Replaces: %{value}'
+      save: Save ticked
+      unticked: Anything you leave unticked is dismissed.
+      update:
+        saved: Saved to your seeds.
     updated: Seed was successfully updated.
   stalls:
     about_growstuff:

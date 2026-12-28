@@ -10,7 +10,7 @@
                    edit: [:text_field, :batch_number] } do
   %strong= seed.batch_number.presence || t('seeds.ui.not_specified')
 
-- if seed.bought_from_retail?
+- if seed.bought_from_retail? || seed.brand.present?
   = render layout: 'seeds/fact_row',
            locals: { seed:, label: t('seeds.ui.brand'), display: 'brand', muted: seed.brand.blank?,
                      edit: [:text_field, :brand] } do
