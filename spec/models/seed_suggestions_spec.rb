@@ -21,6 +21,13 @@ describe SeedSuggestions do
     end
 
     it('keeps who read them') { expect(clean['by']).to eq 'a-model' }
+    it('has no comment when none was given') { expect(clean['comment']).to eq '' }
+
+    context 'with a long comment' do
+      subject(:clean) { described_class.clean({ facts:, comment: 'word ' * 200 }, create(:seed)) }
+
+      it('shortens it') { expect(clean['comment'].length).to be <= described_class::COMMENT_LENGTH }
+    end
 
     context 'with months that are not months' do
       let(:facts) { { sow_months: [13] } }

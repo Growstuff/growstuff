@@ -1089,6 +1089,49 @@ $seed-rule: rgba($brown, 0.15);
     margin: 0 0 0.5rem;
   }
 
+  // What CropBot has to say about the packet, in a speech bubble from its picture.
+  .seed-suggestions-comment {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .seed-suggestions-cropbot {
+    flex: none;
+    border-radius: 50%;
+  }
+
+  .seed-suggestions-bubble {
+    position: relative;
+    min-width: 0;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border: 2px solid $brown;
+    border-radius: 1rem;
+    background: $white;
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+
+    // The tail: a square on its corner, with only its two outer edges drawn.
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0.75rem;
+      left: calc(-0.5rem - 2px);
+      width: 1rem;
+      height: 1rem;
+      border: solid $brown;
+      border-width: 0 0 2px 2px;
+      background: $white;
+      transform: rotate(45deg);
+    }
+  }
+
+  .seed-suggestions-speaker {
+    display: block;
+  }
+
   .seed-suggestion-label::after {
     content: ':';
   }

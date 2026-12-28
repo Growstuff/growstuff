@@ -6,6 +6,12 @@
   %section.seed-suggestions
     %h3= t('.heading')
     %p.seed-suggestions-note= suggestions.by ? t('.note_by', by: suggestions.by) : t('.note')
+    - if suggestions.comment
+      .seed-suggestions-comment
+        = cropbot_avatar
+        %p.seed-suggestions-bubble
+          %strong.seed-suggestions-speaker= t('.cropbot')
+          = suggestions.comment
     = form_with url: seed_suggestions_path(seed), method: :patch, id: form_id do
       - suggestions.groups.each do |group|
         - fills_a_gap = suggestions.fills_a_gap?(group)

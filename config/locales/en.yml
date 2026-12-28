@@ -5128,6 +5128,7 @@ en:
       heading: "%{crop} seeds"
     string: "%{crop} seeds belonging to %{owner}"
     suggestions:
+      cropbot: CropBot
       destroy:
         dismissed: Suggestions dismissed.
       dismiss: Dismiss all

@@ -9,6 +9,12 @@ module SeedSuggestionsHelper
     'gmo' => 'ui.gmo_fact', 'hardiness' => 'suggestions.hardiness'
   }.freeze
 
+  # CropBot's picture, beside what it has to say.
+  def cropbot_avatar
+    cropbot = Member.find_by(login_name: 'cropbot')
+    avatar_image(cropbot, 40, class: 'seed-suggestions-cropbot') if cropbot
+  end
+
   def seed_suggestion_label(group)
     t("seeds.#{LABELS.fetch(group)}")
   end

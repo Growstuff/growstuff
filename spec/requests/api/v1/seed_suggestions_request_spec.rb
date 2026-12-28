@@ -7,7 +7,10 @@ RSpec.describe 'Suggesting facts for a seed' do
   include_context 'with an API member'
 
   let(:seed) { create(:seed, brand: nil) }
-  let(:suggested) { { 'facts' => { 'brand' => 'D.T. Brown', 'sow_months' => [9, 10], 'organic' => 'very' }, 'by' => 'a-model' } }
+  let(:comment) { 'The front says 5 to 8 days and the back says 7 to 10.' }
+  let(:suggested) do
+    { 'facts' => { 'brand' => 'D.T. Brown', 'sow_months' => [9, 10], 'organic' => 'very' }, 'comment' => comment, 'by' => 'a-model' }
+  end
 
   def suggest
     patch "/api/v1/seeds/#{seed.id}", headers: auth_headers,
@@ -21,6 +24,7 @@ RSpec.describe 'Suggesting facts for a seed' do
 
     it('is saved') { expect(response).to have_http_status(:ok) }
     it('keeps the facts a seed can have') { expect(seed.reload.suggestions['facts']).to eq suggested['facts'].except('organic') }
+    it('keeps the comment') { expect(seed.reload.suggestions['comment']).to eq comment }
     it('does not change the seed itself') { expect(seed.reload.brand).to be_nil }
     it('does not show them') { expect(json['data']['attributes']).not_to have_key('suggestions') }
     it('tells the owner') { expect(seed.owner.notifications.count).to eq 1 }

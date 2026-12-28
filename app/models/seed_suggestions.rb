@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 # What a program read on the photos of a seed's packet, waiting for the seed's owner to accept or dismiss it.
-# Kept in the seed's `suggestions` as { facts: { field => value }, by: the program, at: when }. Once the owner
+# Kept in the seed's `suggestions` as { facts: { field => value }, comment: anything the owner should know about
+# them, such as the packet contradicting itself, by: the program, at: when }. Once the owner
 # has decided, the facts are emptied and the rest stays, so the packet is not read again.
 class SeedSuggestions
   # What the owner is asked about, and the fields each is made of.
@@ -23,15 +24,17 @@ class SeedSuggestions
     'hardiness'    => %w(hardiness)
   }.freeze
   FIELDS = GROUPS.values.flatten.freeze
+  COMMENT_LENGTH = 300
 
   class << self
     # Suggestions as they may be kept: only the fields above, and only values the seed can have.
     def clean(given, seed)
       given = given.to_h.deep_stringify_keys
       facts = given['facts'].is_a?(Hash) ? given['facts'].slice(*FIELDS) : {}
-      { 'facts' => facts.select { |field, value| possible?(seed, field, value) },
-        'by'    => given['by'].to_s.first(100),
-        'at'    => Time.current.iso8601 }
+      { 'facts'   => facts.select { |field, value| possible?(seed, field, value) },
+        'comment' => given['comment'].to_s.squish.truncate(COMMENT_LENGTH, separator: ' '),
+        'by'      => given['by'].to_s.first(100),
+        'at'      => Time.current.iso8601 }
     end
 
     def unknown?(value)
@@ -67,6 +70,10 @@ class SeedSuggestions
 
   def by
     seed.suggestions&.dig('by').presence
+  end
+
+  def comment
+    seed.suggestions&.dig('comment').presence
   end
 
   # The groups that would change something on the seed.
