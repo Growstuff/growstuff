@@ -25,6 +25,7 @@ class GardenLayoutSerializer
       plantable:         @resizable && @garden.active,
       layout_url:        routes.layout_member_garden_path(@garden.owner, @garden, format: :json),
       spade_icon_url:    ActionController::Base.helpers.image_path('spade-marker.svg'),
+      variety_label:     I18n.t('plantings.form.variety_optional'),
       # There's no compost bin in the icon set; a worm is the nearest thing.
       compost_icon_url:  ActionController::Base.helpers.image_path('icons/earth-worm.svg'),
       save_url:          routes.update_layout_member_garden_path(@garden.owner, @garden),

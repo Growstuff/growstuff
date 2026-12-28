@@ -10,7 +10,8 @@ module GardensHelper
 
   # What the GardenPlanter island needs to open the planting dialog for a garden.
   def garden_planter_props(garden)
-    { garden: { id: garden.id, name: garden.name }, buttonClass: 'btn btn-sm section-add', iconUrl: image_path('icons/planting.svg') }
+    { garden: { id: garden.id, name: garden.name }, buttonClass: 'btn btn-sm section-add', iconUrl: image_path('icons/planting.svg'),
+      varietyLabel: t('plantings.form.variety_optional') }
   end
 
   # The garden types to choose from, as name and id.
@@ -25,6 +26,7 @@ module GardensHelper
       gardens:           GardenCardSerializer.collection(gardens, ability: card_ability, show_owner: owner.blank?),
       default_icon_url:  image_path('icons/planting.svg'),
       spade_icon_url:    image_path('spade-marker.svg'),
+      variety_label:     t('plantings.form.variety_optional'),
       harvest_icon_url:  image_path('icons/harvest.svg'),
       seed_icon_url:     image_path('icons/seeds.svg'),
       photo_icon_url:    image_path('icons/photo.svg'),

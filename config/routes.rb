@@ -101,6 +101,8 @@ Rails.application.routes.draw do
   end
 
   resources :seeds, concerns: :has_photos, param: :slug do
+    post :import_product_photo, on: :member
+    get :product_photos, on: :member
     resource :crop_change, only: %i(show update), module: :seeds
     get 'plantings' => 'plantings#index'
     get 'crop/:crop' => 'seeds#index', as: 'seeds_by_crop', on: :collection

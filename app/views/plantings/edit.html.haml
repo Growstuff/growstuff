@@ -1,3 +1,6 @@
 = content_for :title, t('.title')
 
+- content_for :scripts do
+  = javascript_include_tag 'react_islands', defer: true
+
 = render 'form'

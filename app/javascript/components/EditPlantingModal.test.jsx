@@ -12,10 +12,19 @@ const planting = {id: 1, url: '/plantings/tomato', crop: {name: 'Tomato'}};
 const form = {
   planting: {
     crop: {id: 5, name: 'Tomato'}, planted_at: '2025-05-01', planted_from: 'seed', sunniness: 'sun', quantity: 3,
-    overall_rating: 4, description: 'Doing well', finished: false, finished_at: '', failed: false,
+    variety: 'Brandywine', overall_rating: 4, description: 'Doing well', finished: false, finished_at: '', failed: false,
   },
+  labels: {variety: 'Variety'},
   planted_from_values: ['seed', 'seedling'],
   sunniness_values: ['sun', 'shade'],
+  origin: {
+    initial_value: {planted_from: 'seed', parent_seed_id: 7, seedling_attributes: {}},
+    kinds: [{value: 'seed', label: 'Seed'}, {value: 'seedling', label: 'Seedling'}, {value: 'cutting', label: 'Cutting'}],
+    seeds: [{id: 7, name: 'Tomato packet'}, {id: 8, name: 'Other tomato packet'}],
+    seedling_sources: [{value: 'nursery', label: 'Nursery'}],
+    labels: {grown_from: 'Grown from', method: 'Starting method', packet: 'Seed packet', no_packet: 'No linked packet',
+      not_recorded: 'Not recorded', source: 'Seedling source', supplier: 'Supplier', label_text: 'Label text'},
+  },
 };
 
 function stubFetch(...replies) {
@@ -63,6 +72,22 @@ describe('EditPlantingModal', () => {
     expect(await screen.findByRole('radio', {name: '4 of 5'})).toBeChecked();
   });
 
+  it('fills in the variety', async () => {
+    stubFetch({data: form});
+    setup();
+    expect(await screen.findByLabelText(form.labels.variety)).toHaveValue('Brandywine');
+  });
+
+  it('saves a changed variety', async () => {
+    const fetch = stubFetch({data: form}, {data: {garden: {}}});
+    setup();
+    const variety = await screen.findByLabelText(form.labels.variety);
+    await userEvent.clear(variety);
+    await userEvent.type(variety, 'Roma');
+    await userEvent.click(screen.getByRole('button', {name: 'Save'}));
+    expect(JSON.parse(fetch.mock.calls[1][1].body).planting.variety).toBe('Roma');
+  });
+
   it('has no finished date until finished is ticked', async () => {
     stubFetch({data: form});
     setup();
@@ -99,6 +124,53 @@ describe('EditPlantingModal', () => {
     setup();
     await userEvent.click(await screen.findByRole('button', {name: 'Save'}));
     expect(fetch).toHaveBeenLastCalledWith('/plantings/tomato', expect.objectContaining({method: 'PATCH'}));
+  });
+
+  it('fills in the linked seed packet', async () => {
+    stubFetch({data: form});
+    setup();
+    expect(await screen.findByLabelText(form.origin.labels.packet)).toHaveValue('7');
+  });
+
+  it('saves a changed seed packet with the other edits', async () => {
+    const fetch = stubFetch({data: form}, {data: {garden: {}}});
+    setup();
+    await userEvent.selectOptions(await screen.findByLabelText(form.origin.labels.packet), '8');
+    await userEvent.click(screen.getByRole('button', {name: 'Save'}));
+    expect(JSON.parse(fetch.mock.calls[1][1].body).planting.parent_seed_id).toBe('8');
+  });
+
+  it('removes a linked packet when changing the starting method', async () => {
+    const fetch = stubFetch({data: form}, {data: {garden: {}}});
+    setup();
+    await userEvent.selectOptions(await screen.findByLabelText(form.origin.labels.method), 'cutting');
+    await userEvent.click(screen.getByRole('button', {name: 'Save'}));
+    expect(JSON.parse(fetch.mock.calls[1][1].body).planting).toMatchObject({planted_from: 'cutting', parent_seed_id: null});
+  });
+
+  it('saves seedling details', async () => {
+    const fetch = stubFetch({data: form}, {data: {garden: {}}});
+    setup();
+    await userEvent.selectOptions(await screen.findByLabelText(form.origin.labels.method), 'seedling');
+    await userEvent.selectOptions(screen.getByLabelText(form.origin.labels.source), 'nursery');
+    await userEvent.type(screen.getByLabelText(form.origin.labels.supplier), 'Local nursery');
+    await userEvent.click(screen.getByRole('button', {name: 'Save'}));
+    expect(JSON.parse(fetch.mock.calls[1][1].body).planting.seedling_attributes).toEqual({source: 'nursery', supplier: 'Local nursery'});
+  });
+
+  it('fills in existing seedling details', async () => {
+    stubFetch({data: {...form, origin: {...form.origin, initial_value: {
+      planted_from: 'seedling', parent_seed_id: null, seedling_attributes: {source: 'nursery', supplier: 'Local nursery'},
+    }}}});
+    setup();
+    expect(await screen.findByLabelText(form.origin.labels.supplier)).toHaveValue('Local nursery');
+  });
+
+  it('does not save an origin change before submitting the form', async () => {
+    const fetch = stubFetch({data: form});
+    setup();
+    await userEvent.selectOptions(await screen.findByLabelText(form.origin.labels.packet), '8');
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 
   it('hands the refreshed garden to onSaved', async () => {

@@ -54,9 +54,8 @@ class Rack::Attack
 
   ### Cache Config ###
 
-  # Count requests in this process's memory, not in Rails.cache (memcached).
-  # When memcached times out, the counters silently stop working and
-  # crawlers are never throttled or banned.
+  # Count requests in this process's memory, not in Rails.cache, so the counters
+  # keep working if the shared cache store is ever unavailable.
   # Each Puma worker keeps its own counters, so the effective limits are
   # per worker.
   cache.store = ActiveSupport::Cache::MemoryStore.new(size: 8.megabytes)

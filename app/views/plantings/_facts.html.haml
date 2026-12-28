@@ -131,7 +131,8 @@
       %h3= t('.variety')
       .fact-value
         %strong.plantingfact--variety= planting.variety
-        %span= link_to t('.variety_from_packet'), planting.parent_seed
+        - if planting.parent_seed && planting.variety == planting.parent_seed.variety
+          %span= link_to t('.variety_from_packet'), planting.parent_seed
 
   -# Facts that only some plantings have.
   = render 'plantings/hardiness', planting: planting
