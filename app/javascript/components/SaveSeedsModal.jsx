@@ -30,7 +30,7 @@ const PACKET_FIELDS = ['variety', 'brand', 'batch_number', 'organic', 'gmo', 'he
 //
 // Without a planting, give it a crop instead, and where the seeds came from as
 // source (a key of SOURCES, or the value it stands for; saved unless said). The form comes from /seeds/new.json?crop_id=.
-export default function SaveSeedsModal({planting, crop: chosenCrop, iconUrl, lead = [], source: knownSource, onBack, onClose, onSaved}) {
+export default function SaveSeedsModal({planting, crop: chosenCrop, iconUrl, lead = [], source: knownSource, scannedSeed, onBack, onClose, onSaved}) {
   const crop = chosenCrop || planting.crop;
   const [form, setForm] = useState(null); // {crop, parent_planting_id, saved_at, tradable_to_values, location, settings_url}
   const [values, setValues] = useState(null);
@@ -48,7 +48,9 @@ export default function SaveSeedsModal({planting, crop: chosenCrop, iconUrl, lea
         const {ok, data} = await getJson(formUrl, {signal: controller.signal});
         if (!ok) throw new Error('load failed');
         setForm(data);
-        setValues({quantity: '', variety: data.variety || '', tradable_to: 'nowhere', description: '', brand: '', barcode: '', source: SOURCES[knownSource] || knownSource || SOURCES.saved});
+        setValues({quantity: '', variety: data.variety || '', tradable_to: 'nowhere', description: '', brand: '', barcode: '', source: SOURCES[knownSource] || knownSource || SOURCES.saved,
+          ...Object.fromEntries(PACKET_FIELDS.filter((field) => scannedSeed?.[field] != null).map((field) => [field, scannedSeed[field]])),
+          ...(scannedSeed?.barcode ? {barcode: scannedSeed.barcode} : {})});
       } catch (error) {
         if (error.name !== 'AbortError') setLoadError(true);
       }

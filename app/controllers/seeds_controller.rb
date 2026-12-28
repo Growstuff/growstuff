@@ -96,8 +96,13 @@ class SeedsController < DataController
                 germination_days_min germination_days_max days_until_maturity_min days_until_maturity_max)
     details = {}
     if params[:barcode].to_s.match?(/\A\d{12,13}\z/)
-      Seed.where(barcode: params[:barcode], crop_id: params[:crop_id])
-          .order(created_at: :desc, id: :desc).limit(3).each do |packet|
+      matches = Seed.where(barcode: params[:barcode])
+      # With no crop chosen yet, use the newest matching packet's crop rather
+      # than mixing facts from packets registered against different crops.
+      crop_id = params[:crop_id].presence || matches.order(created_at: :desc, id: :desc).pick(:crop_id)
+      matches = matches.where(crop_id: crop_id) if crop_id
+      matches.order(created_at: :desc, id: :desc).limit(3).each do |packet|
+        details['crop'] ||= { id: packet.crop_id, name: packet.crop.name } unless params[:crop_id].present?
         fields.each do |field|
           value = packet.public_send(field).presence
           details[field] ||= value if value
