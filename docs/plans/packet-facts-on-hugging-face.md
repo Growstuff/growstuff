@@ -8,7 +8,7 @@ Status: proposed. Nothing here has been built, and no account has been made.
 
 Read the packet photos waiting on Growstuff in batches on Hugging Face, using an open model, and turn what is read into suggestions for each seed's owner.
 
-Today `script/ocr/suggest_seed_facts.py` does this on one person's computer with their own Claude sign-in. That works, but only while that person is at their computer. A Growstuff account means others can run it, and the cost belongs to Growstuff.
+Today `script/ocr/suggest_seed_facts.py` does this on one person's computer with their own Copilot or Claude sign-in. That works, but only while that person is at their computer. A Growstuff account means others can run it, and the cost belongs to Growstuff.
 
 ## How it would work
 
@@ -61,7 +61,7 @@ The Job's machine is US$0.01 an hour. Storage for the results file should be tin
 
 Add to `suggest_seed_facts.py`:
 
-- a choice of where the model runs: Claude, as now, or Hugging Face
+- Hugging Face as another place the model can run, beside Copilot and Claude
 - an option to write the results to a file, saved after each packet so a stopped Job loses little
 - an option to upload suggestions from a results file, without reading the photos again
 
