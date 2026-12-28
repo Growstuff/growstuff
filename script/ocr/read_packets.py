@@ -21,6 +21,8 @@ Progress and errors go to stderr.
                          --upload needs it; reading is public.
 
     --limit N        read only the first N photos (the oldest that need it)
+    --target KIND:ID read one seed's packet photos (seed:123) or one photo
+                     (photo:456); only photos still needing OCR are read
     --upload         save the text on each photo (otherwise only show it)
     --list           only list the photos that need reading, without reading them
     --min-words N    don't save less than N real-looking words (default 3). Photos
@@ -42,6 +44,7 @@ Needs only the python3 standard library, and whatever OCR command is used.
 
 import argparse
 import datetime
+import itertools
 import json
 import os
 import re
@@ -73,7 +76,7 @@ def get_json(url, token=None):
         return json.load(response)
 
 
-def photos_needing_ocr(base_url, token, limit=None):
+def photos_needing_ocr(base_url, token, limit=None, seed_id=None):
     """Yield the photos of seed packets with no text yet, oldest first.
 
     Pages are asked for by number, not by following the API's own links, which
@@ -82,9 +85,10 @@ def photos_needing_ocr(base_url, token, limit=None):
     size = min(limit or PAGE_SIZE, PAGE_SIZE)
     count = 0
     for number in range(1, 10_000):
-        query = urllib.parse.urlencode(
-            {"filter[needs_ocr]": "true", "page[size]": size, "page[number]": number}
-        )
+        params = {"filter[needs_ocr]": "true", "page[size]": size, "page[number]": number}
+        if seed_id is not None:
+            params["filter[seed_id]"] = seed_id
+        query = urllib.parse.urlencode(params)
         page = get_json(f"{base_url}/api/v1/photos?{query}", token)
         for photo in page["data"]:
             if limit is not None and count >= limit:
@@ -97,6 +101,19 @@ def photos_needing_ocr(base_url, token, limit=None):
             }
         if len(page["data"]) < size:
             return
+
+
+def targeted_photos(base_url, token, target):
+    kind, identifier = target.split(":", 1)
+    if kind == "photo":
+        photo = get_json(f"{base_url}/api/v1/photos/{identifier}", token)["data"]
+        attributes = photo["attributes"]
+        if attributes["label"] not in ("front", "back") or attributes.get("ocr-text"):
+            return []
+        return [{"photo_id": photo["id"], "label": attributes["label"],
+                 "image_url": attributes["fullsize-url"]}]
+
+    return photos_needing_ocr(base_url, token, seed_id=identifier)
 
 
 def larger(url):
@@ -215,6 +232,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--base-url", default=os.environ.get("GROWSTUFF_URL", DEFAULT_URL))
     parser.add_argument("--limit", "-n", type=int, help="read only the first N photos (the oldest)")
+    parser.add_argument("--target", help="seed:ID or photo:ID to read a particular packet or image")
     parser.add_argument("--upload", action="store_true", help="save the text on each photo")
     parser.add_argument("--list", action="store_true", help="list the photos that need reading, without reading them")
     parser.add_argument("--min-words", type=int, default=3, help="the least real-looking words worth saving")
@@ -228,6 +246,8 @@ def main():
 
     if args.limit is not None and args.limit < 1:
         sys.exit("--limit must be at least 1.")
+    if args.target and not re.fullmatch(r"(?:seed|photo):[1-9][0-9]*", args.target):
+        parser.error("--target must be seed:ID or photo:ID with a positive numeric ID")
     base_url = args.base_url.rstrip("/")
     token = os.environ.get("GROWSTUFF_API_TOKEN")
     if args.upload and not token:
@@ -239,7 +259,8 @@ def main():
     try:
         if args.list:
             count = 0
-            for photo in photos_needing_ocr(base_url, token, args.limit):
+            for photo in (itertools.islice(targeted_photos(base_url, token, args.target), args.limit)
+                          if args.target else photos_needing_ocr(base_url, token, args.limit)):
                 count += 1
                 print(json.dumps(photo), flush=True)
             print(f"{count} photo(s) listed.", file=sys.stderr)
@@ -255,8 +276,9 @@ def photos_to_read(base_url, token, args):
     """The photos waiting to be read, oldest first, less any tried before. The whole
     waiting list is fetched first: photos saved partway through would drop off it,
     and shift the pages not yet asked for."""
-    tried = set() if args.retry_tried else load_tried(args.state, base_url)
-    photos = [photo for photo in photos_needing_ocr(base_url, token) if photo["photo_id"] not in tried]
+    tried = set() if args.retry_tried or args.target else load_tried(args.state, base_url)
+    candidates = targeted_photos(base_url, token, args.target) if args.target else photos_needing_ocr(base_url, token)
+    photos = [photo for photo in candidates if photo["photo_id"] not in tried]
     return photos[: args.limit]
 
 

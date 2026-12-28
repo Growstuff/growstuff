@@ -1,0 +1,81 @@
+name: Read seed packet photos
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Optional target: seed:123 or photo:456 (blank reads oldest photos)'
+        required: false
+        type: string
+      limit:
+        description: Maximum number of photos to read
+        required: true
+        default: '10'
+        type: string
+      upload:
+        description: Save OCR text to Growstuff (otherwise dry run)
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packet-ocr
+  cancel-in-progress: false
+
+jobs:
+  read-packets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # The script records photos with too little text so they are not retried
+      # on every invocation. Use a new cache key for each run (caches are immutable).
+      - name: Restore tried photos
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ runner.temp }}/packet-ocr-state.json
+          key: packet-ocr-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: packet-ocr-
+
+      - name: Check photo limit
+        env:
+          LIMIT: ${{ inputs.limit }}
+        run: |
+          if ! [[ "$LIMIT" =~ ^[1-9][0-9]*$ ]]; then
+            echo 'Limit must be a positive integer.' >&2
+            exit 1
+          fi
+
+      - name: Build OCR image
+        run: docker build -t growstuff-packet-ocr script/ocr
+
+      - name: Read packet photos
+        env:
+          LIMIT: ${{ inputs.limit }}
+          UPLOAD: ${{ inputs.upload }}
+          TARGET: ${{ inputs.target }}
+          GROWSTUFF_API_TOKEN: ${{ secrets.GROWSTUFF_API_TOKEN }}
+          STATE: ${{ runner.temp }}/packet-ocr-state.json
+        run: |
+          args=(--limit "$LIMIT" --clean --state /data/packet-ocr-state.json)
+          if [[ -n "$TARGET" ]]; then
+            args+=(--target "$TARGET")
+          fi
+          if [[ "$UPLOAD" == true ]]; then
+            args+=(--upload)
+          fi
+          docker run --rm \
+            --user "$(id -u):$(id -g)" \
+            --mount "type=bind,source=$(dirname "$STATE"),target=/data" \
+            -e GROWSTUFF_API_TOKEN \
+            growstuff-packet-ocr "${args[@]}"
+
+      - name: Save tried photos
+        if: ${{ success() && inputs.upload }}
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ runner.temp }}/packet-ocr-state.json
+          key: packet-ocr-${{ github.run_id }}-${{ github.run_attempt }}
