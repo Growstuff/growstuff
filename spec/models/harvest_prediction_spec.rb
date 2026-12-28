@@ -8,39 +8,45 @@ describe "Harvest prediction logic" do
 
   describe "#harvest_in_next_week?" do
     it "is true if predicted harvest is in 5 days" do
-      planting.planted_at = 15.days.ago
+      planting.update!(planted_at: 15.days.ago)
+      PlantingPredictions.refresh(planting)
       expect(planting.harvest_in_next_week?).to be true
     end
 
     it "is true if predicted harvest is today" do
-      planting.planted_at = 20.days.ago
+      planting.update!(planted_at: 20.days.ago)
+      PlantingPredictions.refresh(planting)
       expect(planting.harvest_in_next_week?).to be true
     end
 
     it "is true if predicted harvest is in 7 days" do
-      planting.planted_at = 13.days.ago
+      planting.update!(planted_at: 13.days.ago)
+      PlantingPredictions.refresh(planting)
       expect(planting.harvest_in_next_week?).to be true
     end
 
     it "is false if predicted harvest is in 8 days" do
-      planting.planted_at = 12.days.ago
+      planting.update!(planted_at: 12.days.ago)
+      PlantingPredictions.refresh(planting)
       expect(planting.harvest_in_next_week?).to be false
     end
 
     it "is false if predicted harvest was yesterday" do
-      planting.planted_at = 21.days.ago
+      planting.update!(planted_at: 21.days.ago)
+      PlantingPredictions.refresh(planting)
       expect(planting.harvest_in_next_week?).to be false
     end
 
     it "is false if there are already harvests" do
-      planting.planted_at = 15.days.ago
+      planting.update!(planted_at: 15.days.ago)
+      PlantingPredictions.refresh(planting)
       create(:harvest, planting: planting, owner: planting.owner, crop: planting.crop, harvested_at: 1.day.ago)
       expect(planting.harvest_in_next_week?).to be false
     end
   end
 
   describe "#first_harvest_predicted_at" do
-    subject(:predicted_at) { planting.first_harvest_predicted_at }
+    subject(:predicted_at) { planting.tap { PlantingPredictions.refresh(_1) }.first_harvest_predicted_at }
 
     let(:today) { Time.zone.today }
     let(:planted_at) { today - 20 }
@@ -57,6 +63,7 @@ describe "Harvest prediction logic" do
       end
 
       it "counts the days from planting" do
+        PlantingPredictions.refresh(planting)
         expect(planting.predicted_days_to_first_harvest).to eq 20
       end
 
@@ -68,7 +75,8 @@ describe "Harvest prediction logic" do
         end
 
         it "has no days to count" do
-          expect(planting.predicted_days_to_first_harvest).to be_nil
+          PlantingPredictions.refresh(planting)
+        expect(planting.predicted_days_to_first_harvest).to be_nil
         end
       end
     end
@@ -100,7 +108,8 @@ describe "Harvest prediction logic" do
         end
 
         it "counts the days from planting to then" do
-          expect(planting.predicted_days_to_first_harvest).to eq 4
+          PlantingPredictions.refresh(planting)
+        expect(planting.predicted_days_to_first_harvest).to eq 4
         end
       end
 
@@ -138,7 +147,7 @@ describe "Harvest prediction logic" do
       end
 
       describe "#finish_predicted_at" do
-        subject(:finish_at) { planting.finish_predicted_at }
+        subject(:finish_at) { planting.tap { PlantingPredictions.refresh(_1) }.finish_predicted_at }
 
         before { add_weather(planted_at..(planted_at + 9)) }
 
@@ -183,6 +192,7 @@ describe "Harvest prediction logic" do
         before do
           add_weather(planted_at..(planted_at + 1))
           add_weather(((planted_at + 2)..(planted_at + 6)).map(&:prev_year))
+          PlantingPredictions.refresh(planting)
         end
 
         it "counts the days it is expected to last as those until the heat adds up" do

@@ -29,6 +29,7 @@ describe "Plantings" do
       @predictable_planting = create(:predictable_planting, owner: @member, planted_at: 1.day.ago, days_to_first_harvest: 10,
 days_to_last_harvest: 20)
       @predictable_planting.crop.update(median_days_to_first_harvest: 10)
+      PlantingPredictions.refresh(@predictable_planting)
 
       @seedling_planting = create(:seedling_planting, owner: @member)
       @seed_planting = create(:seed_planting, owner: @member)

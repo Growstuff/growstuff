@@ -104,17 +104,21 @@ describe Planting do
       describe 'planting 30 days ago, not finished' do
         let(:planting) { create(:planting, planted_at: 30.days.ago) }
 
+        before { PlantingPredictions.refresh(planting) }
+
         # 30 / 50 = 60%
         it { expect(planting.percentage_grown).to eq 60.0 }
         # planted 30 days ago
         it { expect(planting.age_in_days).to eq 30 }
         # means 20 days to go
-        it { expect(planting.finish_predicted_at).to eq Time.zone.today + 20.days }
+        it { expect(planting.tap { PlantingPredictions.refresh(_1) }.finish_predicted_at).to eq Time.zone.today + 20.days }
       end
 
       describe 'child crop uses parent data' do
         let(:child_crop)     { create(:crop, parent: crop, name: 'child')                   }
         let(:child_planting) { create(:planting, crop: child_crop, planted_at: 30.days.ago) }
+
+        before { PlantingPredictions.refresh(child_planting) }
 
         # not data for this crop
         it { expect(child_crop.median_lifespan).to be_nil }
@@ -123,7 +127,7 @@ describe Planting do
         # planted 30 days ago
         it { expect(child_planting.age_in_days).to eq 30 }
         # means 20 days to go
-        it { expect(child_planting.finish_predicted_at).to eq Time.zone.today + 20.days }
+        it { expect(child_planting.tap { PlantingPredictions.refresh(_1) }.finish_predicted_at).to eq Time.zone.today + 20.days }
       end
 
       describe 'planting not planted yet' do
@@ -202,11 +206,13 @@ describe Planting do
       describe 'sets median time to harvest' do
         let(:planting) { create(:planting, crop:, planted_at: Time.zone.today) }
 
-        it { expect(planting.first_harvest_predicted_at).to eq(Time.zone.today + 20.days) }
+        it { expect(planting.tap { PlantingPredictions.refresh(_1) }.first_harvest_predicted_at).to eq(Time.zone.today + 20.days) }
       end
 
       describe 'harvest still growing' do
         let(:planting) { create(:planting, crop:, planted_at: Time.zone.today) }
+
+        before { PlantingPredictions.refresh(planting) }
 
         it { expect(planting.before_harvest_time?).to be true }
         it { expect(planting.harvest_time?).to be false }
@@ -215,7 +221,9 @@ describe Planting do
       describe 'harvesting ready now' do
         let(:planting) { create(:planting, crop:, planted_at: 21.days.ago) }
 
-        it { expect(planting.first_harvest_predicted_at).to eq(1.day.ago.to_date) }
+        before { PlantingPredictions.refresh(planting) }
+
+        it { expect(planting.tap { PlantingPredictions.refresh(_1) }.first_harvest_predicted_at).to eq(1.day.ago.to_date) }
         it { expect(planting.before_harvest_time?).to be false }
         it { expect(planting.harvest_time?).to be true }
       end

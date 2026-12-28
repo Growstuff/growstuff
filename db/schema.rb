@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_060000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_010000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1353,11 +1353,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_060000) do
     t.integer "days_to_last_harvest"
     t.text "description"
     t.boolean "failed", default: false, null: false
+    t.date "finish_predicted_at", comment: "Worked out by PlantingPredictions."
     t.boolean "finished", default: false, null: false
     t.date "finished_at"
+    t.date "first_harvest_predicted_at", comment: "Worked out by PlantingPredictions."
     t.integer "garden_id", null: false
     t.text "hardiness", default: "unknown", null: false, comment: "tender, half_hardy, hardy or unknown. Unknown goes by the seed, then the crop."
     t.integer "harvests_count", default: 0
+    t.date "last_harvest_predicted_at", comment: "Worked out by PlantingPredictions."
     t.integer "lifespan"
     t.integer "likes_count", default: 0
     t.integer "overall_rating"

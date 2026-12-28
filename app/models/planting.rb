@@ -23,6 +23,8 @@ class Planting < ApplicationRecord
   WEATHER_WINDOW_DAYS = 365
   # A planting nobody has said finished is abandoned once it is this many days past when it should have.
   ABANDONED_AFTER_DAYS = 365
+  # Attributes whose change means the predicted dates (see PlantingPredictions) are worth working out again.
+  PREDICTION_INPUTS = %w(planted_at crop_id garden_id failed finished).freeze
   PLANTED_FROM_VALUES = [
     'seed', 'seedling', 'cutting', 'volunteer', 'root division', 'runner',
     'bulb', 'root/tuber', 'bare root plant', 'advanced plant',
@@ -50,6 +52,8 @@ class Planting < ApplicationRecord
   before_save :follow_parent_seed_variety, if: :parent_seed_id_changed?
   before_create :remember_seed_plant_before
   after_update :sync_plants, if: -> { saved_change_to_quantity? && plants.exists? }
+  # The event that has the predicted dates worked out again, off the request.
+  after_commit :refresh_predictions_later, on: %i(create update), if: :prediction_inputs_changed?
 
   scope :current, -> { where.not(finished: true).where.not(failed: true) }
   # The plantings the daily weather update collects for: planted, in a garden with a place that isn't a nursery, and
@@ -375,8 +379,6 @@ class Planting < ApplicationRecord
     recent.one_per_owner.limit(limit)
   end
 
-  private
-
   # The weather of the same days a year earlier, moved forward a year, for the days after `after` through `through`. It
   # doesn't ask whether the planting is abandoned, as that depends on when it is due, which depends on its predicted finish,
   # which depends on the heat these readings give.
@@ -394,6 +396,21 @@ class Planting < ApplicationRecord
     end
   end
 
+  # Daily weather for the grid cell this planting's garden is in.
+  def weather_cell_readings
+    WeatherReading.at(*weather_cell)
+  end
+
+  private
+
+  def prediction_inputs_changed?
+    (saved_changes.keys & PREDICTION_INPUTS).any?
+  end
+
+  def refresh_predictions_later
+    RefreshPlantingPredictionsJob.perform_later(self)
+  end
+
   # How many days the planting is expected to last, for working out when it is due.
   def weather_horizon_days
     return @weather_horizon_days if defined?(@weather_horizon_days)
@@ -406,11 +423,6 @@ class Planting < ApplicationRecord
   def ecocrop_cycle_days
     data = crop.ecocrop_data
     ((data.gmin + data.gmax) / 2.0).round if data&.gmin&.positive? && data.gmax&.positive?
-  end
-
-  # Daily weather for the grid cell this planting's garden is in.
-  def weather_cell_readings
-    WeatherReading.at(*weather_cell)
   end
 
   # Copied from the packet when the planting is made, as the packet may be

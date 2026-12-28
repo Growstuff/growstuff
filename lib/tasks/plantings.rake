@@ -18,4 +18,15 @@ namespace :plantings do
 
     puts "Backfilled short codes for #{count} plantings."
   end
+
+  desc 'Work out the predicted dates of every planting that has none yet'
+  task backfill_predictions: :environment do
+    scope = Planting.where.not(planted_at: nil).where(first_harvest_predicted_at: nil, last_harvest_predicted_at: nil, finish_predicted_at: nil)
+    count = 0
+    scope.find_each do |planting|
+      PlantingPredictions.refresh(planting)
+      count += 1
+    end
+    puts "Worked out predictions for #{count} plantings."
+  end
 end
