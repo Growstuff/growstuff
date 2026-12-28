@@ -107,6 +107,14 @@ describe 'Saving seeds as JSON' do
 
         expect(response.parsed_body['seed']['sow_months']).to eq([5, 6])
       end
+
+      it 'identifies the crop when scanning before choosing one' do
+        create(:seed, crop: crop, barcode: barcode, variety: 'Little Gem')
+
+        get '/seeds/barcode_match.json', params: {barcode: barcode}
+
+        expect(response.parsed_body['seed']).to include('crop' => { 'id' => crop.id, 'name' => crop.name }, 'variety' => 'Little Gem')
+      end
     end
 
     it 'saves the seeds from the planting and returns a link to them' do

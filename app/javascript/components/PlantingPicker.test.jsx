@@ -17,7 +17,7 @@ vi.mock('./RecordHarvestModal', () => ({
   default: ({planting, crop}) => <div role="dialog" aria-label={`Harvest ${(planting || {crop}).crop.name}`} />,
 }));
 vi.mock('./SaveSeedsModal', () => ({
-  default: ({planting}) => <div role="dialog" aria-label={`Seeds ${planting.crop.name}`} />,
+  default: ({planting, crop, scannedSeed}) => <div role="dialog" aria-label={`Seeds ${(planting?.crop || crop).name}`} data-barcode={scannedSeed?.barcode} />,
 }));
 
 const plantings = [
@@ -91,6 +91,23 @@ describe('PlantingPicker', () => {
     await open('seeds');
     await userEvent.click(screen.getByRole('button', {name: 'Seeds I bought'}));
     expect(screen.getByRole('dialog', {name: 'Which seeds are you adding?'})).toBeInTheDocument();
+  });
+
+  it('offers barcode lookup immediately after choosing bought seeds', async () => {
+    await open('seeds');
+    await userEvent.click(screen.getByRole('button', {name: 'Seeds I bought'}));
+    expect(screen.getByLabelText('Scan barcode or enter it manually')).toBeInTheDocument();
+  });
+
+  it('opens the matched crop after entering a barcode', async () => {
+    const fetch = vi.fn().mockResolvedValue({ok: true, json: async () => ({seed: {crop: {id: 5, name: 'Tomato'}, variety: 'Roma'}})});
+    vi.stubGlobal('fetch', fetch);
+    await open('seeds');
+    await userEvent.click(screen.getByRole('button', {name: 'Seeds I bought'}));
+    await userEvent.type(screen.getByLabelText('Scan barcode or enter it manually'), '9310428001017');
+    await userEvent.click(screen.getByRole('button', {name: 'Look up barcode'}));
+    expect(await screen.findByRole('dialog', {name: 'Seeds Tomato'})).toHaveAttribute('data-barcode', '9310428001017');
+    vi.unstubAllGlobals();
   });
 
   it.each(['Ordered from a seed catalogue', 'From a seed bank or library', 'Traded with someone', 'Somewhere else, or not sure'])('offers %s as a source of seeds', async (name) => {
