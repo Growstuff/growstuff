@@ -9,7 +9,7 @@
       - if can?(:edit, seed)
         = menu_link_to :edit, t('buttons.edit'), edit_seed_path(seed), data: { packet_sheet_edit: '' }
       - if can?(:create, Seed)
-        = menu_link_to :copy, t('buttons.copy'), new_seed_path(copy_from: seed.to_param)
+        = menu_link_to :copy, t('buttons.duplicate'), new_seed_path(copy_from: seed.to_param)
       - if can?(:edit, seed)
         = menu_add_photo_link(seed)
         - PhotoAssociation::LABELS['Seed'].each do |side|
