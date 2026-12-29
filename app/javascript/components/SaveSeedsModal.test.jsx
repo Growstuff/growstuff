@@ -130,6 +130,16 @@ describe('SaveSeedsModal', () => {
     expect(JSON.parse(fetch.mock.calls[1][1].body).seed).toMatchObject({parent_planting_id: 77, saved_at: '2025-06-10', quantity: '50', tradable_to: 'nowhere'});
   });
 
+  it('requests a flash when the caller reloads after saving', async () => {
+    const fetch = stubFetch({data: form}, {status: 201, data: {seed: {url: '/seeds/1'}}});
+    render(<SaveSeedsModal planting={planting} flashOnReload onClose={vi.fn()} onSaved={vi.fn()} />);
+    await screen.findByLabelText('About how many seeds?');
+    await next();
+    await next();
+    await userEvent.click(screen.getByRole('button', {name: 'Save seeds'}));
+    expect(fetch.mock.calls[1][0]).toBe('/seeds.json?show_seed_flash=1');
+  });
+
   it('saves optional brand and barcode for bought seeds', async () => {
     const fetch = stubFetch({data: form}, {status: 201, data: {seed: {url: '/seeds/1'}}});
     render(<SaveSeedsModal crop={{id: 2, name: 'Tomato'}} source="bought" onClose={vi.fn()} onSaved={vi.fn()} />);

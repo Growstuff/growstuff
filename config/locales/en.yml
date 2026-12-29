@@ -5043,6 +5043,7 @@ en:
           one: my own saving
           other: my own savings
     added_to_stash: Successfully added %{crop} seed to your stash.
+    seed_details_link: See them, or complete more details
     crop_changes:
       show:
         confirm: Yes, change them
