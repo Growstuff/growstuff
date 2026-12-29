@@ -2,7 +2,7 @@
 
 # Features admins can enable globally or grant to individual members in Flipper.
 class Feature
-  NAMES = %i(job_ideas enable_planting_reminders enable_harvest_reminders planting_weather garden_stall planting_codes
+  NAMES = %i(job_ideas enable_planting_reminders enable_harvest_reminders planting_weather garden_stall planting_codes print_labels
               domesticated_animals open_products_facts_seed_corrections).freeze
 
   # Keep open_products_facts_seed_corrections off until users are asked for
