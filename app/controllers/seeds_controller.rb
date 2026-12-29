@@ -105,6 +105,7 @@ class SeedsController < DataController
         details['crop'] ||= { id: packet.crop_id, name: packet.crop.name } unless params[:crop_id].present?
         fields.each do |field|
           value = packet.public_send(field).presence
+          value = nil if %w(gmo organic heirloom hardiness).include?(field) && value == 'unknown'
           details[field] ||= value if value
         end
         details['sow_months'] ||= packet.sow_months.presence if packet.owner_id == current_member.id
