@@ -96,7 +96,7 @@ def read_packet(seed, photos, reader):
             if path is None:
                 raise RuntimeError(f"could not download photo {photo['photo_id']}")
             files.append(Photo(photo["label"], path))
-        facts, read_by = reader.read(Packet(seed["crop"], files, seed["area"]))
+        facts, read_by, complete = reader.read(Packet(seed["crop"], files, seed["area"]))
     if not isinstance(facts, dict):
         raise RuntimeError("the reader did not answer with facts")
     # A warning is for the owner to see now, and to keep.
@@ -105,7 +105,9 @@ def read_packet(seed, photos, reader):
     facts["description"] = "\n\n".join(filter(None, [warning, facts.get("description")]))
     # Where the months were worked out for, if they depend on it. Growstuff keeps that, and not the season itself.
     location = seed["area"]["place"] if seed["area"] and facts.get("sow_season") and facts.get("sow_months") else ""
-    return {"comment": comment, "facts": facts, "location": location, "by": read_by}
+    # Whether there is nothing more to find: a side with no photo could have more on it.
+    facts_complete = complete and {photo["label"] for photo in photos} == {"front", "back"}
+    return {"comment": comment, "facts": facts, "facts_complete": facts_complete, "location": location, "by": read_by}
 
 
 def save_suggestions(base_url, token, seed_id, suggestions):

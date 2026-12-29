@@ -15,6 +15,12 @@ class Packet(NamedTuple):
     area: dict | None = None  # where to work out the sowing months for: place, latitude and seasons, if known
 
 
+class Reading(NamedTuple):
+    facts: dict  # any of the properties of SCHEMA, in schema.py, leaving out what was not found
+    by: str  # the name of what found them, which the seed's owner is shown
+    complete: bool  # whether it looks for all of them, so what it left out is not on the photos
+
+
 class Reader(ABC):
     """One way to find the facts on a packet."""
 
@@ -25,8 +31,5 @@ class Reader(ABC):
 
     @abstractmethod
     def read(self, packet):
-        """The facts found, and the name of what found them, which the seed's owner is shown.
-
-        The facts are a dict with any of the properties of SCHEMA, in schema.py. Leave out
-        what was not found. Raise RuntimeError or ValueError if the packet can't be read:
-        it is reported, and the next one is tried."""
+        """A Reading of the packet. Raise RuntimeError or ValueError if it can't be read: that
+        is reported, and the next one is tried."""

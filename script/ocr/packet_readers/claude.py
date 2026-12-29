@@ -4,7 +4,7 @@ import base64
 import json
 
 from .ai import SYSTEM, prompt_for, run_model
-from .reader import Reader
+from .reader import Reader, Reading
 from .schema import SCHEMA
 
 MEDIA_TYPES = {b"\xff\xd8\xff": "image/jpeg", b"\x89PNG": "image/png", b"GIF8": "image/gif", b"RIFF": "image/webp"}
@@ -28,7 +28,8 @@ class ClaudeReader(Reader):
         events = run_model(command, json.dumps({"type": "user", "message": {"role": "user", "content": content}}) + "\n")
         answer = next((event.get("structured_output") for event in events if event.get("type") == "result"), None)
         # The model's full name, not the short one it was asked for by.
-        return answer, next((event["message"]["model"] for event in events if event.get("type") == "assistant"), self.model)
+        name = next((event["message"]["model"] for event in events if event.get("type") == "assistant"), self.model)
+        return Reading(answer, name, complete=True)
 
 
 def media_type(image):
