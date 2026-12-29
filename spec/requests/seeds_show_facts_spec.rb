@@ -169,7 +169,7 @@ describe SeedsController, '#show' do
       get seed_path(seed)
     end
 
-    it('does not show the brand row') { expect(page).to have_no_css('.seedfacts--brand') }
+    it('shows a brand it has') { expect(page).to have_css('.seedfacts--brand', text: 'Yates') }
     it('links a populated barcode') { expect(page).to have_css('.seedfacts--barcode a', text: '9310428001017') }
   end
 end
