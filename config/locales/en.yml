@@ -494,6 +494,7 @@ en:
     add_seed_to_stash: Add %{crop_name} seeds to stash
     copy: Copy
     delete: Delete
+    duplicate: Duplicate
     edit: Edit
     harvest: Harvest
     harvest_crop: Harvest %{crop_name}
