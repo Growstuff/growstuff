@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 
 import PlantingPicker from './PlantingPicker';
+import PlantingFlow from './PlantingFlow';
 
 vi.mock('./CropPicker', () => ({
   default: ({onChoose}) => (
@@ -99,6 +100,19 @@ describe('PlantingPicker', () => {
     expect(screen.getByLabelText('Got a barcode?')).toBeInTheDocument();
   });
 
+  it('offers the barcode step before the quantity dialog for a pre-selected crop', async () => {
+    render(<PlantingFlow action="seeds" plantings={[]} crop={{id: 5, name: 'Tomato'}} onClose={vi.fn()} />);
+    await userEvent.click(screen.getByRole('button', {name: 'Seeds I bought'}));
+    expect(screen.getByLabelText('Got a barcode?')).toBeInTheDocument();
+  });
+
+  it('continues directly to the quantity dialog for a pre-selected crop', async () => {
+    render(<PlantingFlow action="seeds" plantings={[]} crop={{id: 5, name: 'Tomato'}} onClose={vi.fn()} />);
+    await userEvent.click(screen.getByRole('button', {name: 'Seeds I bought'}));
+    await userEvent.click(screen.getByRole('button', {name: 'Next'}));
+    expect(screen.getByRole('dialog', {name: 'Seeds Tomato'})).toBeInTheDocument();
+  });
+
   it('offers crop selection after the barcode step', async () => {
     await open('seeds');
     await userEvent.click(screen.getByRole('button', {name: 'Seeds I bought'}));
@@ -131,6 +145,17 @@ describe('PlantingPicker', () => {
     await userEvent.click(screen.getByRole('button', {name: 'Seeds I bought'}));
     await userEvent.type(screen.getByLabelText('Got a barcode?'), '9310428001017{Enter}');
     expect(await screen.findByRole('textbox', {name: 'Which crop?'})).toHaveValue('Tomato');
+    vi.unstubAllGlobals();
+  });
+
+  it('trims surrounding whitespace before looking up a barcode', async () => {
+    const fetch = vi.fn().mockResolvedValue({ok: true, json: async () => ({seed: {}})});
+    vi.stubGlobal('fetch', fetch);
+    await open('seeds');
+    await userEvent.click(screen.getByRole('button', {name: 'Seeds I bought'}));
+    await userEvent.type(screen.getByLabelText('Got a barcode?'), '123456789012 ');
+    await userEvent.click(screen.getByRole('button', {name: 'Look up barcode'}));
+    expect(fetch).toHaveBeenCalledWith('/seeds/barcode_match.json?barcode=123456789012', expect.anything());
     vi.unstubAllGlobals();
   });
 

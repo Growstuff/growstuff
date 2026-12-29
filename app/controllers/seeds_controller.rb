@@ -92,7 +92,7 @@ class SeedsController < DataController
 
   def barcode_match
     authorize! :create, Seed
-    fields = %w(variety brand batch_number organic gmo heirloom hardiness row_spacing how_to_sow
+    fields = %w(quantity variety brand batch_number organic gmo heirloom hardiness row_spacing how_to_sow
                 germination_days_min germination_days_max days_until_maturity_min days_until_maturity_max)
     details = {}
     if params[:barcode].to_s.match?(/\A\d{12,13}\z/)
