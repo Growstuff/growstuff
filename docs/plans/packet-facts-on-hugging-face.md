@@ -59,11 +59,9 @@ The Job's machine is US$0.01 an hour. Storage for the results file should be tin
 
 ### 2. Change the script
 
-Add to `suggest_seed_facts.py`:
-
-- Hugging Face as another place the model can run, beside Copilot and Claude
-- an option to write the results to a file, saved after each packet so a stopped Job loses little
-- an option to upload suggestions from a results file, without reading the photos again
+- In `script/ocr/packet_readers`, add a Hugging Face reader beside Copilot and Claude
+- In `suggest_seed_facts.py`, add an option to write the results to a file, saved after each packet so a stopped Job loses little
+- Add another to upload suggestions from a results file, without reading the photos again
 
 The prompt and the list of facts stay the same, so the two models can be compared fairly. The fixed answer format needs testing with the chosen host, as they differ in what they accept.
 
@@ -86,7 +84,7 @@ Start with 20 packets, then 100. The command would look something like this (the
 hf jobs run --detach --timeout 2h --secrets HF_TOKEN \
   -v ./script/ocr:/ocr -v hf://buckets/growstuff/packet-facts:/results \
   python:3.13 python /ocr/suggest_seed_facts.py \
-  --limit 100 --model-host huggingface --output /results/batch-1.jsonl
+  --limit 100 --reader huggingface --output /results/batch-1.jsonl
 ```
 
 - `HF_TOKEN` must be set to the token that can only call models. Otherwise the command passes on the sign-in of whoever runs it.
