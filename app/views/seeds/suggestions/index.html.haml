@@ -1,0 +1,26 @@
+-# Everything CropBot read on the member's packets that they have yet to answer, each
+-# beside its packet to check it against.
+- content_for :title, t('.title')
+- content_for :breadcrumbs do
+  %li.breadcrumb-item= link_to t('seeds.ui.seeds'), seeds_path
+  %li.breadcrumb-item= link_to t('seeds.ui.owner_seeds', owner: current_member), member_seeds_path(current_member)
+  %li.breadcrumb-item.active= link_to t('.title'), suggestions_seeds_path
+
+%h1= t('.title')
+- if @waiting.empty?
+  %p= t('.empty')
+  = link_to t('.your_seeds'), member_seeds_path(current_member), class: 'btn btn-secondary'
+- else
+  %p= t('.intro', count: @waiting.total_entries)
+  - @waiting.each do |suggestions|
+    - seed = suggestions.seed
+    %section.seed-suggestions-seed
+      %h2= link_to [seed.crop.name, seed.variety.presence].compact.join(': ').upcase_first, seed_path(seed)
+      .row
+        .col-lg-7
+          -# Both sides at once, as the facts may be on either.
+          .seed-suggestions-packet.seed-packet-panel
+            - seed.packet_photos.each_pair do |side, photo|
+              .seed-packet-photos= render 'seeds/packet_photo', photo:, side:
+        .col-lg-5= render 'seeds/suggestions', suggestions:, listed: true
+  = will_paginate @waiting

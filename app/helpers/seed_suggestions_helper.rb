@@ -6,12 +6,12 @@ module SeedSuggestionsHelper
     'quantity' => 'ui.quantity', 'sow_months' => 'ui.when_to_sow', 'how_to_sow' => 'ui.how_to_sow',
     'germination' => 'ui.germination', 'maturity' => 'ui.maturity', 'row_spacing' => 'ui.row_spacing',
     'plant_before' => 'ui.plant_before', 'heirloom' => 'ui.heirloom_or_hybrid', 'organic' => 'ui.organic_fact',
-    'gmo' => 'ui.gmo_fact', 'hardiness' => 'suggestions.hardiness'
+    'gmo' => 'ui.gmo_fact', 'hardiness' => 'suggestions.hardiness', 'notes' => 'ui.notes'
   }.freeze
 
   # CropBot's picture, beside what it has to say.
   def cropbot_avatar
-    cropbot = Member.find_by(login_name: 'cropbot')
+    cropbot = Member.cropbot
     avatar_image(cropbot, 40, class: 'seed-suggestions-cropbot') if cropbot
   end
 
@@ -26,10 +26,9 @@ module SeedSuggestionsHelper
     when 'germination' then days_with_unit(seed.germination_days_min, seed.germination_days_max)
     when 'maturity' then days_with_unit(seed.days_until_maturity_min, seed.days_until_maturity_max)
     when 'row_spacing' then "#{seed.row_spacing} #{t('seeds.ui.cm')}"
-    when 'plant_before' then seed.plant_before_year.to_s
     when 'hardiness' then t("seeds.hardiness.#{seed.hardiness}")
     when 'heirloom', 'organic', 'gmo' then seed.public_send(group).upcase_first
-    else seed.public_send(group).to_s
+    else seed.public_send(SeedSuggestions::GROUPS[group].first).to_s
     end
   end
 

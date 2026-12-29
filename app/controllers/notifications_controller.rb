@@ -24,23 +24,23 @@ class NotificationsController < ApplicationController
 
   private
 
-  # A new follower is their profile, or the list of followers if there are several. A comment is the comment,
-  # and the rest are the thing they were about.
+  # CropBot's suggestions are the list of them. A comment is the comment, and the rest are the thing they were
+  # about.
   def notification_target(group)
-    if group.kind == 'follow'
-      only = group.actors.first if group.actor_count == 1
-      only ? member_path(only) : member_followers_path(current_member)
-    elsif group.topic.nil?
-      notifications_path
-    else
-      polymorphic_path(group.topic, anchor: notification_anchor(group))
+    case group.kind
+    when 'follow' then followers_target(group)
+    when 'seed_suggestions' then suggestions_seeds_path
+    else group.topic ? polymorphic_path(group.topic, anchor: notification_anchor(group)) : notifications_path
     end
   end
 
+  # A new follower is their profile, or the list of followers if there are several.
+  def followers_target(group)
+    only = group.actors.first if group.actor_count == 1
+    only ? member_path(only) : member_followers_path(current_member)
+  end
+
   def notification_anchor(group)
-    case group.kind
-    when 'comment' then helpers.comment_anchor(group.comment)
-    when 'seed_suggestions' then 'facts'
-    end
+    helpers.comment_anchor(group.comment) if group.kind == 'comment'
   end
 end

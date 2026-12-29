@@ -2,8 +2,8 @@
 
 # What a program read on the photos of a seed's packet, waiting for the seed's owner to accept or dismiss it.
 # Kept in the seed's `suggestions` as { facts: { field => value }, comment: anything the owner should know about
-# them, such as the packet contradicting itself, by: the program, at: when }. Once the owner
-# has decided, the facts are emptied and the rest stays, so the packet is not read again.
+# them, such as a safety warning or the packet contradicting itself, by: the program, at: when, answered_at: when
+# the owner last saved or dismissed them }. The facts stay once answered, so the owner can change their mind.
 class SeedSuggestions
   # What the owner is asked about, and the fields each is made of.
   GROUPS = {
@@ -21,20 +21,28 @@ class SeedSuggestions
     'heirloom'     => %w(heirloom),
     'organic'      => %w(organic),
     'gmo'          => %w(gmo),
-    'hardiness'    => %w(hardiness)
+    'hardiness'    => %w(hardiness),
+    'notes'        => %w(description)
   }.freeze
   FIELDS = GROUPS.values.flatten.freeze
   COMMENT_LENGTH = 300
+  NOTES_LENGTH = 1500
 
   class << self
     # Suggestions as they may be kept: only the fields above, and only values the seed can have.
     def clean(given, seed)
       given = given.to_h.deep_stringify_keys
       facts = given['facts'].is_a?(Hash) ? given['facts'].slice(*FIELDS) : {}
+      facts['description'] = facts['description'].to_s.strip.truncate(NOTES_LENGTH, separator: ' ')
       { 'facts'   => facts.select { |field, value| possible?(seed, field, value) },
         'comment' => given['comment'].to_s.squish.truncate(COMMENT_LENGTH, separator: ' '),
         'by'      => given['by'].to_s.first(100),
         'at'      => Time.current.iso8601 }
+    end
+
+    # A member's seeds with something for them to answer.
+    def waiting_for(member)
+      member.seeds.with_suggestions.includes(:crop).order(:id).map { |seed| new(seed) }.select(&:waiting?)
     end
 
     def unknown?(value)
@@ -69,17 +77,17 @@ class SeedSuggestions
   end
 
   def by
-    seed.suggestions&.dig('by').presence
+    kept['by'].presence
   end
 
   def comment
-    seed.suggestions&.dig('comment').presence
+    kept['comment'].presence
   end
 
   # The groups that would change something on the seed.
   def groups
     GROUPS.keys.select do |group|
-      GROUPS[group].any? { |field| facts.key?(field) && suggested.public_send(field) != seed.public_send(field) }
+      GROUPS[group].any? { |field| facts.key?(field) && changes?(field) }
     end
   end
 
@@ -88,29 +96,63 @@ class SeedSuggestions
     @suggested ||= Seed.new(facts)
   end
 
-  # Whether the seed has nothing there yet, so accepting it replaces nothing.
-  def fills_a_gap?(group)
-    GROUPS.fetch(group).all? { |field| self.class.unknown?(seed.public_send(field)) }
+  # Whether it goes after what the seed has there, instead of replacing it: the notes are the owner's own words.
+  def adds_to?(group)
+    group == 'notes' && seed.description.present?
+  end
+
+  # Whether accepting it would lose something the seed has there.
+  def replaces?(group)
+    !adds_to?(group) && GROUPS.fetch(group).any? { |field| !self.class.unknown?(seed.public_send(field)) }
+  end
+
+  # Whether the owner has yet to save or dismiss them.
+  def waiting?
+    any? && kept['answered_at'].nil?
+  end
+
+  # Whether there are some the owner dismissed, that they could have back.
+  def dismissed?
+    any? && !waiting?
   end
 
   # Saves the chosen groups on the seed and dismisses the others. False, with the seed's errors, if it can't.
   def accept(chosen)
-    fields = (groups & chosen).flat_map { |group| GROUPS[group] }
-    seed.update(facts.slice(*fields).merge('suggestions' => seed.suggestions.to_h.merge('facts' => {})))
+    accepted = facts.slice(*GROUPS.values_at(*(groups & chosen)).flatten)
+    accepted['description'] &&= [seed.description.presence, accepted['description']].compact.join("\n\n")
+    seed.update(accepted.merge('suggestions' => kept.merge('answered_at' => Time.current.iso8601)))
   end
 
   def dismiss
     accept([])
   end
 
-  # Tells the owner there is something to look at. Nothing is said if it is all on the seed already.
+  # Has the owner asked again about those they dismissed.
+  def bring_back
+    seed.update(suggestions: kept.except('answered_at'))
+  end
+
+  # Tells the owner there is something to look at. Nothing is said if it is all on the seed already, or if they
+  # have yet to read the last time they were told.
   def notify
-    SeedSuggestionsNotifier.with(record: seed).deliver(seed.owner) if any?
+    return if !waiting? || SeedSuggestionsNotifier.unread_by?(seed.owner)
+
+    SeedSuggestionsNotifier.with(record: seed.owner).deliver(seed.owner)
   end
 
   private
 
+  def changes?(field)
+    return seed.description.to_s.exclude?(facts[field]) if field == 'description'
+
+    suggested.public_send(field) != seed.public_send(field)
+  end
+
+  def kept
+    seed.suggestions || {}
+  end
+
   def facts
-    seed.suggestions&.dig('facts') || {}
+    kept['facts'] || {}
   end
 end

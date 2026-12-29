@@ -1065,6 +1065,28 @@ $seed-rule: rgba($brown, 0.15);
   gap: 0.5rem;
 }
 
+// One seed in the list of all those with suggestions.
+.seed-suggestions-seed {
+  margin-bottom: 2rem;
+}
+
+// Its front and back side by side. One that is zoomed takes the whole width.
+.seed-suggestions-packet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+
+  .seed-packet-photos {
+    flex: 1 1 calc(50% - 0.75rem);
+    min-width: 0;
+
+    &.is-zoomed {
+      flex-basis: 100%;
+    }
+  }
+}
+
 // What was read on the packet, for the owner to tick, above the facts it would change.
 .seed-suggestions {
   margin: 0.75rem 0;
@@ -1154,6 +1176,10 @@ $seed-rule: rgba($brown, 0.15);
   }
 }
 
+.seed-suggestions-show {
+  padding: 0.5rem 0;
+}
+
 .seed-suggestions-actions {
   display: flex;
   justify-content: space-between;
@@ -1162,6 +1188,7 @@ $seed-rule: rgba($brown, 0.15);
 
 .packet-sheet.is-editing {
   .seed-suggestions,
+  .seed-suggestions-show,
   .packet-facts,
   .packet-sheet-edit-all {
     display: none;

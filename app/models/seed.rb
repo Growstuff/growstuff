@@ -110,9 +110,14 @@ class Seed < ApplicationRecord
     photo_associations.where(label: side).order(:id).last&.photo
   end
 
+  # The photo of each side of the packet, for the sides that have one, front first.
+  def packet_photos
+    PhotoAssociation::LABELS['Seed'].index_with { |side| packet_photo(side) }.compact
+  end
+
   # The text read from each side of the packet, for the sides that have any.
   def packet_texts
-    PhotoAssociation::LABELS['Seed'].index_with { |side| packet_photo(side)&.ocr_text }.compact_blank
+    packet_photos.transform_values(&:ocr_text).compact_blank
   end
 
   # Which side of the packet a photo of this seed is of, if it is of one. Uses
@@ -168,6 +173,8 @@ class Seed < ApplicationRecord
   scope :awaiting_suggestions, lambda {
     current.where(suggestions: nil, id: PhotoAssociation.of_packets.select(:photographable_id))
   }
+  # Those with something read on the packet that their owner has not answered.
+  scope :with_suggestions, -> { where("seeds.suggestions -> 'facts' <> '{}' AND seeds.suggestions -> 'answered_at' IS NULL") }
   scope :expired, -> { active.where('seeds.plant_before < ?', Time.zone.today) }
 
   # In the last days of a month it is already time to sow for the next one.

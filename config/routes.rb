@@ -104,7 +104,8 @@ Rails.application.routes.draw do
     post :import_product_photo, on: :member
     get :product_photos, on: :member
     resource :crop_change, only: %i(show update), module: :seeds
-    resource :suggestions, only: %i(update destroy), module: :seeds
+    resource :suggestions, only: %i(create update destroy), module: :seeds
+    get :suggestions, on: :collection, to: 'seeds/suggestions#index'
     get 'plantings' => 'plantings#index'
     get 'crop/:crop' => 'seeds#index', as: 'seeds_by_crop', on: :collection
   end

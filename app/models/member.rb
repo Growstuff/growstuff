@@ -386,6 +386,11 @@ class Member < ApplicationRecord
     @unread_notification_count ||= NotificationGroup.unread_count(self)
   end
 
+  # The member that what the site does by itself is put down to.
+  def self.cropbot
+    find_by(login_name: 'cropbot')
+  end
+
   def self.login_name_or_email(login)
     where(["lower(login_name) = :value OR lower(email) = :value", { value: login.downcase }])
   end

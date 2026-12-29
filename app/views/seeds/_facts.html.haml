@@ -12,7 +12,7 @@
         - if can?(:edit, seed)
           %button.btn.btn-sm.section-add.packet-sheet-edit-all{ type: 'button', data: { packet_sheet_edit: '' } }= t('.edit_all')
 
-      = render 'seeds/suggestions', seed: seed if can?(:edit, seed)
+      = render 'seeds/suggestions', suggestions: SeedSuggestions.new(seed) if can?(:edit, seed)
 
       %dl.packet-facts
         = render 'seeds/packet_facts', seed: seed
