@@ -55,7 +55,7 @@ describe('initFlashMessages', () => {
 
     initFlashMessages();
 
-    expect(document.querySelector('.flash-messages .alert-success a')).toHaveTextContent('See my seed');
+    expect(document.querySelector('.flash-messages .alert-success a')).toHaveTextContent('See them, or complete more details');
   });
 
   it('does not dismiss flash messages automatically before user interaction', () => {
