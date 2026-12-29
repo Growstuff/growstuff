@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 
 import {getJson, postJson} from '../api';
 import {errorMessages} from '../errors';
@@ -18,6 +18,9 @@ const STEPS = ['How many?', 'Trade?', 'Any notes?'];
 const QUICK_AMOUNTS = [10, 50, 100, 500, 1000];
 const TRADE_LABELS = {nowhere: 'Not for trade', locally: 'Locally', nationally: 'Nationally', internationally: 'Internationally'};
 const tradeLabel = (value) => TRADE_LABELS[value] || value;
+const PACKET_FIELDS = ['variety', 'brand', 'batch_number', 'organic', 'gmo', 'heirloom', 'hardiness', 'row_spacing', 'how_to_sow',
+  'germination_days_min', 'germination_days_max', 'days_until_maturity_min', 'days_until_maturity_max', 'sow_months'];
+const LOOKUP_FIELDS = [...PACKET_FIELDS, 'quantity'];
 
 // Saving seeds from a planting, as a dialog over the garden list, in steps like
 // the record harvest dialog: about how many, whether to offer them for trade,
@@ -28,7 +31,7 @@ const tradeLabel = (value) => TRADE_LABELS[value] || value;
 //
 // Without a planting, give it a crop instead, and where the seeds came from as
 // source (a key of SOURCES, or the value it stands for; saved unless said). The form comes from /seeds/new.json?crop_id=.
-export default function SaveSeedsModal({planting, crop: chosenCrop, iconUrl, lead = [], source: knownSource, onBack, onClose, onSaved}) {
+export default function SaveSeedsModal({planting, crop: chosenCrop, iconUrl, lead = [], source: knownSource, scannedSeed, showBarcodeScanner = true, onBack, onClose, onSaved}) {
   const crop = chosenCrop || planting.crop;
   const [form, setForm] = useState(null); // {crop, parent_planting_id, saved_at, tradable_to_values, location, settings_url}
   const [values, setValues] = useState(null);
@@ -37,6 +40,11 @@ export default function SaveSeedsModal({planting, crop: chosenCrop, iconUrl, lea
   const [loadError, setLoadError] = useState(false);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState([]);
+  const [scanError, setScanError] = useState(false);
+  const appliedFields = useRef(new Set());
+  const editedFields = useRef(new Set());
+  const baseValues = useRef({});
+  const lookupId = useRef(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -45,7 +53,11 @@ export default function SaveSeedsModal({planting, crop: chosenCrop, iconUrl, lea
         const {ok, data} = await getJson(formUrl, {signal: controller.signal});
         if (!ok) throw new Error('load failed');
         setForm(data);
-        setValues({quantity: '', variety: data.variety || '', tradable_to: 'nowhere', description: '', brand: '', barcode: '', source: SOURCES[knownSource] || knownSource || SOURCES.saved});
+        baseValues.current = {quantity: '', variety: data.variety || '', brand: ''};
+        appliedFields.current = new Set(LOOKUP_FIELDS.filter((field) => scannedSeed?.[field] != null));
+        setValues({quantity: scannedSeed?.quantity ?? '', variety: data.variety || '', tradable_to: 'nowhere', description: '', brand: '', barcode: '', source: SOURCES[knownSource] || knownSource || SOURCES.saved,
+          ...Object.fromEntries(PACKET_FIELDS.filter((field) => scannedSeed?.[field] != null).map((field) => [field, scannedSeed[field]])),
+          ...(scannedSeed?.barcode ? {barcode: scannedSeed.barcode} : {})});
       } catch (error) {
         if (error.name !== 'AbortError') setLoadError(true);
       }
@@ -53,9 +65,42 @@ export default function SaveSeedsModal({planting, crop: chosenCrop, iconUrl, lea
     return () => controller.abort();
   }, [formUrl]);
 
-  const set = (field) => (event) => setValues((current) => ({...current, [field]: event.target.value}));
+  const set = (field) => (event) => {
+    editedFields.current.add(field);
+    appliedFields.current.delete(field);
+    setValues((current) => ({...current, [field]: event.target.value}));
+  };
 
   const amount = () => (values.quantity === '' ? 'Not sure' : `About ${Number(values.quantity).toLocaleString()}`);
+
+  async function onBarcode(barcode) {
+    const requestId = ++lookupId.current;
+    const previousFields = appliedFields.current;
+    appliedFields.current = new Set();
+    setValues((current) => {
+      const next = {...current, barcode};
+      previousFields.forEach((field) => {
+        if (Object.hasOwn(baseValues.current, field)) next[field] = baseValues.current[field];
+        else delete next[field];
+      });
+      return next;
+    });
+    setScanError(false);
+    try {
+      const {ok, data} = await getJson(`/seeds/barcode_match.json?barcode=${encodeURIComponent(barcode)}&crop_id=${crop.id}`);
+      if (requestId !== lookupId.current) return;
+      if (!ok) throw new Error('lookup failed');
+      setValues((current) => {
+        if (current.barcode !== barcode) return current;
+        const fields = LOOKUP_FIELDS.filter((field) => data.seed?.[field] != null && !editedFields.current.has(field));
+        appliedFields.current = new Set(fields);
+        const details = Object.fromEntries(fields.map((field) => [field, data.seed[field]]));
+        return {...current, ...details};
+      });
+    } catch (_) {
+      if (requestId === lookupId.current) setScanError(true);
+    }
+  }
 
   // Each step's button goes on to the next; the last one saves.
   async function save(event) {
@@ -70,6 +115,7 @@ export default function SaveSeedsModal({planting, crop: chosenCrop, iconUrl, lea
       const {ok, status, data} = await postJson('/seeds.json', {
         seed: {crop_id: crop.id, parent_planting_id: form.parent_planting_id, saved_at: form.saved_at,
           quantity: values.quantity, variety: values.variety, tradable_to: values.tradable_to, description: values.description, source: values.source,
+          ...Object.fromEntries(PACKET_FIELDS.filter((field) => values[field] != null).map((field) => [field, values[field]])),
           ...(values.source === SOURCES.bought ? {brand: values.brand, barcode: values.barcode} : {})},
       });
       if (ok) {
@@ -138,6 +184,12 @@ export default function SaveSeedsModal({planting, crop: chosenCrop, iconUrl, lea
 
             {step === 1 && (
               <div className="crop-picker">
+                {showBarcodeScanner && values.source === SOURCES.bought && canScanBarcode() && (
+                  <div className="mb-3">
+                    <SeedBarcodeScanner locale={form.locale} onDetected={onBarcode} />
+                    {scanError && <p role="alert">Could not look up this barcode. You can still enter the packet details yourself.</p>}
+                  </div>
+                )}
                 <label htmlFor="save-seeds-quantity" className="crop-picker-label">About how many seeds?</label>
                 <div className="crop-picker-field">
                   <i className="fas fa-seedling crop-picker-icon" aria-hidden="true" />
@@ -162,7 +214,7 @@ export default function SaveSeedsModal({planting, crop: chosenCrop, iconUrl, lea
                       key={number}
                       type="button"
                       className={`pill-choice${Number(values.quantity) === number ? ' pill-choice-selected' : ''}`}
-                      onClick={() => setValues((current) => ({...current, quantity: String(number)}))}
+                       onClick={() => { editedFields.current.add('quantity'); appliedFields.current.delete('quantity'); setValues((current) => ({...current, quantity: String(number)})); }}
                     >
                       About {number.toLocaleString()}
                     </button>
@@ -218,7 +270,6 @@ export default function SaveSeedsModal({planting, crop: chosenCrop, iconUrl, lea
                     <div className="col-md-6">
                       <label htmlFor="save-seeds-barcode" className="form-label">Barcode (optional)</label>
                       <input id="save-seeds-barcode" type="text" className="form-control" inputMode="numeric" pattern="[0-9]{12,13}" title="Enter a 12- or 13-digit GTIN" maxLength={13} value={values.barcode} onChange={set('barcode')} />
-                      {canScanBarcode() && <SeedBarcodeScanner locale={form.locale} onDetected={(barcode) => setValues((current) => ({...current, barcode}))} />}
                     </div>
                   </div>
                 )}
