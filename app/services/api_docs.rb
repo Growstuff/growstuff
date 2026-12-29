@@ -192,7 +192,7 @@ class ApiDocs
   end
 
   def readable_attributes(resource)
-    attributes_schema(resource, nullable: true) { |attribute| attribute[:readable] }
+    attributes_schema(resource, nullable: true) { |attribute| attribute[:readable] == true }
   end
 
   def writable_attributes(resource)
