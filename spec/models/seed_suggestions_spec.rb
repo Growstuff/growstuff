@@ -77,6 +77,22 @@ describe SeedSuggestions do
     it('is nothing for facts that are the same everywhere') { expect(suggestions.location_for('brand')).to be_nil }
   end
 
+  describe '#jobs' do
+    let(:job) { { 'type' => 'thin', 'name' => 'Thin the seedlings' } }
+    let(:seed) { create(:seed, brand: nil, suggestions: { 'facts' => facts, 'jobs' => [job] }) }
+
+    it('has what the packet says to do') { expect(suggestions.jobs.map(&:name)).to eq ['Thin the seedlings'] }
+
+    it 'still has them once the facts are dismissed' do
+      suggestions.dismiss
+      expect(described_class.new(seed.reload).jobs.size).to eq 1
+    end
+
+    it 'has none for a packet read without looking for them' do
+      expect(described_class.new(build(:seed, suggestions: { 'facts' => {} })).jobs).to be_empty
+    end
+  end
+
   describe '#replaces?' do
     let(:facts) { { 'variety' => 'Detroit Red Globe', 'brand' => 'D.T. Brown' } }
 

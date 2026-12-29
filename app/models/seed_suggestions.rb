@@ -4,8 +4,9 @@
 # Kept in the seed's `suggestions` as { facts: { field => value }, facts_complete: whether the program looked for them
 # all, on both sides, so that a fact not there is not on the packet and it need not be read again, comment: anything
 # the owner should know about them, such as a safety warning or the packet contradicting itself, location: where the
-# months to sow were worked out for, if the packet has them differ by place, by: the program, at: when, answered_at:
-# when the owner last saved or dismissed them }. The facts stay once answered, so the owner can change their mind.
+# months to sow were worked out for, if the packet has them differ by place, jobs: what the packet says to do after
+# sowing, for when the owner sows it (see PacketJob), by: the program, at: when, answered_at: when the owner last
+# saved or dismissed them }. The facts stay once answered, so the owner can change their mind.
 class SeedSuggestions
   # What the owner is asked about, and the fields each is made of.
   GROUPS = {
@@ -40,6 +41,7 @@ class SeedSuggestions
         'facts_complete' => given['facts_complete'] == true,
         'comment'        => given['comment'].to_s.squish.truncate(COMMENT_LENGTH, separator: ' '),
         'location'       => given['location'].to_s.squish.first(100),
+        'jobs'           => PacketJob.clean(given['jobs']),
         'by'             => given['by'].to_s.first(100),
         'at'             => Time.current.iso8601 }
     end
@@ -92,6 +94,12 @@ class SeedSuggestions
   # sow depend on it, and only on some packets.
   def location_for(group)
     kept['location'].to_s.split(',').first.presence if group == 'sow_months'
+  end
+
+  # What the packet says to do after sowing. Kept whatever the owner says to the facts, as they are asked about these
+  # when they sow the seed.
+  def jobs
+    Array(kept['jobs']).map { |job| PacketJob.new(job) }
   end
 
   # The groups that would change something on the seed.
