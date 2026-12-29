@@ -96,17 +96,62 @@ describe('PlantingPicker', () => {
   it('offers barcode lookup immediately after choosing bought seeds', async () => {
     await open('seeds');
     await userEvent.click(screen.getByRole('button', {name: 'Seeds I bought'}));
-    expect(screen.getByLabelText('Scan barcode or enter it manually')).toBeInTheDocument();
+    expect(screen.getByLabelText('Got a barcode?')).toBeInTheDocument();
   });
 
-  it('opens the matched crop after entering a barcode', async () => {
+  it('offers crop selection after the barcode step', async () => {
+    await open('seeds');
+    await userEvent.click(screen.getByRole('button', {name: 'Seeds I bought'}));
+    await userEvent.click(screen.getByRole('button', {name: 'Next'}));
+    expect(screen.getByRole('button', {name: 'Choose Kale'})).toBeInTheDocument();
+  });
+
+  it('returns to barcode lookup from crop selection', async () => {
+    await open('seeds');
+    await userEvent.click(screen.getByRole('button', {name: 'Seeds I bought'}));
+    await userEvent.click(screen.getByRole('button', {name: 'Next'}));
+    await userEvent.click(screen.getByRole('button', {name: 'Back'}));
+    expect(screen.getByLabelText('Got a barcode?')).toBeInTheDocument();
+  });
+
+  it('selects the matched crop after entering a barcode', async () => {
     const fetch = vi.fn().mockResolvedValue({ok: true, json: async () => ({seed: {crop: {id: 5, name: 'Tomato'}, variety: 'Roma'}})});
     vi.stubGlobal('fetch', fetch);
     await open('seeds');
     await userEvent.click(screen.getByRole('button', {name: 'Seeds I bought'}));
-    await userEvent.type(screen.getByLabelText('Scan barcode or enter it manually'), '9310428001017');
+    await userEvent.type(screen.getByLabelText('Got a barcode?'), '9310428001017');
     await userEvent.click(screen.getByRole('button', {name: 'Look up barcode'}));
-    expect(await screen.findByRole('dialog', {name: 'Seeds Tomato'})).toHaveAttribute('data-barcode', '9310428001017');
+    expect(await screen.findByRole('textbox', {name: 'Which crop?'})).toHaveValue('Tomato');
+    vi.unstubAllGlobals();
+  });
+
+  it('looks up a barcode when Enter is pressed in the barcode field', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ok: true, json: async () => ({seed: {crop: {id: 5, name: 'Tomato'}}})}));
+    await open('seeds');
+    await userEvent.click(screen.getByRole('button', {name: 'Seeds I bought'}));
+    await userEvent.type(screen.getByLabelText('Got a barcode?'), '9310428001017{Enter}');
+    expect(await screen.findByRole('textbox', {name: 'Which crop?'})).toHaveValue('Tomato');
+    vi.unstubAllGlobals();
+  });
+
+  it('continues with the matched crop and barcode', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ok: true, json: async () => ({seed: {crop: {id: 5, name: 'Tomato'}, variety: 'Roma'}})}));
+    await open('seeds');
+    await userEvent.click(screen.getByRole('button', {name: 'Seeds I bought'}));
+    await userEvent.type(screen.getByLabelText('Got a barcode?'), '9310428001017');
+    await userEvent.click(screen.getByRole('button', {name: 'Look up barcode'}));
+    await userEvent.click(await screen.findByRole('button', {name: 'Next'}));
+    expect(screen.getByRole('dialog', {name: 'Seeds Tomato'})).toHaveAttribute('data-barcode', '9310428001017');
+    vi.unstubAllGlobals();
+  });
+
+  it('shows an information alert on the crop step when a barcode has no match', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ok: true, json: async () => ({seed: {}})}));
+    await open('seeds');
+    await userEvent.click(screen.getByRole('button', {name: 'Seeds I bought'}));
+    await userEvent.type(screen.getByLabelText('Got a barcode?'), '9310428001017');
+    await userEvent.click(screen.getByRole('button', {name: 'Look up barcode'}));
+    expect(await screen.findByRole('status')).toHaveClass('alert-info');
     vi.unstubAllGlobals();
   });
 
