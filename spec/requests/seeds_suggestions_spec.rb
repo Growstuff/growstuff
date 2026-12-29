@@ -9,6 +9,60 @@ describe Seeds::SuggestionsController do
   let(:facts) { { 'brand' => 'D.T. Brown', 'row_spacing' => 30 } }
   let(:seed) { create(:seed, brand: nil, row_spacing: nil, suggestions: { 'facts' => facts }) }
 
+  describe 'the list of them' do
+    let(:page) { Capybara.string(response.body) }
+
+    before { seed }
+
+    context 'when there are some' do
+      before do
+        create(:seed, suggestions: { 'facts' => facts })
+        %w(front back).each { |label| seed.photo_associations.create!(photo: create(:photo, owner: seed.owner), label:) }
+        sign_in seed.owner
+        get suggestions_seeds_path
+      end
+
+      it('has a form for each of their own seeds') { expect(page).to have_css('.seed-suggestions-seed', count: 1) }
+      it('has both sides of the packet') { expect(page).to have_css('.seed-suggestions-packet img', count: 2) }
+      it('comes back to the list') { expect(page).to have_css("form[action='#{seed_suggestions_path(seed, return: 'list')}']", count: 2) }
+    end
+
+    context 'when there are none' do
+      before do
+        sign_in create(:member)
+        get suggestions_seeds_path
+      end
+
+      it('says so') { expect(page).to have_no_css('.seed-suggestions-seed') }
+      it('is still a page') { expect(response).to have_http_status(:ok) }
+    end
+
+    context 'when not signed in' do
+      before { get suggestions_seeds_path }
+
+      it('asks them to') { expect(response).to redirect_to new_member_session_path }
+    end
+  end
+
+  context 'when the owner answers in the list' do
+    before do
+      sign_in seed.owner
+      patch seed_suggestions_path(seed, return: 'list'), params: { accept: ['brand'] }
+    end
+
+    it('goes back to the list') { expect(response).to redirect_to suggestions_seeds_path }
+  end
+
+  context 'when they open the notification' do
+    before do
+      SeedSuggestions.new(seed).notify
+      sign_in seed.owner
+      get notification_path(seed.owner.notifications.first)
+    end
+
+    it('goes to the list') { expect(response).to redirect_to suggestions_seeds_path }
+  end
+
   context 'when the owner saves some' do
     before do
       sign_in seed.owner
@@ -26,7 +80,23 @@ describe Seeds::SuggestionsController do
     end
 
     it('leaves the seed as it was') { expect(seed.reload.brand).to be_nil }
-    it('has nothing more to ask') { expect(SeedSuggestions.new(seed.reload)).not_to be_any }
+    it('is not waiting any more') { expect(SeedSuggestions.new(seed.reload)).not_to be_waiting }
+
+    it('offers them back on the seed') do
+      get seed_path(seed)
+      expect(Capybara.string(response.body)).to have_css('.seed-suggestions-show')
+    end
+  end
+
+  context 'when the owner changes their mind' do
+    before do
+      SeedSuggestions.new(seed).dismiss
+      sign_in seed.owner
+      post seed_suggestions_path(seed)
+    end
+
+    it('goes back to the seed') { expect(response).to redirect_to seed_path(seed, anchor: 'facts') }
+    it('asks them again') { expect(SeedSuggestions.new(seed.reload)).to be_waiting }
   end
 
   context 'when someone else tries' do

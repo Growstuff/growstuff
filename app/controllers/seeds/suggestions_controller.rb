@@ -1,10 +1,24 @@
 # frozen_string_literal: true
 
-# The owner's answer to what was read on the photos of their seed's packet: save the facts they ticked, or none.
+require 'will_paginate/array'
+
+# What was read on the photos of a member's seed packets: all that is waiting for them, and their answer for each
+# seed, which is to save the facts they ticked, or none.
 module Seeds
   class SuggestionsController < ApplicationController
+    PER_PAGE = 10
+
     before_action :authenticate_member!
-    before_action :load_suggestions
+    before_action :load_suggestions, except: :index
+
+    def index
+      @waiting = SeedSuggestions.waiting_for(current_member).paginate(page: params[:page], per_page: PER_PAGE)
+    end
+
+    # The owner has changed their mind, and wants to see those they dismissed.
+    def create
+      go_back(@suggestions.bring_back)
+    end
 
     def update
       go_back(@suggestions.accept(Array(params[:accept]).map(&:to_s)), t('.saved'))
@@ -22,9 +36,10 @@ module Seeds
       @suggestions = SeedSuggestions.new(@seed)
     end
 
-    def go_back(saved, notice)
+    # To the list if they answered there, otherwise to the seed.
+    def go_back(saved, notice = nil)
       message = saved ? { notice: } : { alert: @seed.errors.full_messages.to_sentence }
-      redirect_to seed_path(@seed, anchor: 'facts'), message
+      redirect_to params[:return] == 'list' ? suggestions_seeds_path : seed_path(@seed, anchor: 'facts'), message
     end
   end
 end
