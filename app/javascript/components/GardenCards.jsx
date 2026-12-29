@@ -87,7 +87,7 @@ export default function GardenCards({gardens: initialGardens, default_icon_url: 
 
   function seedsSaved(seed, planting) {
     setSavingSeeds(null);
-    setNotice(<>Saved {planting.crop.name} seeds to your stash. <a href={seed.url}>See them</a>.</>);
+    setNotice(<>Saved {planting.crop.name} seeds to your stash. <a href={seed.url}>See my seed</a>.</>);
   }
 
   function photoAdded(result, target) {

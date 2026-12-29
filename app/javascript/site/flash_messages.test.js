@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { initFlashMessages } from './flash_messages';
+import { initFlashMessages, queueSeedSuccess } from './flash_messages';
 
 describe('initFlashMessages', () => {
   let flashContainer;
@@ -28,6 +28,34 @@ describe('initFlashMessages', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    sessionStorage.clear();
+  });
+
+  it('shows a seed success flash with a link after reloading', () => {
+    queueSeedSuccess({url: '/seeds/my-tomato-seeds'});
+
+    initFlashMessages();
+
+    expect(flashContainer.querySelector('.alert-success a')).toHaveAttribute('href', '/seeds/my-tomato-seeds');
+  });
+
+  it('does not show the saved seed flash again on a later visit', () => {
+    queueSeedSuccess({url: '/seeds/my-tomato-seeds'});
+    initFlashMessages();
+    flashContainer.querySelectorAll('.alert').forEach((alert) => alert.remove());
+
+    initFlashMessages();
+
+    expect(flashContainer.querySelector('.alert')).toBeNull();
+  });
+
+  it('creates a flash container when the page has no other messages', () => {
+    document.body.innerHTML = '<div id="maincontainer"><main></main></div>';
+    queueSeedSuccess({url: '/seeds/my-tomato-seeds'});
+
+    initFlashMessages();
+
+    expect(document.querySelector('.flash-messages .alert-success a')).toHaveTextContent('See my seed');
   });
 
   it('does not dismiss flash messages automatically before user interaction', () => {
