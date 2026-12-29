@@ -127,8 +127,9 @@ class SeedSuggestions
   end
 
   # Saves the chosen groups on the seed and dismisses the others. False, with the seed's errors, if it can't.
+  # A group is saved whole, as it was shown: "7 days" replaces all of "10-14 days", and not only its start.
   def accept(chosen)
-    accepted = facts.slice(*GROUPS.values_at(*(groups & chosen)).flatten)
+    accepted = GROUPS.values_at(*(groups & chosen)).flatten.index_with { |field| facts[field] }
     accepted['description'] &&= [seed.description.presence, accepted['description']].compact.join("\n\n")
     seed.update(accepted.merge('suggestions' => kept.merge('answered_at' => Time.current.iso8601)))
   end
