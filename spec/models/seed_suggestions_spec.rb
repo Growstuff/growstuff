@@ -102,6 +102,13 @@ describe SeedSuggestions do
       it('leaves nothing to bring back') { expect(described_class.new(seed.reload)).not_to be_dismissed }
     end
 
+    context 'with one end of a range, on a seed that has both' do
+      let(:facts) { { 'germination_days_min' => 7 } }
+      let(:seed) { create(:seed, germination_days_min: 10, germination_days_max: 14, suggestions: { 'facts' => facts }) }
+
+      it('replaces the whole range') { expect(seed.reload).to have_attributes(germination_days_min: 7, germination_days_max: nil) }
+    end
+
     context 'with something that was not suggested' do
       let(:chosen) { %w(variety owner_id) }
 
