@@ -39,6 +39,17 @@ jobs:
           files: coverage/lcov.info
           flags: javascript
           fail_ci_if_error: false
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Run Python tests
+        run: python -m unittest --verbose
+        working-directory: script/ocr
   rspec:
     runs-on: ubuntu-latest
     services:
