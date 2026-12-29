@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class SeedsController < DataController
+  skip_load_and_authorize_resource only: %i(import_product_photo product_photos barcode_match)
   GROUPINGS = %w(crop source year use_by heirloom gardener).freeze
   PER_PAGE = 30 # piles of packets on a page of the web page, seeds in the data formats
   NO_USE_BY = 'no use-by date'
@@ -89,6 +90,30 @@ class SeedsController < DataController
 
   def edit; end
 
+  def barcode_match
+    authorize! :create, Seed
+    fields = %w(quantity variety brand batch_number organic gmo heirloom hardiness row_spacing how_to_sow
+                germination_days_min germination_days_max days_until_maturity_min days_until_maturity_max)
+    details = {}
+    if params[:barcode].to_s.match?(/\A\d{12,13}\z/)
+      matches = Seed.where(barcode: params[:barcode])
+      # With no crop chosen yet, use the newest matching packet's crop rather
+      # than mixing facts from packets registered against different crops.
+      crop_id = params[:crop_id].presence || matches.order(created_at: :desc, id: :desc).pick(:crop_id)
+      matches = matches.where(crop_id: crop_id) if crop_id
+      matches.order(created_at: :desc, id: :desc).limit(3).each do |packet|
+        details['crop'] ||= { id: packet.crop_id, name: packet.crop.name } unless params[:crop_id].present?
+        fields.each do |field|
+          value = packet.public_send(field).presence
+          value = nil if %w(gmo organic heirloom hardiness).include?(field) && value == 'unknown'
+          details[field] ||= value if value
+        end
+        details['sow_months'] ||= packet.sow_months.presence if packet.owner_id == current_member.id
+      end
+    end
+    render json: {seed: details}
+  end
+
   def create
     @seed = Seed.new(seed_params)
     @seed.source ||= 'my own seed saving'
@@ -113,6 +138,27 @@ class SeedsController < DataController
       return redirect_to seed_crop_change_path(@seed, from: previous_crop.id) if ask_about_descendants?(previous_crop)
     end
     respond_with(@seed, location: seed_path(@seed, anchor: seed_section_anchor))
+  end
+
+  def import_product_photo
+    seed = Seed.friendly.find(params[:slug])
+    authorize! :update, seed
+    authorize! :create, Photo
+
+    photo = OpenProductsFactsPhoto.new(seed).import!(side: params[:side] || 'front', image_id: params[:image_id])
+    render json: { photo: { id: photo.id, url: photo_path(photo) } }, status: :created
+  rescue OpenProductsFactsPhoto::Unavailable
+    render json: { error: t('seeds.ui.product_lookup_photo_error') }, status: :unprocessable_content
+  end
+
+  def product_photos
+    seed = Seed.friendly.find(params[:slug])
+    authorize! :update, seed
+    authorize! :create, Photo
+
+    render json: { photos: OpenProductsFactsPhoto.new(seed).available_photos }
+  rescue OpenProductsFactsPhoto::Unavailable
+    render json: { error: t('seeds.ui.product_lookup_photo_error') }, status: :unprocessable_content
   end
 
   def destroy
@@ -268,7 +314,7 @@ class SeedsController < DataController
       :crop_id, :description, :quantity, :plant_before, :plant_before_year,
       :parent_planting_id, :saved_at,
       :days_until_maturity_min, :days_until_maturity_max,
-      :variety, :batch_number, :row_spacing, :how_to_sow, :germination_days_min, :germination_days_max,
+      :variety, :batch_number, :brand, :barcode, :row_spacing, :how_to_sow, :germination_days_min, :germination_days_max,
       :organic, :gmo, :hardiness, :source,
       :heirloom, :tradable_to, :slug,
       :finished, :finished_at, sow_months: []

@@ -32,6 +32,8 @@
                    { include_blank: @planting.crop&.name || '' }, class: 'form-select'
         %span.form-text= t('.alternate_help')
 
+      = f.text_field :variety, label: t('.variety'), maxlength: 100
+
       .row
         .col-md-8
           - if @garden_locked

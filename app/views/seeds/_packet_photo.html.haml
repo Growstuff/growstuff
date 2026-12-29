@@ -1,0 +1,5 @@
+-# A photo of one side of a packet. Inside .seed-packet-photos, a click zooms it.
+= link_to photo_path(photo), title: t("seeds.packet.label_#{side}") do
+  = image_tag photo.source == 'flickr' ? photo.fullsize_url : photo.thumbnail_url,
+              alt: t("seeds.packet.label_#{side}"), class: 'img-fluid',
+              data: { large: photo_large_url(photo) }

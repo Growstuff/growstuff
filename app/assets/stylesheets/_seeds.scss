@@ -1065,7 +1065,131 @@ $seed-rule: rgba($brown, 0.15);
   gap: 0.5rem;
 }
 
+// One seed in the list of all those with suggestions.
+.seed-suggestions-seed {
+  margin-bottom: 2rem;
+}
+
+// Its front and back side by side. One that is zoomed takes the whole width.
+.seed-suggestions-packet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+
+  .seed-packet-photos {
+    flex: 1 1 calc(50% - 0.75rem);
+    min-width: 0;
+
+    &.is-zoomed {
+      flex-basis: 100%;
+    }
+  }
+}
+
+// What was read on the packet, for the owner to tick, above the facts it would change.
+.seed-suggestions {
+  margin: 0.75rem 0;
+  padding: 0.75rem;
+  border: 1px solid rgba($brown, 0.25);
+  border-radius: 0.25rem;
+  background: rgba($brown, 0.05);
+
+  h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .seed-suggestions-note,
+  .seed-suggestion-location,
+  .seed-suggestion-current {
+    color: $ink-muted;
+    font-size: 0.85rem;
+  }
+
+  .seed-suggestions-note {
+    margin: 0 0 0.5rem;
+  }
+
+  // What CropBot has to say about the packet, in a speech bubble from its picture.
+  .seed-suggestions-comment {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .seed-suggestions-cropbot {
+    flex: none;
+    border-radius: 50%;
+  }
+
+  .seed-suggestions-bubble {
+    position: relative;
+    display: flex;
+    gap: 0.6rem;
+    min-width: 0;
+    padding: 0.5rem 0.75rem;
+    border: 2px solid $brown;
+    border-radius: 1rem;
+    background: $white;
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+
+    // The tail: a square on its corner, with only its two outer edges drawn.
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0.75rem;
+      left: calc(-0.5rem - 2px);
+      width: 1rem;
+      height: 1rem;
+      border: solid $brown;
+      border-width: 0 0 2px 2px;
+      background: $white;
+      transform: rotate(45deg);
+    }
+  }
+
+  .seed-suggestions-bubble p {
+    min-width: 0;
+    margin: 0;
+  }
+
+  .seed-suggestions-speaker {
+    display: block;
+  }
+
+  .seed-suggestions-alert {
+    flex: none;
+    margin-top: 0.1rem;
+    color: $orange;
+    font-size: 1.25rem;
+  }
+
+  .seed-suggestion-label::after {
+    content: ':';
+  }
+
+  .seed-suggestion-current {
+    display: block;
+  }
+}
+
+.seed-suggestions-show {
+  padding: 0.5rem 0;
+}
+
+.seed-suggestions-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
 .packet-sheet.is-editing {
+  .seed-suggestions,
+  .seed-suggestions-show,
   .packet-facts,
   .packet-sheet-edit-all {
     display: none;

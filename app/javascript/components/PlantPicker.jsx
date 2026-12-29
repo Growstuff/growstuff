@@ -8,7 +8,7 @@ import PlantSomethingModal from './PlantSomethingModal';
 // Give it gardens to ask which of them when there is more than one.
 // Give it a crop to open with that crop already chosen. Once planted the page
 // reloads, so it shows what is now growing.
-export default function PlantPicker({label, sublabel, buttonClass, garden, gardens, crop}) {
+export default function PlantPicker({label, sublabel, buttonClass, garden, gardens, crop, varietyLabel}) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -19,6 +19,7 @@ export default function PlantPicker({label, sublabel, buttonClass, garden, garde
           garden={garden}
           gardens={gardens}
           crop={crop}
+          varietyLabel={varietyLabel}
           onClose={() => setOpen(false)}
           onCreated={() => window.location.reload()}
         />

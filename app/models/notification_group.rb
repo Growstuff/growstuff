@@ -7,6 +7,8 @@ class NotificationGroup
   KEY = %w(noticed_events.type noticed_events.record_type noticed_events.record_id).freeze
   READ = '(noticed_notifications.read_at IS NOT NULL)'
   NAMED = 2
+  # Kinds whose record is the member themselves, which is not worth saying.
+  ABOUT_THE_MEMBER = %w(follow seed_suggestions).freeze
 
   attr_reader :latest, :count, :actor_ids
 
@@ -80,9 +82,9 @@ class NotificationGroup
     @actor_ids.size
   end
 
-  # What it was about. Not the record for a follow, which is the member followed.
+  # What it was about, if that is something other than the member who was told.
   def topic
-    latest.event.record unless kind == 'follow'
+    latest.event.record unless ABOUT_THE_MEMBER.include?(kind)
   end
 
   # Everything in the group that has not been read.

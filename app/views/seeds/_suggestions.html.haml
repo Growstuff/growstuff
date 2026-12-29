@@ -1,0 +1,39 @@
+-# What was read on the packet's photos that isn't on the seed yet, for its owner to
+-# tick. What fills a gap starts ticked; what would replace something doesn't.
+-# In the list of them all (listed: true) an answer comes back to the list.
+- seed = suggestions.seed
+- back = local_assigns[:listed] ? { return: 'list' } : {}
+- if suggestions.waiting?
+  - form_id = "seed-suggestions-#{seed.id}"
+  %section.seed-suggestions
+    %h3= t('.heading')
+    %p.seed-suggestions-note= t('.note', by: suggestions.by || t('.cropbot'))
+    - if suggestions.comment
+      .seed-suggestions-comment
+        = cropbot_avatar
+        .seed-suggestions-bubble
+          = icon 'fas', 'exclamation-circle', nil, class: 'seed-suggestions-alert'
+          %p
+            %strong.seed-suggestions-speaker= t('.cropbot')
+            = suggestions.comment
+    = form_with url: seed_suggestions_path(seed, back), method: :patch, id: form_id do
+      - suggestions.groups.each do |group|
+        - replaces = suggestions.replaces?(group)
+        .form-check
+          = check_box_tag 'accept[]', group, !replaces, id: "#{form_id}-#{group}", class: 'form-check-input'
+          = label_tag "#{form_id}-#{group}", nil, class: 'form-check-label' do
+            %span.seed-suggestion-label= seed_suggestion_label(group)
+            %strong= seed_suggestion_text(suggestions.suggested, group)
+            - if (location = suggestions.location_for(group))
+              %span.seed-suggestion-location= t('.based_on_location', location:)
+            - if suggestions.adds_to?(group)
+              %span.seed-suggestion-current= t('.adds')
+            - elsif replaces
+              %span.seed-suggestion-current= t('.replaces', value: seed_suggestion_text(seed, group))
+    %p.seed-suggestions-note= t('.unticked')
+    .seed-suggestions-actions
+      = button_to t('.dismiss'), seed_suggestions_path(seed, back), method: :delete, class: 'btn btn-secondary'
+      %button.btn.btn-primary{ type: 'submit', form: form_id }= t('.save')
+- elsif suggestions.dismissed?
+  -# They can change their mind about what they dismissed.
+  = button_to t('.show'), seed_suggestions_path(seed), method: :post, class: 'btn btn-link seed-suggestions-show'

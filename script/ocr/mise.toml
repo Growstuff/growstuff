@@ -1,0 +1,21 @@
+# Python for read_packets.py, with the packages --clean needs in a virtual
+# environment (.venv) that mise makes. From this directory:
+#
+#   mise trust && mise install
+#   mise run read --limit 5 --clean
+#
+# The Python version matches the Dockerfile.
+[tools]
+python = "3.13"
+
+[env]
+_.python.venv = { path = "{{config_root}}/.venv", create = true }
+
+[tasks.packages]
+description = "Install the Python packages that --clean needs"
+run = "python -m pip install --quiet --disable-pip-version-check -r requirements.txt"
+
+[tasks.read]
+description = "Read seed packet photos (takes the options of read_packets.py)"
+depends = ["packages"]
+run = "python read_packets.py"

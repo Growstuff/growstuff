@@ -136,18 +136,21 @@ describe 'Planting from a garden card', :js do
       expect(page).to have_css '.crop-confirm-name', text: names[0]
     end
 
-    it 'puts focus on Plant it after choosing, so a second Enter confirms' do
+    it 'focuses the variety after choosing a crop' do
+      find_field('What did you plant?').send_keys(:down, :enter)
+
+      expect(page).to have_css '#plant-something-variety:focus'
+    end
+
+    it 'saves a variety entered with the keyboard before confirming' do
       names = all('[role=option]').map(&:text)
 
       find_field('What did you plant?').send_keys(:down, :enter)
-
-      expect(page).to have_css '.crop-confirm-name', text: names[0]
-      expect(page.evaluate_script('document.activeElement.textContent')).to eq 'Plant it'
+      find_field('plant-something-variety').send_keys('Buttercrunch')
 
       find_button('Plant it').send_keys(:enter)
 
-      expect(page).to have_content "Planted #{names[0]} in Orchard."
-      expect(Planting.last.crop.name).to eq names[0]
+      expect(page).to have_css '.garden-card .crop-chip-name', text: "#{names[0]} (Buttercrunch)"
     end
 
     it 'closes the list on the first Escape and the dialog on the second' do

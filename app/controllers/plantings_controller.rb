@@ -52,6 +52,7 @@ class PlantingsController < DataController
       garden:     current_member.gardens.first
     )
     @seed = Seed.find_by(slug: params[:seed_id]) if params[:seed_id]
+    @planting.variety = @seed.variety if @seed
     @crop = Crop.approved.find_by(id: params[:crop_id]) || Crop.new
     if params[:garden_id]
       @planting.garden = Garden.find_by(
@@ -192,7 +193,7 @@ class PlantingsController < DataController
   def planting_params
     params[:planted_at] = parse_date(params[:planted_at]) if params[:planted_at]
     params.require(:planting).permit(
-      :crop_id, :alternate_name_id, :description, :garden_id, :planted_at,
+      :crop_id, :alternate_name_id, :variety, :description, :garden_id, :planted_at,
       :parent_seed_id,
       :quantity, :sunniness, :planted_from, :hardiness, :finished,
       :finished_at, :failed, :overall_rating,
