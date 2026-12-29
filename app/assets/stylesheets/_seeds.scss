@@ -1104,8 +1104,9 @@ $seed-rule: rgba($brown, 0.15);
 
   .seed-suggestions-bubble {
     position: relative;
+    display: flex;
+    gap: 0.6rem;
     min-width: 0;
-    margin: 0;
     padding: 0.5rem 0.75rem;
     border: 2px solid $brown;
     border-radius: 1rem;
@@ -1128,8 +1129,20 @@ $seed-rule: rgba($brown, 0.15);
     }
   }
 
+  .seed-suggestions-bubble p {
+    min-width: 0;
+    margin: 0;
+  }
+
   .seed-suggestions-speaker {
     display: block;
+  }
+
+  .seed-suggestions-alert {
+    flex: none;
+    margin-top: 0.1rem;
+    color: $orange;
+    font-size: 1.25rem;
   }
 
   .seed-suggestion-label::after {
