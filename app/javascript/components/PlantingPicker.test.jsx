@@ -1,4 +1,4 @@
-import {render, screen} from '@testing-library/react';
+import {act, render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 
@@ -18,7 +18,7 @@ vi.mock('./RecordHarvestModal', () => ({
   default: ({planting, crop}) => <div role="dialog" aria-label={`Harvest ${(planting || {crop}).crop.name}`} />,
 }));
 vi.mock('./SaveSeedsModal', () => ({
-  default: ({planting, crop, scannedSeed}) => <div role="dialog" aria-label={`Seeds ${(planting?.crop || crop).name}`} data-barcode={scannedSeed?.barcode} />,
+  default: ({planting, crop, scannedSeed}) => <div role="dialog" aria-label={`Seeds ${(planting?.crop || crop).name}`} data-barcode={scannedSeed?.barcode} data-sow-months={scannedSeed?.sow_months?.join(',')} />,
 }));
 
 const plantings = [
@@ -156,6 +156,39 @@ describe('PlantingPicker', () => {
     await userEvent.type(screen.getByLabelText('Got a barcode?'), '123456789012 ');
     await userEvent.click(screen.getByRole('button', {name: 'Look up barcode'}));
     expect(fetch).toHaveBeenCalledWith('/seeds/barcode_match.json?barcode=123456789012', expect.anything());
+    vi.unstubAllGlobals();
+  });
+
+  it('does not carry matched packet facts into a different source', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ok: true, json: async () => ({seed: {crop: {id: 5, name: 'Tomato'}, sow_months: [3, 4]}})}));
+    await open('seeds');
+    await userEvent.click(screen.getByRole('button', {name: 'Seeds I bought'}));
+    await userEvent.type(screen.getByLabelText('Got a barcode?'), '9310428001017');
+    await userEvent.click(screen.getByRole('button', {name: 'Look up barcode'}));
+    await screen.findByRole('textbox', {name: 'Which crop?'});
+    await userEvent.click(screen.getByRole('button', {name: 'Back'}));
+    await userEvent.click(screen.getByRole('button', {name: 'Back'}));
+    await userEvent.click(screen.getByRole('button', {name: 'Ordered from a seed catalogue'}));
+    await userEvent.click(screen.getByRole('button', {name: 'Choose Kale'}));
+    expect(screen.getByRole('dialog', {name: 'Seeds Kale'})).not.toHaveAttribute('data-sow-months');
+    vi.unstubAllGlobals();
+  });
+
+  it('ignores a barcode lookup response after a newer lookup completes', async () => {
+    const replies = {};
+    vi.stubGlobal('fetch', vi.fn((url) => new Promise((resolve) => { replies[new URL(url, 'http://localhost').searchParams.get('barcode')] = resolve; })));
+    await open('seeds');
+    await userEvent.click(screen.getByRole('button', {name: 'Seeds I bought'}));
+    const input = screen.getByLabelText('Got a barcode?');
+    await userEvent.type(input, '123456789012');
+    await userEvent.click(screen.getByRole('button', {name: 'Look up barcode'}));
+    await userEvent.clear(input);
+    await userEvent.type(input, '9310428001017');
+    await userEvent.click(screen.getByRole('button', {name: 'Look up barcode'}));
+    replies['9310428001017']({ok: true, json: async () => ({seed: {crop: {id: 5, name: 'Tomato'}}})});
+    await screen.findByRole('textbox', {name: 'Which crop?'});
+    await act(async () => { replies['123456789012']({ok: true, json: async () => ({seed: {crop: {id: 9, name: 'Kale'}}})}); });
+    expect(screen.getByRole('textbox', {name: 'Which crop?'})).toHaveValue('Tomato');
     vi.unstubAllGlobals();
   });
 

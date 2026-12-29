@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useRef, useState} from 'react';
 
 import CropPicker from './CropPicker';
 import Modal from './Modal';
@@ -62,6 +62,7 @@ export default function PlantingFlow({action, plantings: all, crop: knownCrop, o
   const [barcode, setBarcode] = useState('');
   const [lookupError, setLookupError] = useState(false);
   const [noBarcodeMatch, setNoBarcodeMatch] = useState(false);
+  const barcodeLookupId = useRef(0);
   const [chosenCrop, setCrop] = useState(null); // the crop chosen with no planting
   const [searched, setSearched] = useState(null); // a harvest: the crop searched for, while choosing which of its plantings
   const crop = chosenCrop || (somethingElse && (source !== 'bought' || choosingBoughtCrop) ? knownCrop : null);
@@ -89,20 +90,32 @@ export default function PlantingFlow({action, plantings: all, crop: knownCrop, o
   const chooseSearched = (chosen) => (plantingsOf(chosen, plantings).length === 0 ? setCrop(chosen) : setSearched(chosen));
   const askingSource = action === 'seeds' && !fromPlanting && !somethingElse; // seeds start with: from a plant of yours?
 
+  function clearBarcodeMatch() {
+    barcodeLookupId.current += 1;
+    setScannedSeed(null);
+    setMatchedCrop(null);
+    setNoBarcodeMatch(false);
+    setLookupError(false);
+  }
+
   async function findBarcode(code) {
     const trimmedCode = code.trim();
+    const lookupId = ++barcodeLookupId.current;
     setBarcode(trimmedCode);
+    setScannedSeed(null);
+    setMatchedCrop(null);
     setLookupError(false);
     setNoBarcodeMatch(false);
     try {
       const {ok, data} = await getJson(`/seeds/barcode_match.json?barcode=${encodeURIComponent(trimmedCode)}${knownCrop ? `&crop_id=${knownCrop.id}` : ''}`);
+      if (lookupId !== barcodeLookupId.current) return;
       if (!ok) throw new Error('lookup failed');
       setScannedSeed({...data.seed, barcode: trimmedCode});
       setMatchedCrop(data.seed.crop || null);
       setNoBarcodeMatch(Object.keys(data.seed).length === 0);
       setChoosingBoughtCrop(true);
     } catch (_) {
-      setLookupError(true);
+      if (lookupId === barcodeLookupId.current) setLookupError(true);
     }
   }
 
@@ -191,7 +204,7 @@ export default function PlantingFlow({action, plantings: all, crop: knownCrop, o
                 {canScanBarcode() && <SeedBarcodeScanner onDetected={findBarcode} />}
                 <input id="bought-seeds-barcode" type="text" inputMode="numeric" pattern="[0-9]{12,13}" maxLength={13}
                   placeholder="Optional - if we know the packet, we can prefill the facts"
-                  className="form-control mt-2" value={barcode} onChange={(event) => setBarcode(event.target.value)} />
+                  className="form-control mt-2" value={barcode} onChange={(event) => { clearBarcodeMatch(); setBarcode(event.target.value); }} />
                 <button type="submit" className="btn btn-outline-secondary mt-2" disabled={!/^[0-9]{12,13}$/.test(barcode.trim())}>Look up barcode</button>
                 {lookupError && <p role="alert">Could not look up this barcode. You can choose the crop in the next step.</p>}
               </form>
@@ -225,7 +238,7 @@ export default function PlantingFlow({action, plantings: all, crop: knownCrop, o
           <div className="modal-footer">
             <button type="button" className="btn btn-link" onClick={() => {
               if (source === 'bought' && choosingBoughtCrop) setChoosingBoughtCrop(false);
-              else { setElse(false); setSource(null); setChoosingBoughtCrop(false); }
+              else { clearBarcodeMatch(); setBarcode(''); setElse(false); setSource(null); setChoosingBoughtCrop(false); }
             }}>Back</button>
             {source === 'bought' && !choosingBoughtCrop && <button type="button" className="btn btn-primary" onClick={() => setChoosingBoughtCrop(true)}>Next</button>}
             {source === 'bought' && choosingBoughtCrop && matchedCrop && <button type="button" className="btn btn-primary" onClick={() => setCrop(matchedCrop)}>Next</button>}
