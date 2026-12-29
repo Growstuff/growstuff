@@ -65,6 +65,16 @@ class ReadPacketTest(unittest.TestCase):
     def test_is_not_complete_when_the_reader_only_finds_some(self):
         self.assertFalse(self.suggestions({}, complete=False)["facts_complete"])
 
+    def test_keeps_the_jobs(self):
+        job = {"type": "thin", "name": "Thin the seedlings", "words": "Thin to 15cm."}
+        self.assertEqual(self.suggestions({"jobs": [job]})["jobs"], [job])
+
+    def test_does_not_count_the_jobs_as_facts(self):
+        self.assertNotIn("jobs", self.suggestions({"jobs": []})["facts"])
+
+    def test_has_no_jobs_when_the_reader_does_not_look_for_them(self):
+        self.assertEqual(self.suggestions({})["jobs"], [])
+
     def test_refuses_a_seed_with_no_packet_photo(self):
         with self.assertRaisesRegex(RuntimeError, "no photo labelled"):
             self.suggestions({}, photos=[])

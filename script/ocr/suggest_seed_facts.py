@@ -8,7 +8,7 @@ front and back together, and asks for the facts printed there: brand, barcode, r
 spacing and so on, notes of anything else useful, and a comment if the packet has a
 safety warning or contradicts itself. With --upload they go on the seed as suggestions,
 and CropBot tells its owner, who chooses which to save. Nothing on the seed itself is
-changed.
+changed. Jobs on the packet, such as thinning, are offered to them when they sow it.
 
 What reads the packets is chosen with --reader: copilot, which uses GPT-4.1, or claude,
 which uses Haiku. Each can be given another of its models with --model. They run the
@@ -104,11 +104,15 @@ def read_packet(seed, photos, reader):
     warning = facts.pop("warning", "")
     comment = " ".join(filter(None, [warning, facts.pop("comment", "")]))
     facts["description"] = "\n\n".join(filter(None, [warning, facts.get("description")]))
+    jobs = facts.pop("jobs", [])
     # Where the months were worked out for, if they depend on it. Growstuff keeps that, and not the season itself.
     location = seed["area"]["place"] if seed["area"] and facts.get("sow_season") and facts.get("sow_months") else ""
     # Whether there is nothing more to find: a side with no photo could have more on it.
     facts_complete = complete and {photo["label"] for photo in photos} == {"front", "back"}
-    return {"comment": comment, "facts": facts, "facts_complete": facts_complete, "location": location, "by": read_by}
+    return {
+        "comment": comment, "facts": facts, "facts_complete": facts_complete, "jobs": jobs,
+        "location": location, "by": read_by,
+    }  # fmt: skip
 
 
 def save_suggestions(base_url, token, seed_id, suggestions):

@@ -15,6 +15,12 @@ def one_of(values, description):
     return {"type": "string", "enum": values, "description": description}
 
 
+# The types of PacketJob in the app, and one for all else.
+JOBS = [
+    "thin", "prick_out", "harden_off", "transplant", "support", "feed", "pinch_out", "earth_up", "mulch", "protect",
+    "sow_again", "other",
+]  # fmt: skip
+
 # The fields are those of SeedSuggestions in the app, which drops any value a seed can't have.
 SCHEMA = {
     "type": "object",
@@ -48,6 +54,27 @@ SCHEMA = {
         ),
         "gmo": one_of(["certified GMO-free", "non-certified GMO-free", "GMO"], "Only if it says so."),
         "hardiness": one_of(["tender", "half_hardy", "hardy"], "Only if it uses one of these words."),
+        "jobs": {
+            "type": "array",
+            "description": "What it tells the gardener to do once, at some point after sowing, such as thin the seedlings. "
+            "Leave out how to sow, care that goes on all season (watering, weeding, regular feeding), harvesting, storing, "
+            "and a method of sowing such as 'direct, or transplant'. Usually there are none, or one or two.",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["type", "name", "words"],
+                "properties": {
+                    "type": one_of(JOBS, "What kind of job it is."),
+                    "name": text("A short name that starts with what to do, such as 'Thin the seedlings to 15 cm apart'."),
+                    "words": text("What the packet says about this job, in its own words."),
+                    "days_after_sowing": number(
+                        "Only if the packet prints when, as a time from sowing. Weeks are 7 days, and sowing again every 2 "
+                        "weeks is 14. Leave it out if it goes by the size or stage of the plants, or doesn't say. Never "
+                        "work it out."
+                    ),
+                },
+            },
+        },
         "warning": text(
             "Every safety warning on the packet, printed or stamped, in one or two short sentences, not in capitals. If the "
             "seed has been treated with something, say so and name it, as well as what not to do with the seed."
