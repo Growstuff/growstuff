@@ -11,6 +11,8 @@ from packet_readers.reader import Reader, Reading
 
 SERVER = "http://growstuff.example"
 AREA = {"place": "Wellington, New Zealand", "latitude": -41, "seasons": {"autumn": [3, 4, 5]}}
+MEMBERS = {"alice": "7", "bob": "8"}
+SEEDS_OF = {"7": [2, 3, 5], "8": []}
 BOTH_SIDES = [{"photo_id": "1", "label": "front", "image_url": "f.jpg"}, {"photo_id": "2", "label": "back", "image_url": "b.jpg"}]
 
 
@@ -111,9 +113,12 @@ class ScriptTest(unittest.TestCase):
             return io.BytesIO(b"a photo")
         if url.path == "/api/v1/photos":
             return self.page([self.photo(1, "back"), self.photo(2, "front"), self.photo(3, None)])
+        if url.path == "/api/v1/members":
+            return self.page([{"id": number} for slug, number in MEMBERS.items() if slug == query["filter[slug]"]])
         if url.path == "/api/v1/seeds":
             size, number = int(query["page[size]"]), int(query["page[number]"])
-            return self.page([self.seed(seed) for seed in list(self.crops)[size * (number - 1) : size * number]])
+            waiting = SEEDS_OF.get(query.get("filter[owner_id]"), list(self.crops))
+            return self.page([self.seed(seed) for seed in waiting[size * (number - 1) : size * number]])
         return self.page(self.seed(int(url.path.rsplit("/", 1)[1])))
 
     def page(self, data):
@@ -146,6 +151,29 @@ class ScriptTest(unittest.TestCase):
 
     def test_reads_only_the_seeds_named(self):
         self.assertEqual([seed["seed_id"] for seed in self.script("--seed", "4", "2")], ["4", "2"])
+
+    def test_reads_only_the_packets_of_the_member_named(self):
+        self.assertEqual([seed["seed_id"] for seed in self.script("--member", "alice")], ["2", "3", "5"])
+
+    def test_reads_all_the_pages_of_a_member(self):
+        with mock.patch("read_packets.PAGE_SIZE", 2):
+            self.assertEqual(len(self.script("--member", "alice")), 3)
+
+    def test_leaves_out_a_members_packets_already_read(self):
+        self.script("--member", "alice")
+        listed = [request.full_url for request in self.requests if "/api/v1/seeds?" in request.full_url]
+        self.assertIn(urllib.parse.urlencode({"filter[needs_suggestions]": "true"}), listed[0])
+
+    def test_reads_nothing_for_a_member_with_none_waiting(self):
+        self.assertEqual(self.script("--member", "bob"), [])
+
+    def test_stops_when_there_is_no_such_member(self):
+        with self.assertRaisesRegex(SystemExit, "no member called carol"):
+            self.script("--member", "carol")
+
+    def test_takes_seeds_or_a_member_but_not_both(self):
+        with self.assertRaises(SystemExit):
+            self.script("--seed", "4", "--member", "alice")
 
     def test_reads_the_front_first_and_only_packet_photos(self):
         self.assertEqual(self.script("--limit", "1")[0]["sides"], ["front", "back"])
