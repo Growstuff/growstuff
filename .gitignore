@@ -37,6 +37,10 @@ cc-test-reporter
 /config/*.key
 
 .envrc
+.claude
+
+# Python packages for script/ocr/read_packets.py
+/script/ocr/.venv
 
 # Python caches
 __pycache__/
