@@ -3,7 +3,7 @@
 import json
 
 from .ai import SYSTEM, prompt_for, run_model
-from .reader import Reader
+from .reader import Reader, Reading
 from .schema import SCHEMA
 
 
@@ -28,4 +28,4 @@ class CopilotReader(Reader):
         answers = [event["data"]["content"] for event in run_model(command) if event.get("type") == "assistant.message"]
         # It sometimes wraps the object in a Markdown code block.
         answer = answers[-1] if answers else ""
-        return json.loads(answer[answer.find("{") : answer.rfind("}") + 1]), self.model
+        return Reading(json.loads(answer[answer.find("{") : answer.rfind("}") + 1]), self.model, complete=True)

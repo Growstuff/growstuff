@@ -21,6 +21,12 @@ describe SeedSuggestions do
     end
 
     it('keeps who read them') { expect(clean['by']).to eq 'a-model' }
+    it('is not complete unless it says so') { expect(clean['facts_complete']).to be false }
+
+    it 'keeps that it is complete' do
+      expect(described_class.clean({ facts:, facts_complete: true }, create(:seed))['facts_complete']).to be true
+    end
+
     it('has no comment when none was given') { expect(clean['comment']).to eq '' }
 
     context 'with a long comment' do
