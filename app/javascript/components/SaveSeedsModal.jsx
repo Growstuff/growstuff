@@ -30,7 +30,7 @@ const PACKET_FIELDS = ['variety', 'brand', 'batch_number', 'organic', 'gmo', 'he
 //
 // Without a planting, give it a crop instead, and where the seeds came from as
 // source (a key of SOURCES, or the value it stands for; saved unless said). The form comes from /seeds/new.json?crop_id=.
-export default function SaveSeedsModal({planting, crop: chosenCrop, iconUrl, lead = [], source: knownSource, scannedSeed, onBack, onClose, onSaved}) {
+export default function SaveSeedsModal({planting, crop: chosenCrop, iconUrl, lead = [], source: knownSource, scannedSeed, showBarcodeScanner = true, onBack, onClose, onSaved}) {
   const crop = chosenCrop || planting.crop;
   const [form, setForm] = useState(null); // {crop, parent_planting_id, saved_at, tradable_to_values, location, settings_url}
   const [values, setValues] = useState(null);
@@ -48,7 +48,7 @@ export default function SaveSeedsModal({planting, crop: chosenCrop, iconUrl, lea
         const {ok, data} = await getJson(formUrl, {signal: controller.signal});
         if (!ok) throw new Error('load failed');
         setForm(data);
-        setValues({quantity: '', variety: data.variety || '', tradable_to: 'nowhere', description: '', brand: '', barcode: '', source: SOURCES[knownSource] || knownSource || SOURCES.saved,
+        setValues({quantity: scannedSeed?.quantity ?? '', variety: data.variety || '', tradable_to: 'nowhere', description: '', brand: '', barcode: '', source: SOURCES[knownSource] || knownSource || SOURCES.saved,
           ...Object.fromEntries(PACKET_FIELDS.filter((field) => scannedSeed?.[field] != null).map((field) => [field, scannedSeed[field]])),
           ...(scannedSeed?.barcode ? {barcode: scannedSeed.barcode} : {})});
       } catch (error) {
@@ -70,7 +70,7 @@ export default function SaveSeedsModal({planting, crop: chosenCrop, iconUrl, lea
       if (!ok) throw new Error('lookup failed');
       setValues((current) => {
         if (current.barcode !== barcode) return current;
-        const details = Object.fromEntries(PACKET_FIELDS.filter((field) => data.seed?.[field] != null).map((field) => [field, data.seed[field]]));
+        const details = Object.fromEntries([...PACKET_FIELDS, 'quantity'].filter((field) => data.seed?.[field] != null).map((field) => [field, data.seed[field]]));
         return {...current, ...details};
       });
     } catch (_) {
@@ -160,7 +160,7 @@ export default function SaveSeedsModal({planting, crop: chosenCrop, iconUrl, lea
 
             {step === 1 && (
               <div className="crop-picker">
-                {values.source === SOURCES.bought && canScanBarcode() && (
+                {showBarcodeScanner && values.source === SOURCES.bought && canScanBarcode() && (
                   <div className="mb-3">
                     <SeedBarcodeScanner locale={form.locale} onDetected={onBarcode} />
                     {scanError && <p role="alert">Could not look up this barcode. You can still enter the packet details yourself.</p>}

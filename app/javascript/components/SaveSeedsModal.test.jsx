@@ -54,6 +54,20 @@ describe('SaveSeedsModal', () => {
     expect(screen.getByLabelText('About how many seeds?')).toHaveValue(100);
   });
 
+  it('prefills the amount from a matched packet', async () => {
+    stubFetch({data: form});
+    render(<SaveSeedsModal planting={planting} scannedSeed={{quantity: 50}} onClose={vi.fn()} onSaved={vi.fn()} />);
+    expect(await screen.findByLabelText('About how many seeds?')).toHaveValue(50);
+  });
+
+  it('does not repeat the scanner on the quantity step after a barcode step', async () => {
+    supportScanning();
+    stubFetch({data: form});
+    render(<SaveSeedsModal crop={{id: 2, name: 'Tomato'}} source="bought" showBarcodeScanner={false} onClose={vi.fn()} onSaved={vi.fn()} />);
+    await screen.findByLabelText('About how many seeds?');
+    expect(screen.queryByText('Loading scanner…')).not.toBeInTheDocument();
+  });
+
   it('offers an optional variety on the final step', async () => {
     stubFetch({data: form});
     setup();
