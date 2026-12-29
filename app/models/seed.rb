@@ -169,9 +169,15 @@ class Seed < ApplicationRecord
   # Seeds of a crop and of its varieties: choosing tomato finds Brandywine
   # tomato seeds too.
   scope :of_crop, ->(crop) { where(crop_id: Crop.where(id: crop.id).or(Crop.where(parent_id: crop.id)).select(:id)) }
-  # Those with a photo of the packet that has not been read for suggestions yet, which is what the script reads.
+  # Those with a photo of the packet to read for suggestions, which is what the script reads: the packet has not been
+  # read yet, or was not fully read and has had a photo added or changed since.
   scope :awaiting_suggestions, lambda {
-    current.where(suggestions: nil, id: PhotoAssociation.of_packets.select(:photographable_id))
+    photos = PhotoAssociation.of_packets
+    since = photos.where('photo_associations.photographable_id = seeds.id')
+      .where("photo_associations.updated_at > (seeds.suggestions ->> 'at')::timestamptz AT TIME ZONE 'UTC'")
+
+    current.where(suggestions: nil, id: photos.select(:photographable_id))
+      .or(current.where("seeds.suggestions -> 'facts_complete' = 'false'").where(since.arel.exists))
   }
   # Those with something read on the packet that their owner has not answered.
   scope :with_suggestions, -> { where("seeds.suggestions -> 'facts' <> '{}' AND seeds.suggestions -> 'answered_at' IS NULL") }

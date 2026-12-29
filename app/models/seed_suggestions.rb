@@ -2,10 +2,10 @@
 
 # What a program read on the photos of a seed's packet, waiting for the seed's owner to accept or dismiss it.
 # Kept in the seed's `suggestions` as { facts: { field => value }, facts_complete: whether the program looked for them
-# all, on both sides, so that a fact not there is not on the packet, comment: anything the owner should know about them,
-# such as a safety warning or the packet contradicting itself, location: where the months to sow were worked out for, if
-# the packet has them differ by place, by: the program, at: when, answered_at: when the owner last saved or dismissed
-# them }. The facts stay once answered, so the owner can change their mind.
+# all, on both sides, so that a fact not there is not on the packet and it need not be read again, comment: anything
+# the owner should know about them, such as a safety warning or the packet contradicting itself, location: where the
+# months to sow were worked out for, if the packet has them differ by place, by: the program, at: when, answered_at:
+# when the owner last saved or dismissed them }. The facts stay once answered, so the owner can change their mind.
 class SeedSuggestions
   # What the owner is asked about, and the fields each is made of.
   GROUPS = {
