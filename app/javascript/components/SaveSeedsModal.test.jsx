@@ -197,6 +197,36 @@ describe('SaveSeedsModal', () => {
     expect(seed).not.toHaveProperty('plant_before');
   });
 
+  it('drops hidden facts from the previous packet when scanning another barcode', async () => {
+    supportScanning();
+    const fetch = stubFetch({data: form}, {data: {seed: {quantity: 50, sow_months: [3, 4], how_to_sow: 'Direct sow'}}},
+      {data: {seed: {brand: 'New brand'}}}, {status: 201, data: {seed: {url: '/seeds/1'}}});
+    render(<SaveSeedsModal crop={{id: 2, name: 'Tomato'}} source="bought" onClose={vi.fn()} onSaved={vi.fn()} />);
+    const scanner = (await screen.findByText('Tap to scan the barcode on your seed packet')).closest('barcode-scanner');
+    fireEvent(scanner, new CustomEvent('barcode-scanner-state', {detail: {state: 'detected', barcode: '123456789012'}}));
+    await vi.waitFor(() => expect(screen.getByLabelText('About how many seeds?')).toHaveValue(50));
+    fireEvent(scanner, new CustomEvent('barcode-scanner-state', {detail: {state: 'detected', barcode: '9310428001017'}}));
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(3));
+    await next();
+    await next();
+    await userEvent.click(screen.getByRole('button', {name: 'Save seeds'}));
+    expect(JSON.parse(fetch.mock.calls[3][1].body).seed).not.toHaveProperty('sow_months');
+  });
+
+  it('keeps a manually entered amount when scanning another barcode', async () => {
+    supportScanning();
+    stubFetch({data: form}, {data: {seed: {quantity: 50}}}, {data: {seed: {quantity: 100}}});
+    render(<SaveSeedsModal crop={{id: 2, name: 'Tomato'}} source="bought" onClose={vi.fn()} onSaved={vi.fn()} />);
+    const scanner = (await screen.findByText('Tap to scan the barcode on your seed packet')).closest('barcode-scanner');
+    fireEvent(scanner, new CustomEvent('barcode-scanner-state', {detail: {state: 'detected', barcode: '123456789012'}}));
+    const quantity = await screen.findByLabelText('About how many seeds?');
+    await vi.waitFor(() => expect(quantity).toHaveValue(50));
+    await userEvent.clear(quantity);
+    await userEvent.type(quantity, '75');
+    fireEvent(scanner, new CustomEvent('barcode-scanner-state', {detail: {state: 'detected', barcode: '9310428001017'}}));
+    await vi.waitFor(() => expect(screen.getByLabelText('About how many seeds?')).toHaveValue(75));
+  });
+
   it('does not offer retail fields for seeds saved from a planting', async () => {
     stubFetch({data: form});
     setup();

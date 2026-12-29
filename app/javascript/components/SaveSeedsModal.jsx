@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 
 import {getJson, postJson} from '../api';
 import {errorMessages} from '../errors';
@@ -20,6 +20,7 @@ const TRADE_LABELS = {nowhere: 'Not for trade', locally: 'Locally', nationally: 
 const tradeLabel = (value) => TRADE_LABELS[value] || value;
 const PACKET_FIELDS = ['variety', 'brand', 'batch_number', 'organic', 'gmo', 'heirloom', 'hardiness', 'row_spacing', 'how_to_sow',
   'germination_days_min', 'germination_days_max', 'days_until_maturity_min', 'days_until_maturity_max', 'sow_months'];
+const LOOKUP_FIELDS = [...PACKET_FIELDS, 'quantity'];
 
 // Saving seeds from a planting, as a dialog over the garden list, in steps like
 // the record harvest dialog: about how many, whether to offer them for trade,
@@ -40,6 +41,10 @@ export default function SaveSeedsModal({planting, crop: chosenCrop, iconUrl, lea
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState([]);
   const [scanError, setScanError] = useState(false);
+  const appliedFields = useRef(new Set());
+  const editedFields = useRef(new Set());
+  const baseValues = useRef({});
+  const lookupId = useRef(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -48,6 +53,8 @@ export default function SaveSeedsModal({planting, crop: chosenCrop, iconUrl, lea
         const {ok, data} = await getJson(formUrl, {signal: controller.signal});
         if (!ok) throw new Error('load failed');
         setForm(data);
+        baseValues.current = {quantity: '', variety: data.variety || '', brand: ''};
+        appliedFields.current = new Set(LOOKUP_FIELDS.filter((field) => scannedSeed?.[field] != null));
         setValues({quantity: scannedSeed?.quantity ?? '', variety: data.variety || '', tradable_to: 'nowhere', description: '', brand: '', barcode: '', source: SOURCES[knownSource] || knownSource || SOURCES.saved,
           ...Object.fromEntries(PACKET_FIELDS.filter((field) => scannedSeed?.[field] != null).map((field) => [field, scannedSeed[field]])),
           ...(scannedSeed?.barcode ? {barcode: scannedSeed.barcode} : {})});
@@ -58,23 +65,40 @@ export default function SaveSeedsModal({planting, crop: chosenCrop, iconUrl, lea
     return () => controller.abort();
   }, [formUrl]);
 
-  const set = (field) => (event) => setValues((current) => ({...current, [field]: event.target.value}));
+  const set = (field) => (event) => {
+    editedFields.current.add(field);
+    appliedFields.current.delete(field);
+    setValues((current) => ({...current, [field]: event.target.value}));
+  };
 
   const amount = () => (values.quantity === '' ? 'Not sure' : `About ${Number(values.quantity).toLocaleString()}`);
 
   async function onBarcode(barcode) {
-    setValues((current) => ({...current, barcode}));
+    const requestId = ++lookupId.current;
+    const previousFields = appliedFields.current;
+    appliedFields.current = new Set();
+    setValues((current) => {
+      const next = {...current, barcode};
+      previousFields.forEach((field) => {
+        if (Object.hasOwn(baseValues.current, field)) next[field] = baseValues.current[field];
+        else delete next[field];
+      });
+      return next;
+    });
     setScanError(false);
     try {
       const {ok, data} = await getJson(`/seeds/barcode_match.json?barcode=${encodeURIComponent(barcode)}&crop_id=${crop.id}`);
+      if (requestId !== lookupId.current) return;
       if (!ok) throw new Error('lookup failed');
       setValues((current) => {
         if (current.barcode !== barcode) return current;
-        const details = Object.fromEntries([...PACKET_FIELDS, 'quantity'].filter((field) => data.seed?.[field] != null).map((field) => [field, data.seed[field]]));
+        const fields = LOOKUP_FIELDS.filter((field) => data.seed?.[field] != null && !editedFields.current.has(field));
+        appliedFields.current = new Set(fields);
+        const details = Object.fromEntries(fields.map((field) => [field, data.seed[field]]));
         return {...current, ...details};
       });
     } catch (_) {
-      setScanError(true);
+      if (requestId === lookupId.current) setScanError(true);
     }
   }
 
@@ -190,7 +214,7 @@ export default function SaveSeedsModal({planting, crop: chosenCrop, iconUrl, lea
                       key={number}
                       type="button"
                       className={`pill-choice${Number(values.quantity) === number ? ' pill-choice-selected' : ''}`}
-                      onClick={() => setValues((current) => ({...current, quantity: String(number)}))}
+                       onClick={() => { editedFields.current.add('quantity'); appliedFields.current.delete('quantity'); setValues((current) => ({...current, quantity: String(number)})); }}
                     >
                       About {number.toLocaleString()}
                     </button>

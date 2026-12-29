@@ -123,6 +123,17 @@ describe 'Saving seeds as JSON' do
 
         expect(response.parsed_body['seed']['quantity']).to eq(50)
       end
+
+      { organic: 'certified organic', gmo: 'certified GMO-free', heirloom: 'heirloom', hardiness: 'hardy' }.each do |field, known|
+        it "uses an older known #{field} when the newest packet says unknown" do
+          create(:seed, crop: crop, barcode: barcode, field => known)
+          create(:seed, crop: crop, barcode: barcode, field => 'unknown')
+
+          get '/seeds/barcode_match.json', params: {barcode: barcode}
+
+          expect(response.parsed_body['seed'][field.to_s]).to eq(known)
+        end
+      end
     end
 
     it 'saves the seeds from the planting and returns a link to them' do
