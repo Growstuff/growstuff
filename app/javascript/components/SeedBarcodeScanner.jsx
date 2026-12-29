@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 
 const GTIN_PATTERN = /^[0-9]{12,13}$/;
 
@@ -31,7 +31,7 @@ export default function SeedBarcodeScanner({onDetected, compactOnMobile = false,
     return () => { mounted = false; };
   }, [locale]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!ready) return undefined;
     const element = scanner.current;
     function onState(event) {
