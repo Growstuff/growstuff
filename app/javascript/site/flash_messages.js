@@ -25,7 +25,7 @@ export function initFlashMessages(delay = 2000) {
       close.setAttribute('data-bs-dismiss', 'alert');
       const link = document.createElement('a');
       link.href = seedUrl;
-      link.textContent = 'See my seed';
+      link.textContent = 'See them, or complete more details';
       alert.append(close, 'Seeds added successfully. ', link, '.');
       flashContainer.append(alert);
     }
