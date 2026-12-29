@@ -30,6 +30,7 @@ class PlantingsController < DataController
     @current_jobs = @planting.jobs.active.includes(:owner).order(created_at: :desc)
     @finished_jobs = @planting.jobs.finished.includes(:owner).order(created_at: :desc)
     load_weather
+    @packet_jobs = PacketJobs.new(@planting) if current_member && current_member == @planting.owner
     @crop = @planting.crop
 
     @neighbours = @planting.nearby_same_crop
@@ -83,7 +84,7 @@ class PlantingsController < DataController
     # Only into your own gardens. A missing garden is left to the validation.
     authorize! :update, @planting.garden if @planting.garden.present?
     use_up_seeds if @planting.save && params[:use_seeds].present?
-    return render_card_json(status: :created) if request.format.json?
+    return render_card_json(status: :created, packet_jobs: packet_jobs_question) if request.format.json?
 
     respond_with @planting
   end
@@ -170,12 +171,21 @@ class PlantingsController < DataController
 
   # Used by the React garden cards, which replace the garden's card with the
   # returned one, so a new or changed planting shows without a page reload.
-  def render_card_json(status:)
+  def render_card_json(status:, **more)
     if @planting.errors.empty? && @planting.persisted?
-      render json: { garden: garden_card(@planting.garden) }, status: status
+      render json: { garden: garden_card(@planting.garden), **more.compact }, status: status
     else
       render json: { errors: @planting.errors }, status: :unprocessable_content
     end
+  end
+
+  # For the sowing dialog to ask about the jobs on the seed's packet, if there are any.
+  def packet_jobs_question
+    count = @planting.persisted? ? PacketJobs.new(@planting).size : 0
+    return if count.zero?
+
+    { question: t('plantings.packet_jobs.question', count:), see: t('plantings.packet_jobs.see'),
+      url: planting_path(@planting, anchor: 'packet-jobs') }
   end
 
   def garden_card(garden)

@@ -91,6 +91,7 @@ Rails.application.routes.draw do
     resources :harvests
     resources :seeds
     resource :origin, only: :update, module: :plantings
+    resource :packet_jobs, only: %i(create destroy), module: :plantings
     resources :observations, only: %i(create update destroy), module: :plantings
     collection do
       get 'crop/:crop' => 'plantings#index', as: 'plantings_by_crop'

@@ -1089,6 +1089,7 @@ $seed-rule: rgba($brown, 0.15);
 
 // What was read on the packet, for the owner to tick, above the facts it would change.
 .seed-suggestions {
+  scroll-margin-top: 5rem;
   margin: 0.75rem 0;
   padding: 0.75rem;
   border: 1px solid rgba($brown, 0.25);

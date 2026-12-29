@@ -58,7 +58,7 @@ export default function SowSeedsModal({nursery, gardens, seeds, onClose, onSown}
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState([]);
   const [sown, setSown] = useState(null);
-  const [placing, setPlacing] = useState(null); // sown straight into a garden: offer to place it on the layout
+  const [done, setDone] = useState(null); // sown, with more to offer: a place on the garden layout, or the packet's jobs
 
   const today = localToday();
   const sownOn = {today, yesterday: daysBefore(today, 1), other: customDate}[when];
@@ -112,8 +112,8 @@ export default function SowSeedsModal({nursery, gardens, seeds, onClose, onSown}
       } else if (addAnother) {
         setSown(`Sowed ${quantity} ${cropName}.`);
         startAgain();
-      } else if (where === 'garden') {
-        setPlacing({quantity, name: cropName, garden, saved: data});
+      } else if (where === 'garden' || data.packet_jobs) {
+        setDone({quantity, name: cropName, garden, toPlace: where === 'garden', jobs: data.packet_jobs, saved: data});
       } else {
         await onSown(data); // keeps saying so until the page shows it
         return;
@@ -132,17 +132,27 @@ export default function SowSeedsModal({nursery, gardens, seeds, onClose, onSown}
     </>
   );
 
-  if (placing) {
+  if (done) {
     return (
-      <Modal title="Sow seeds" titleId="sow-seeds-title" onClose={() => onSown(placing.saved)}>
+      <Modal title="Sow seeds" titleId="sow-seeds-title" onClose={() => onSown(done.saved)}>
         <div className="modal-body plant-dialog-body">
           <div className="alert alert-success" role="status">
-            <strong>Sowed {placing.quantity} {placing.name} into {placing.garden.name}.</strong>
+            <strong>Sowed {done.quantity} {done.name} into {done.garden.name}.</strong>
           </div>
-          <h3 className="h5">Where in the garden did you put them?</h3>
-          <p>Add it to the garden layout to remember where it is. You can do this later from the garden.</p>
-          <a className="btn btn-success" href={placing.garden.layout_path}>Place on the garden layout</a>{' '}
-          <button type="button" className="btn btn-outline-success" onClick={() => onSown(placing.saved)}>Not now</button>
+          {done.jobs && (
+            <>
+              <p>{done.jobs.question}</p>
+              <a className="btn btn-success" href={done.jobs.url}>{done.jobs.see}</a>{' '}
+            </>
+          )}
+          {done.toPlace && (
+            <>
+              <h3 className={`h5${done.jobs ? ' mt-4' : ''}`}>Where in the garden did you put them?</h3>
+              <p>Add it to the garden layout to remember where it is. You can do this later from the garden.</p>
+              <a className={`btn ${done.jobs ? 'btn-outline-success' : 'btn-success'}`} href={done.garden.layout_path}>Place on the garden layout</a>{' '}
+            </>
+          )}
+          <button type="button" className="btn btn-outline-success" onClick={() => onSown(done.saved)}>Not now</button>
         </div>
       </Modal>
     );

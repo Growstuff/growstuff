@@ -4521,6 +4521,21 @@ en:
         shop: Shop or garden centre
         unknown: Not sure
       undo: Undo
+    packet_jobs:
+      about: about %{date} (our estimate, as the packet doesn't say)
+      add: Add to my jobs
+      create:
+        added:
+          one: Added 1 job to your list.
+          other: Added %{count} jobs to your list.
+      dismiss: No thanks
+      due: due %{date}
+      no_date: no date
+      question:
+        one: There is a job suggested by the seed packet. Shall I add it to your list?
+        other: There are jobs suggested by the seed packet. Shall I add them to your list?
+      see: See the jobs
+      words: 'The packet says: “%{words}”'
     progress:
       progress_0_not_planted_yet: 'Progress: 0% - not planted yet'
     show:

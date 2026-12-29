@@ -1,0 +1,21 @@
+-# CropBot asks whether to add the jobs on the seed's packet to the grower's jobs. They all start ticked.
+- form_id = 'packet-jobs-form'
+%section.seed-suggestions#packet-jobs
+  .seed-suggestions-comment
+    = cropbot_avatar
+    .seed-suggestions-bubble
+      %p
+        %strong.seed-suggestions-speaker= t('seeds.suggestions.cropbot')
+        = t('.question', count: packet_jobs.size)
+  = form_with url: planting_packet_jobs_path(planting), id: form_id do
+    - packet_jobs.offers.each_with_index do |offer, index|
+      .form-check
+        = check_box_tag 'add[]', offer.name, true, id: "#{form_id}-#{index}", class: 'form-check-input'
+        = label_tag "#{form_id}-#{index}", nil, class: 'form-check-label' do
+          %strong= offer.name
+          %span.seed-suggestion-location= packet_job_due(offer)
+          - if offer.words.present?
+            %span.seed-suggestion-current= t('.words', words: offer.words)
+  .seed-suggestions-actions
+    = button_to t('.dismiss'), planting_packet_jobs_path(planting), method: :delete, class: 'btn btn-secondary'
+    %button.btn.btn-primary{ type: 'submit', form: form_id }= t('.add')

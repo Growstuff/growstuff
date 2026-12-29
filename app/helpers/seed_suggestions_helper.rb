@@ -15,6 +15,13 @@ module SeedSuggestionsHelper
     avatar_image(cropbot, 40, class: 'seed-suggestions-cropbot') if cropbot
   end
 
+  # When a job on a packet is due, and whether that is only our estimate.
+  def packet_job_due(offer)
+    return t('plantings.packet_jobs.no_date') unless offer.due_date
+
+    t("plantings.packet_jobs.#{offer.estimated? ? 'about' : 'due'}", date: l(offer.due_date, format: '%-d %B'))
+  end
+
   def seed_suggestion_label(group)
     t("seeds.#{LABELS.fetch(group)}")
   end

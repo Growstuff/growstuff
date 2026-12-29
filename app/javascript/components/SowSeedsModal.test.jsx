@@ -170,6 +170,35 @@ describe('SowSeedsModal', () => {
     });
   });
 
+  describe('sowing from a packet that suggests jobs', () => {
+    const jobs = {question: 'Shall I add them to your list?', see: 'See the jobs', url: '/plantings/roma#packet-jobs'};
+
+    async function sow() {
+      stubFetch({ok: true, status: 201, data: {garden: {id: 1}, packet_jobs: jobs}});
+      const onSown = setup();
+      await userEvent.click(screen.getByRole('button', {name: /Roma tomato/}));
+      await next();
+      await userEvent.click(screen.getByRole('button', {name: 'Sow into the nursery'}));
+      return onSown;
+    }
+
+    it('links to the jobs', async () => {
+      await sow();
+      expect(await screen.findByRole('link', {name: 'See the jobs'})).toHaveAttribute('href', '/plantings/roma#packet-jobs');
+    });
+
+    it('does not offer a place on the layout for the nursery', async () => {
+      await sow();
+      expect(screen.queryByRole('link', {name: 'Place on the garden layout'})).not.toBeInTheDocument();
+    });
+
+    it('goes on when they are left for later', async () => {
+      const onSown = await sow();
+      await userEvent.click(await screen.findByRole('button', {name: 'Not now'}));
+      expect(onSown).toHaveBeenCalledWith({garden: {id: 1}, packet_jobs: jobs});
+    });
+  });
+
   describe('sowing and adding another', () => {
     it('says what was sown', async () => {
       stubFetch();

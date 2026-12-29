@@ -37,6 +37,8 @@
     = icon 'fas', 'seedling'
     = t('plantings.show.in_nursery')
 
+= render 'plantings/packet_jobs', planting: @planting, packet_jobs: @packet_jobs if @packet_jobs&.any?
+
 .planting-show.record-page
   .row
     .col-md-8.col-12
