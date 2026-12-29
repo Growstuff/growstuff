@@ -159,6 +159,15 @@ describe 'Saving seeds as JSON' do
       expect(response.body).not_to include('to your stash')
     end
 
+    it 'shows a linked success flash after a dialog requests one' do
+      post '/seeds.json?show_seed_flash=1', params: {seed: {crop_id: crop.id, source: 'retail outlet'}}.to_json, headers: json_headers
+      url = response.parsed_body.dig('seed', 'url')
+
+      get root_path
+
+      expect(response.body).to include("href=\"#{url}\"", 'See them, or complete more details')
+    end
+
     it 'takes seeds with no quantity or notes' do
       expect { save_seeds(quantity: '', description: '', tradable_to: 'nowhere') }.to change(Seed, :count).by(1)
 

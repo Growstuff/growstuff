@@ -7,7 +7,6 @@ import RecordHarvestModal from './RecordHarvestModal';
 import SaveSeedsModal from './SaveSeedsModal';
 import SeedBarcodeScanner, {canScanBarcode} from './SeedBarcodeScanner';
 import {getJson} from '../api';
-import {queueSeedSuccess} from '../site/flash_messages';
 
 // What can be done to a planting from a page that is not about one planting,
 // like the home page: the question to ask, and the dialog that does it.
@@ -246,9 +245,9 @@ export default function PlantingFlow({action, plantings: all, crop: knownCrop, o
           </div>
         </Modal>
       )}
-      {crop && <Dialog crop={crop} source={action === 'seeds' ? source : undefined} scannedSeed={scannedSeed} showBarcodeScanner={false} lead={lead} onBack={action === 'harvest' && plantings.length === 0 ? undefined : backFromCrop} onClose={onClose} onSaved={(seed) => { if (action === 'seeds') queueSeedSuccess(seed); window.location.reload(); }} />}
+      {crop && <Dialog crop={crop} source={action === 'seeds' ? source : undefined} scannedSeed={scannedSeed} showBarcodeScanner={false} flashOnReload={action === 'seeds'} lead={lead} onBack={action === 'harvest' && plantings.length === 0 ? undefined : backFromCrop} onClose={onClose} onSaved={() => window.location.reload()} />}
       {planting && (
-        <Dialog planting={planting} lead={lead} onBack={() => setPlanting(null)} onClose={onClose} onSaved={(seed) => { if (action === 'seeds') queueSeedSuccess(seed); window.location.reload(); }} />
+        <Dialog planting={planting} flashOnReload={action === 'seeds'} lead={lead} onBack={() => setPlanting(null)} onClose={onClose} onSaved={() => window.location.reload()} />
       )}
     </>
   );

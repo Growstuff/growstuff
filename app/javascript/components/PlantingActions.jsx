@@ -8,7 +8,6 @@ import MarkFinishedModal from './MarkFinishedModal';
 import ObservationModal from './ObservationModal';
 import RecordHarvestModal from './RecordHarvestModal';
 import SaveSeedsModal from './SaveSeedsModal';
-import {queueSeedSuccess} from '../site/flash_messages';
 
 // The menu items we open a dialog for. Anything else — delete, and whatever is
 // added later — keeps its link, its data-method and its data-confirm.
@@ -114,7 +113,7 @@ export default function PlantingActions({
         <RecordHarvestModal planting={planting} iconUrl={harvestIconUrl} onClose={close} onSaved={saved} />
       )}
       {kind === 'seeds' && (
-        <SaveSeedsModal planting={planting} iconUrl={seedIconUrl} onClose={close} onSaved={(seed) => { queueSeedSuccess(seed); saved(); }} />
+        <SaveSeedsModal planting={planting} iconUrl={seedIconUrl} flashOnReload onClose={close} onSaved={saved} />
       )}
       {kind === 'finish' && (
         <MarkFinishedModal planting={planting} iconUrl={finishIconUrl} onClose={close} onSaved={saved} />

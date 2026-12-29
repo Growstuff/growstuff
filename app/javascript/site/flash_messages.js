@@ -1,35 +1,5 @@
-const SEED_SUCCESS_KEY = 'seed-success-url';
-
-export function queueSeedSuccess(seed) {
-  if (seed?.url) sessionStorage.setItem(SEED_SUCCESS_KEY, seed.url);
-}
-
 export function initFlashMessages(delay = 2000) {
-  const seedUrl = sessionStorage.getItem(SEED_SUCCESS_KEY);
-  if (seedUrl) sessionStorage.removeItem(SEED_SUCCESS_KEY);
-  let flashContainer = document.querySelector('.flash-messages');
-  if (seedUrl && seedUrl.startsWith('/') && !seedUrl.startsWith('//')) {
-    if (!flashContainer) {
-      flashContainer = document.createElement('div');
-      flashContainer.className = 'flash-messages';
-      document.querySelector('#maincontainer main')?.before(flashContainer);
-    }
-    if (flashContainer) {
-      const alert = document.createElement('div');
-      alert.className = 'alert alert-success alert-dismissible fade show';
-      alert.setAttribute('role', 'alert');
-      const close = document.createElement('button');
-      close.className = 'btn-close';
-      close.type = 'button';
-      close.setAttribute('aria-label', 'Close');
-      close.setAttribute('data-bs-dismiss', 'alert');
-      const link = document.createElement('a');
-      link.href = seedUrl;
-      link.textContent = 'See them, or complete more details';
-      alert.append(close, 'Seeds added successfully. ', link, '.');
-      flashContainer.append(alert);
-    }
-  }
+  const flashContainer = document.querySelector('.flash-messages');
   if (!flashContainer) return;
 
   const alerts = Array.from(flashContainer.querySelectorAll('.alert'));

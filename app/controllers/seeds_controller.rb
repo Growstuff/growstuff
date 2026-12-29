@@ -310,11 +310,14 @@ class SeedsController < DataController
     seeds.order(Arel.sql("members.latitude IS NULL, #{distance} ASC, seeds.created_at DESC"))
   end
 
-  # Used by the React garden cards, which stay on the page and say the seeds
-  # were saved (with a link to them). No flash: nothing redirects, so it would
-  # turn up on whichever page is loaded next.
+  # Dialogs that reload after saving request a flash for the next page.
+  # Other JSON clients stay on the page and show their own confirmation.
   def render_created_json
     if @seed.persisted?
+      if params[:show_seed_flash] == '1'
+        flash[:notice] = helpers.safe_join([t('seeds.added_to_stash', crop: @seed.crop),
+                                             helpers.link_to(t('seeds.seed_details_link'), seed_path(@seed))], ' ')
+      end
       render json: { seed: { id: @seed.id, url: seed_path(@seed) } }, status: :created
     else
       render json: { errors: @seed.errors }, status: :unprocessable_content
