@@ -9,9 +9,11 @@
     - if suggestions.comment
       .seed-suggestions-comment
         = cropbot_avatar
-        %p.seed-suggestions-bubble
-          %strong.seed-suggestions-speaker= t('.cropbot')
-          = suggestions.comment
+        .seed-suggestions-bubble
+          = icon 'fas', 'exclamation-circle', nil, class: 'seed-suggestions-alert'
+          %p
+            %strong.seed-suggestions-speaker= t('.cropbot')
+            = suggestions.comment
     = form_with url: seed_suggestions_path(seed), method: :patch, id: form_id do
       - suggestions.groups.each do |group|
         - fills_a_gap = suggestions.fills_a_gap?(group)
