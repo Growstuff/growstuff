@@ -1,9 +1,9 @@
 $(document).ready(function() {
     var url = location.href.replace(/\/$/, '');
 
-    if (location.hash) {
-        var hash = url.split('#');
-        var triggerEl = document.querySelector('#myTab a[href="#' + hash[1] + '"]');
+    // The hash may be for another part of the page, not a tab.
+    var triggerEl = location.hash && document.querySelector('#myTab a[href="#' + url.split('#')[1] + '"]');
+    if (triggerEl) {
         var tab = new bootstrap.Tab(triggerEl);
         tab.show();
         url = location.href.replace(/\/#/, '#');
