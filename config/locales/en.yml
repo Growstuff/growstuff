@@ -4035,6 +4035,11 @@ en:
       not_public: That photo is no longer public on Flickr, so it could not be refreshed.
       refreshed: Refreshed the photo's details from Flickr.
       unavailable: Flickr could not be reached. Please try again in a moment.
+    clear_ocr:
+      cleared: Cleared the packet text.
+    refresh_ocr:
+      refreshed: Refreshed the packet text from Open Products Facts.
+      unavailable: Packet text could not be retrieved from Open Products Facts.
     records:
       harvest: "%{crop} harvest"
       planting: "%{crop} planting"
@@ -5107,10 +5112,13 @@ en:
       photo_back: Add a photo of the back of the packet
       photo_front: Add a photo of the front of the packet
     packet_panel:
+      clear_ocr: Clear text
+      clear_ocr_confirm: Clear this photo's text?
       heading: From the packet
       hide_ocr: Hide our attempt to read the packet
       ocr_label: Our attempt to read the packet
       ocr_note: Read automatically from the photos, so it makes mistakes. Check it against the packet.
+      refresh_ocr: Re-fetch packet text from Open Products Facts
       show_ocr: Show our attempt to read the packet
     past_sow_by:
       count:

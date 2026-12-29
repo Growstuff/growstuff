@@ -1,5 +1,8 @@
 # frozen_string_literal: true
 
+require 'stringio'
+require 'zlib'
+
 # Save a seed packet image from Open Products Facts, retaining the
 # original product page and image licence on the Photo itself. Image metadata
 # comes from their API, never from parameters supplied by the browser.
@@ -8,11 +11,13 @@ class OpenProductsFactsPhoto
 
   BASE_URL = 'https://world.openproductsfacts.org'
   IMAGE_HOST = 'images.openproductsfacts.org'
+  OCR_BASE_URL = 'https://openfoodfacts-images.s3.eu-west-3.amazonaws.com'
   LICENSE_URL = 'https://creativecommons.org/licenses/by-sa/3.0/deed.en'
 
-  def initialize(seed, connection: nil)
+  def initialize(seed, connection: nil, ocr_connection: nil)
     @seed = seed
     @connection = connection || Faraday.new(url: BASE_URL, request: { timeout: 5, open_timeout: 3 })
+    @ocr_connection = ocr_connection || Faraday.new(url: OCR_BASE_URL, request: { timeout: 5, open_timeout: 3 })
   end
 
   def available_photos
@@ -31,12 +36,34 @@ class OpenProductsFactsPhoto
     end.sort_by { |photo| photo[:id].to_i }
   end
 
+  def refresh_ocr!(photo)
+    return false unless photo.source == 'Open Products Facts' && photo.source_id.to_s.start_with?("#{@seed.barcode}:")
+
+    image_id = photo.source_id.delete_prefix("#{@seed.barcode}:")
+    unless image_id.match?(/\A\d+\z/)
+      return false unless %w(front back).include?(image_id)
+
+      images = fetch_product['images']
+      return false unless images.is_a?(Hash)
+
+      image_id = selected_image_id(images, image_id)
+    end
+    text = fetch_ocr_text(image_id)
+    return false unless text
+
+    photo.update!(ocr_text: text)
+    true
+  rescue Unavailable
+    false
+  end
+
   def import!(side: 'front', image_id: nil)
     @seed.with_lock do
       raise Unavailable unless %w(front back).include?(side) && (image_id.nil? || image_id.to_s.match?(/\A\d+\z/))
 
       id = image_id&.to_s
-      existing = @seed.photos.find_by(source: 'Open Products Facts', source_id: source_id(id || side))
+      photo_source_id = source_id(id || side)
+      existing = @seed.photos.find_by(source: 'Open Products Facts', source_id: photo_source_id)
       return existing if existing
 
       product = fetch_product
@@ -62,14 +89,16 @@ class OpenProductsFactsPhoto
         fullsize_url = selected_url.sub(/\.400\.jpg\z/, '.full.jpg')
         raise Unavailable if fullsize_url == selected_url
         label = side
+        id = selected.last['imgid'].to_s
       end
       raise Unavailable unless valid_image_url?(thumbnail_url) && valid_image_url?(fullsize_url)
 
-      photo = Photo.create!(owner: @seed.owner, source: 'Open Products Facts', source_id: source_id(id || side),
+      photo = Photo.create!(owner: @seed.owner, source: 'Open Products Facts', source_id: photo_source_id,
                             title: product['product_name'].presence || "#{@seed.crop.name} seed packet",
                             thumbnail_url:, fullsize_url:, link_url: product_url,
                             author_name: 'Open Products Facts contributors', author_url: product_url,
-                            license_name: 'CC BY-SA 3.0', license_url: LICENSE_URL)
+                             license_name: 'CC BY-SA 3.0', license_url: LICENSE_URL,
+                             ocr_text: fetch_ocr_text(id))
       @seed.photo_associations.create!(photo:, label:)
       photo
     end
@@ -97,6 +126,19 @@ class OpenProductsFactsPhoto
     raise Unavailable unless code.match?(/\A\d{13}\z/)
 
     "https://#{IMAGE_HOST}/images/products/#{code[0, 3]}/#{code[3, 3]}/#{code[6, 3]}/#{code[9, 4]}/#{id}#{".#{size}" if size}.jpg"
+  end
+
+  def fetch_ocr_text(id)
+    return unless id.to_s.match?(/\A\d+\z/)
+
+    path = URI.parse(raw_image_url(id)).path.sub(%r{\A/images/products/}, '/data/').sub(/\.jpg\z/, '.json.gz')
+    response = @ocr_connection.get(path)
+    return unless response.success?
+
+    text = JSON.parse(Zlib::GzipReader.new(StringIO.new(response.body)).read).dig('fullTextAnnotation', 'text')
+    text if text.is_a?(String) && text.length <= 20_000
+  rescue Faraday::Error, Zlib::Error, JSON::ParserError, TypeError
+    nil
   end
 
   def product_url

@@ -109,6 +109,17 @@ class PhotosController < ApplicationController
     redirect_to @photo, alert: t('.unavailable')
   end
 
+  def clear_ocr
+    @photo.update!(ocr_text: nil)
+    redirect_back fallback_location: photo_path(@photo), notice: t('.cleared')
+  end
+
+  def refresh_ocr
+    seed = @photo.photo_associations.where(photographable_type: 'Seed').first&.photographable
+    refreshed = seed && OpenProductsFactsPhoto.new(seed).refresh_ocr!(@photo)
+    redirect_back fallback_location: photo_path(@photo), **(refreshed ? { notice: t('.refreshed') } : { alert: t('.unavailable') })
+  end
+
   def destroy
     @photo.destroy
     respond_with @photo

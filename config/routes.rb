@@ -127,6 +127,8 @@ Rails.application.routes.draw do
   resources :plant_parts
   resources :photos do
     post :refresh, on: :member
+    delete :clear_ocr, on: :member
+    post :refresh_ocr, on: :member
   end
 
   resources :photo_associations, only: %i(update destroy)

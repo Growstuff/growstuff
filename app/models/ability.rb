@@ -81,6 +81,7 @@ class Ability
         photo.author_name.present?
       end
       can :refresh, Photo
+      can %i(clear_ocr refresh_ocr), Photo
     end
 
     # any member can create a crop provisionally

@@ -43,3 +43,9 @@
           - if texts.size > 1
             %h4.seed-packet-text-side{ id: "#{text_id}-#{side}" }= t("seeds.packet.choice_#{side}")
           %pre.seed-packet-text{ 'aria-labelledby': texts.size > 1 ? "#{text_id}-#{side}" : "#{text_id}-label" }= text
+          - photo = sides[side]
+          - if photo && can?(:clear_ocr, photo)
+            = button_to t('.clear_ocr'), clear_ocr_photo_path(photo), method: :delete, class: 'btn btn-sm btn-outline-danger', data: { confirm: t('.clear_ocr_confirm') }
+    - sides.each_value do |photo|
+      - if photo.source == 'Open Products Facts' && can?(:refresh_ocr, photo)
+        = button_to t('.refresh_ocr'), refresh_ocr_photo_path(photo), class: 'btn btn-sm btn-outline-secondary'
