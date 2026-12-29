@@ -24,6 +24,8 @@
           = label_tag "#{form_id}-#{group}", nil, class: 'form-check-label' do
             %span.seed-suggestion-label= seed_suggestion_label(group)
             %strong= seed_suggestion_text(suggestions.suggested, group)
+            - if (location = suggestions.location_for(group))
+              %span.seed-suggestion-location= t('.based_on_location', location:)
             - if suggestions.adds_to?(group)
               %span.seed-suggestion-current= t('.adds')
             - elsif replaces

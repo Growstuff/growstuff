@@ -33,7 +33,16 @@ class SeedResource < ApplicationResource
     eq { |scope, value| value ? scope.merge(Seed.awaiting_suggestions) : scope }
   end
 
+  # Where to work out the sowing months for. Members' whereabouts are not in the API, so only an admin is shown it.
+  attribute :owner_area, :hash, readable: :admin?, writable: false, filterable: false, sortable: false do
+    GrowingArea.new(@object.owner).as_json
+  end
+
   belongs_to :crop
   owned
   photos_of 'Seed'
+
+  def admin?
+    context.can?(:manage, Seed)
+  end
 end

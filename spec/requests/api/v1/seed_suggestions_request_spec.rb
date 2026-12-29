@@ -39,6 +39,32 @@ RSpec.describe 'Suggesting facts for a seed' do
     it('is not saved') { expect(seed.reload.suggestions).to be_nil }
   end
 
+  describe 'where its owner lives' do
+    subject(:attributes) { json['data']['attributes'] }
+
+    let(:owner) { create_located_member('Wellington, New Zealand', -41.3, 174.8) }
+    let(:seed) { create(:seed, owner:) }
+
+    before { get "/api/v1/seeds/#{seed.id}", headers: auth_headers }
+
+    context 'with an admin' do
+      let(:member) { create(:admin_member) }
+
+      it('is there') { expect(attributes['owner-area']).to include('place' => 'Wellington, New Zealand') }
+    end
+
+    context 'with anyone else' do
+      let(:member) { create(:member) }
+
+      it('is not') { expect(attributes).not_to have_key('owner-area') }
+
+      it 'is not there to be asked for' do
+        get "/api/v1/seeds/#{seed.id}", params: { fields: { seeds: 'owner_area' } }, headers: auth_headers
+        expect(response.body).not_to include('seasons')
+      end
+    end
+  end
+
   describe 'finding the seeds to read' do
     let(:member) { create(:member) }
     let(:read) { create(:seed, suggestions: { 'facts' => {} }) }

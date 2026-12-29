@@ -2,8 +2,9 @@
 
 # What a program read on the photos of a seed's packet, waiting for the seed's owner to accept or dismiss it.
 # Kept in the seed's `suggestions` as { facts: { field => value }, comment: anything the owner should know about
-# them, such as a safety warning or the packet contradicting itself, by: the program, at: when, answered_at: when
-# the owner last saved or dismissed them }. The facts stay once answered, so the owner can change their mind.
+# them, such as a safety warning or the packet contradicting itself, location: where the months to sow were worked out
+# for, if the packet has them differ by place, by: the program, at: when, answered_at: when the owner last saved or
+# dismissed them }. The facts stay once answered, so the owner can change their mind.
 class SeedSuggestions
   # What the owner is asked about, and the fields each is made of.
   GROUPS = {
@@ -34,10 +35,11 @@ class SeedSuggestions
       given = given.to_h.deep_stringify_keys
       facts = given['facts'].is_a?(Hash) ? given['facts'].slice(*FIELDS) : {}
       facts['description'] = facts['description'].to_s.strip.truncate(NOTES_LENGTH, separator: ' ')
-      { 'facts'   => facts.select { |field, value| possible?(seed, field, value) },
-        'comment' => given['comment'].to_s.squish.truncate(COMMENT_LENGTH, separator: ' '),
-        'by'      => given['by'].to_s.first(100),
-        'at'      => Time.current.iso8601 }
+      { 'facts'    => facts.select { |field, value| possible?(seed, field, value) },
+        'comment'  => given['comment'].to_s.squish.truncate(COMMENT_LENGTH, separator: ' '),
+        'location' => given['location'].to_s.squish.first(100),
+        'by'       => given['by'].to_s.first(100),
+        'at'       => Time.current.iso8601 }
     end
 
     # A member's seeds with something for them to answer.
@@ -82,6 +84,12 @@ class SeedSuggestions
 
   def comment
     kept['comment'].presence
+  end
+
+  # Where a group was worked out for, by its first name: "Wellington" of "Wellington, New Zealand". Only the months to
+  # sow depend on it, and only on some packets.
+  def location_for(group)
+    kept['location'].to_s.split(',').first.presence if group == 'sow_months'
   end
 
   # The groups that would change something on the seed.

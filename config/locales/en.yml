@@ -5129,6 +5129,7 @@ en:
     string: "%{crop} seeds belonging to %{owner}"
     suggestions:
       adds: Added after the notes you have.
+      based_on_location: based on location %{location}
       cropbot: CropBot
       destroy:
         dismissed: Suggestions dismissed.

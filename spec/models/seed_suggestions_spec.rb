@@ -64,6 +64,13 @@ describe SeedSuggestions do
     end
   end
 
+  describe '#location_for' do
+    let(:seed) { create(:seed, suggestions: { 'facts' => { 'sow_months' => [9] }, 'location' => 'Wellington, New Zealand' }) }
+
+    it('is where the months to sow are for') { expect(suggestions.location_for('sow_months')).to eq 'Wellington' }
+    it('is nothing for facts that are the same everywhere') { expect(suggestions.location_for('brand')).to be_nil }
+  end
+
   describe '#replaces?' do
     let(:facts) { { 'variety' => 'Detroit Red Globe', 'brand' => 'D.T. Brown' } }
 
