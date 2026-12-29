@@ -28,7 +28,7 @@ class SeedResource < ApplicationResource
     SeedSuggestions.new(record).notify if written?(record) && record.saved_change_to_suggestions?
   end
 
-  # Those whose packet has not been read for suggestions yet: what the script reads.
+  # Those with a packet to read for suggestions: what the script reads.
   filter :needs_suggestions, :boolean do
     eq { |scope, value| value ? scope.merge(Seed.awaiting_suggestions) : scope }
   end

@@ -2,7 +2,8 @@
 """Work out the facts of a seed from the photos of its packet, and suggest them to its owner.
 
 Asks a Growstuff server's API for the seeds with a photo of the packet that has not
-been read for suggestions yet. For each it shows a model all of the packet's photos,
+been read for suggestions yet, or that was added since only part of the packet could
+be. For each it shows a model all of the packet's photos,
 front and back together, and asks for the facts printed there: brand, barcode, row
 spacing and so on, notes of anything else useful, and a comment if the packet has a
 safety warning or contradicts itself. With --upload they go on the seed as suggestions,

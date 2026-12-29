@@ -317,6 +317,54 @@ describe Seed do
     it { expect(described_class.sown_in([])).to be_empty }
   end
 
+  describe '.awaiting_suggestions' do
+    subject(:awaiting) { described_class.awaiting_suggestions }
+
+    let(:seed) { create(:seed, suggestions:) }
+    let(:suggestions) { { 'facts' => {}, 'facts_complete' => false, 'at' => 2.days.ago.iso8601 } }
+
+    def add_photo(label, at)
+      seed.photo_associations.create!(photo: create(:photo, owner: seed.owner), label:, created_at: at, updated_at: at)
+    end
+
+    before { add_photo('front', 3.days.ago) }
+
+    context 'when the packet has not been read' do
+      let(:suggestions) { nil }
+
+      it('has the seed') { expect(awaiting).to include(seed) }
+    end
+
+    context 'when it was partly read' do
+      it('does not have the seed') { expect(awaiting).not_to include(seed) }
+
+      it 'has the seed again once the other side is added' do
+        add_photo('back', 1.day.ago)
+        expect(awaiting).to include(seed)
+      end
+
+      it 'does not mind a photo that is not of the packet' do
+        add_photo(nil, 1.day.ago)
+        expect(awaiting).not_to include(seed)
+      end
+
+      it 'has the seed again once a photo is labelled as the packet' do
+        photo = add_photo(nil, 3.days.ago)
+        photo.update!(label: 'back')
+        expect(awaiting).to include(seed)
+      end
+    end
+
+    context 'when it was fully read' do
+      let(:suggestions) { { 'facts' => {}, 'facts_complete' => true, 'at' => 2.days.ago.iso8601 } }
+
+      it 'does not have the seed again when a photo is added' do
+        add_photo('back', 1.day.ago)
+        expect(awaiting).not_to include(seed)
+      end
+    end
+  end
+
   describe '#bought_from_retail?' do
     it { expect(build(:seed, source: 'retail outlet')).to be_bought_from_retail }
     it { expect(build(:seed, source: 'my own seed saving')).not_to be_bought_from_retail }
