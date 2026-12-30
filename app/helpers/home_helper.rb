@@ -24,7 +24,7 @@ module HomeHelper
       { id: planting.id, url: planting_path(slug: planting.slug), planted_at: planting.planted_at&.iso8601,
         ready: dashboard.ready.include?(planting),
         crop: { id: planting.crop_id, name: planting.crop_name, ancestor_ids: ancestors[planting.crop] },
-        garden: planting.garden&.name, thumbnail: planting.thumbnail_url || placeholder_image }
+        garden: planting.garden&.name, thumbnail: planting.thumbnail_url || image_path(placeholder_image) }
     end
   end
 
