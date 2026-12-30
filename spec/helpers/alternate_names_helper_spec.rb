@@ -46,10 +46,18 @@ describe AlternateNamesHelper do
       it 'preserves the selected language' do
         expect(subject).to eq('DE')
       end
+
+      context 'with a lowercase language code' do
+        let(:alternate_name) { AlternateName.new(language: 'de') }
+
+        it 'selects the matching language option' do
+          expect(subject).to eq('DE')
+        end
+      end
     end
 
     context 'when editing an alternate name' do
-      let(:alternate_name) { create(:alternate_name, language: 'EN') }
+      let(:alternate_name) { create(:alternate_name, language: 'EN').reload }
 
       it 'preserves the saved language' do
         expect(subject).to eq('EN')
