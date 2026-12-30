@@ -293,7 +293,7 @@ describe Ability do
 
     context 'garden owner' do
       let(:garden) { create(:garden, owner: member) }
-      let(:collaborator) { create(:member) }
+      let(:collaborator) { create(:garden_collaborator, garden:).member }
       let(:job_in_garden) { create(:job, owner: collaborator, garden:) }
 
       it 'can update jobs in their garden created by collaborators' do

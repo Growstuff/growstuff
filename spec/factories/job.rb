@@ -6,7 +6,9 @@ FactoryBot.define do
   factory :job do
     name { "Admire" }
     description { "Spend 10 minutes admiring your hard work" }
-    owner
+    garden { nil }
+    # A job is for a garden its owner has or collaborates on.
+    owner { garden ? garden.owner : association(:owner) }
 
     trait :garden do
       description { "Apply compost from winter" }

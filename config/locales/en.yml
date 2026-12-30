@@ -201,6 +201,7 @@ en:
         crop_not_found: must be present and exist in our database
         failed_and_finished: can't be true if planting is also finished
         finished_after_planted: must be after the planting date
+        garden_not_open_to_owner: must be one of your gardens, or one you collaborate on
         grid_too_small_for_plantings: 'is too small: some plantings would fall outside the bed. Move them first.'
         harvest_after_planted: cannot be harvested before planting
         no_newlines: must contain no newlines

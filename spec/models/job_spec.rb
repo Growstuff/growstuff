@@ -243,6 +243,53 @@ RSpec.describe Job do
     end
   end
 
+  describe '#garden' do
+    subject(:job) { build(:job, owner:, garden:) }
+
+    let(:owner) { create(:member) }
+
+    context 'with one of the owner\'s gardens' do
+      let(:garden) { create(:garden, owner:) }
+
+      it { is_expected.to be_valid }
+    end
+
+    context 'with a garden the owner collaborates on' do
+      let(:garden) { create(:garden_collaborator, member: owner).garden }
+
+      it { is_expected.to be_valid }
+    end
+
+    context 'with someone else\'s garden' do
+      let(:garden) { create(:garden) }
+
+      it { is_expected.not_to be_valid }
+    end
+
+    context 'when the owner has stopped collaborating on it' do
+      let(:collaboration) { create(:garden_collaborator, member: owner) }
+      let(:garden) { collaboration.garden }
+
+      it 'can still be finished' do
+        job.save!
+        collaboration.destroy!
+        expect(described_class.find(job.id).update(finished: true)).to be true
+      end
+    end
+
+    context 'with the garden the owner\'s planting is in, after they have stopped collaborating on it' do
+      let(:collaboration) { create(:garden_collaborator, member: owner) }
+      let(:garden) { collaboration.garden }
+      let(:planting) { create(:planting, garden:, owner:) }
+
+      it 'is valid' do
+        planting
+        collaboration.destroy!
+        expect(build(:job, owner:, planting: planting.reload)).to be_valid
+      end
+    end
+  end
+
   describe '.for_member' do
     subject(:jobs) { described_class.for_member(owner) }
 
