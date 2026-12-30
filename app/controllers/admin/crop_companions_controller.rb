@@ -1,7 +1,10 @@
 # frozen_string_literal: true
 
 module Admin
-  class CropCompanionsController < AdminController
+  # Which crops grow well beside a crop, for crop wranglers to say.
+  class CropCompanionsController < ApplicationController
+    before_action :authenticate_member!
+    before_action { authorize! :wrangle, Crop }
     before_action :set_crop
 
     def index
