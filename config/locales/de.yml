@@ -85,6 +85,7 @@ de:
         same_owner_required: Der Erntevorgang muss mit dem Pflanzen identisch sein, oder ein Mitarbeiter in diesem Garten
         too_many_plants: Eine Bepflanzung kann maximal %{limit} Pflanzen auf dem Layout haben
         cannot_be_stall_owner: kann nicht der Besitzer des Standes sein
+        circular_crop_hierarchy: 'würde eine zyklische Pflanzenhierarchie erzeugen: %{path}'
         not_in_future: kann nicht in der Zukunft liegen
         not_confirmed_in_area: Kreuzen Sie an, dass Sie sich in %{place} befinden.
         outside_area: Dieser Stand ist nur für Leute in der Nähe von %{place}.

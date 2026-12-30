@@ -85,6 +85,7 @@ es:
         same_owner_required: de cosecha debe ser el mismo que el de plantar, o un colaborador en ese huerto
         too_many_plants: una plantación puede tener como máximo %{limit} plantas en el diseño
         cannot_be_stall_owner: no puede ser el dueño del puesto
+        circular_crop_hierarchy: 'crearía una jerarquía circular de cultivos: %{path}'
         not_in_future: no puede ser en el futuro
         not_confirmed_in_area: Marca que estás en %{place}.
         outside_area: Este puesto es sólo para personas cercanas a %{place}.

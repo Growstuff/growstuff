@@ -50,6 +50,7 @@ ja:
         cannot_be_about_that: 仕事の内容と合わない
         cannot_be_garden_owner: 庭の所有者にはなれない
         cannot_be_stall_owner: 屋台のオーナーにはなれない
+        circular_crop_hierarchy: '作物の親子関係が循環します: %{path}'
         crop_must_be_approved: データベースに存在している必要があります
         crop_not_found: データベースに存在している必要があります
         failed_and_finished: 植え付けも終わっていたら真実ではない
