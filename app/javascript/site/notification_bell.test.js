@@ -49,6 +49,35 @@ describe('notification bell', () => {
   });
 
   describe('refreshMenu', () => {
+    it('ignores an older response after a newer refresh starts', async () => {
+      let finishOlder;
+      vi.stubGlobal('fetch', vi.fn()
+        .mockImplementationOnce(() => new Promise((resolve) => { finishOlder = resolve; }))
+        .mockResolvedValueOnce({ok: true, text: async () => '<p>newest</p>'}));
+
+      const older = refreshMenu();
+      await refreshMenu();
+      finishOlder({ok: true, text: async () => '<p>older</p>'});
+      await older;
+
+      expect(document.querySelector('.notification-menu').innerHTML).toBe('<p>newest</p>');
+    });
+
+    it('ignores an older body that finishes after a newer refresh', async () => {
+      let finishBody;
+      const body = new Promise((resolve) => { finishBody = resolve; });
+      vi.stubGlobal('fetch', vi.fn()
+        .mockResolvedValueOnce({ok: true, text: () => body})
+        .mockResolvedValueOnce({ok: true, text: async () => '<p>newest</p>'}));
+
+      const older = refreshMenu();
+      await refreshMenu();
+      finishBody('<p>older</p>');
+      await older;
+
+      expect(document.querySelector('.notification-menu').innerHTML).toBe('<p>newest</p>');
+    });
+
     it('shows the menu the server draws', async () => {
       vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ok: true, text: async () => '<p>new</p>'}));
       await refreshMenu();
