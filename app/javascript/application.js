@@ -18,6 +18,7 @@ import './site/editable';
 import './site/finish_toggle';
 import './site/job_ideas';
 import './site/job_notepad';
+import './site/job_completion';
 import './site/likes';
 import './site/label_preferences';
 import './site/members';

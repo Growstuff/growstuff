@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class HarvestsController < DataController
+  include JobCompletionPrompt
+
   after_action :update_crop_medians, only: %i(create update destroy)
 
   def index
@@ -71,6 +73,7 @@ class HarvestsController < DataController
     @planting = @harvest.planting
     @crop = @harvest.crop
     update_planting_rating if @harvest.save
+    offer_completed_jobs(@harvest)
     return render_card_json if request.format.json?
 
     if params[:return] == 'planting'
@@ -100,7 +103,7 @@ class HarvestsController < DataController
       render json: { harvest: { id: @harvest.id, url: harvest_path(@harvest) } }, status: :created
     elsif @harvest.persisted?
       card = GardenCardSerializer.collection([@planting.garden], ability: current_ability, show_owner: false).first
-      render json: { garden: card }, status: :created
+      render json: { garden: card, job_completion_prompt: @job_completion_prompt }, status: :created
     else
       render json: { errors: @harvest.errors }, status: :unprocessable_content
     end

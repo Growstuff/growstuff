@@ -30,7 +30,16 @@ async function sendJson(method, url, body) {
     },
     body: JSON.stringify(body),
   });
-  return {ok: response.ok, status: response.status, data: await parse(response)};
+  const data = await parse(response);
+  if (response.ok && data?.job_completion_prompt) {
+    try {
+      sessionStorage.setItem('job-completion-prompt', data.job_completion_prompt);
+    } catch (_) {
+      // Storage may be disabled. Saving the activity must still succeed.
+    }
+    window.setTimeout(() => document.dispatchEvent(new CustomEvent('job-completion-ready', {detail: data.job_completion_prompt})), 0);
+  }
+  return {ok: response.ok, status: response.status, data};
 }
 
 export function postJson(url, body) {

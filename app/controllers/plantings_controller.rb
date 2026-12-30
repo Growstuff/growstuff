@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class PlantingsController < DataController
+  include JobCompletionPrompt
+
   after_action :update_crop_medians, only: %i(create update destroy)
   after_action :update_planting_medians, only: :update
   respond_to :ics, only: [:index] # TODO: This can be shifted up when all relevant controllers respond to ical
@@ -83,6 +85,7 @@ class PlantingsController < DataController
     # Only into your own gardens. A missing garden is left to the validation.
     authorize! :update, @planting.garden if @planting.garden.present?
     use_up_seeds if @planting.save && params[:use_seeds].present?
+    offer_completed_jobs(@planting)
     return render_card_json(status: :created) if request.format.json?
 
     respond_with @planting
@@ -172,7 +175,7 @@ class PlantingsController < DataController
   # returned one, so a new or changed planting shows without a page reload.
   def render_card_json(status:)
     if @planting.errors.empty? && @planting.persisted?
-      render json: { garden: garden_card(@planting.garden) }, status: status
+      render json: { garden: garden_card(@planting.garden), job_completion_prompt: @job_completion_prompt }, status: status
     else
       render json: { errors: @planting.errors }, status: :unprocessable_content
     end
