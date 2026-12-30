@@ -182,4 +182,51 @@ describe JobSuggestionsController do
       expect(suggestions.first['label']).to include('Roma')
     end
   end
+
+  context 'with more planting matches than suggestion slots' do
+    let(:garden) { create(:garden, owner: member, name: 'left bed') }
+
+    # More matches than the response limit are needed to catch unbounded database reads.
+    before { create_list(:planting, 12, owner: member, garden:, crop: carrot) } # rubocop:disable FactoryBot/ExcessiveCreateList
+
+    def loaded_plantings(params)
+      count = 0
+      subscriber = lambda do |*args|
+        payload = args.last
+        count += payload[:record_count] if payload[:class_name] == 'Planting'
+      end
+      ActiveSupport::Notifications.subscribed(subscriber, 'instantiation.active_record') do
+        get job_suggestions_path, params: params
+      end
+      count
+    end
+
+    it 'loads only the slots left after the bed suggestion' do
+      expect(loaded_plantings(q: 'left')).to eq 9
+    end
+
+    it 'limits crop matches within a garden' do
+      expect(loaded_plantings(q: 'carr', garden_id: garden.id)).to eq 10
+    end
+
+    it 'does not load direct matches when crop matches fill the response' do
+      expect(loaded_plantings(q: 'carr')).to eq 10
+    end
+  end
+
+  context 'when direct matches include already offered crop plantings' do
+    let(:garden) { create(:garden, owner: member) }
+    let(:other_crop) { create(:crop, name: 'turnip') }
+    let(:variety) { create(:alternate_name, crop: other_crop, name: 'carrot coloured') }
+
+    before do
+      create_list(:planting, 2, owner: member, garden:, crop: carrot)
+      create_list(:planting, 10, owner: member, garden:, crop: other_crop, alternate_name: variety)
+      get job_suggestions_path, params: { q: 'carr' }
+    end
+
+    it 'fills the remaining slots with distinct suggestions' do
+      expect(suggestions.map { |suggestion| suggestion.values_at('jobbable_type', 'jobbable_id') }.uniq.size).to eq 10
+    end
+  end
 end

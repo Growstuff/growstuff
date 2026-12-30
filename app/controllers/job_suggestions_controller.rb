@@ -13,7 +13,8 @@ class JobSuggestionsController < ApplicationController
     query = params[:q].to_s.strip
     return render(json: []) if query.blank?
 
-    render json: (animal_suggestions(query) + all_suggestions(query)).first(MAX_SUGGESTIONS)
+    suggestions = animal_suggestions(query)
+    render json: suggestions + all_suggestions(query, MAX_SUGGESTIONS - suggestions.size)
   end
 
   private
@@ -42,32 +43,27 @@ class JobSuggestionsController < ApplicationController
     Planting.active.where(garden_id: current_member.accessible_gardens)
   end
 
-  def all_suggestions(query)
-    if garden
-      garden_plantings_for(query)
-    else
-      suggestions = []
-      suggestions.concat(matching_gardens(query).map { |g| garden_suggestion(g) })
-      suggestions.concat(crop_and_seed_suggestions(query))
-      suggestions.concat(matching_plantings(query).map { |p| planting_suggestion(p) })
-      suggestions.uniq { |s| [s[:jobbable_type], s[:jobbable_id]] }
-    end
-  end
+  def all_suggestions(query, limit)
+    return [] if limit.zero?
 
-  def garden_plantings_for(query)
-    crop_plantings = matching_crops(query).flat_map { |crop| suggestions_for(crop) }
-    direct_plantings = matching_plantings(query).map { |p| planting_suggestion(p) }
-    (crop_plantings + direct_plantings).uniq { |s| s[:jobbable_id] }
+    suggestions = garden ? [] : matching_gardens(query).limit(limit).map { |g| garden_suggestion(g) }
+    if suggestions.size < limit
+      matching_crops(query).each do |crop|
+        suggestions.concat(suggestions_for(crop, limit - suggestions.size))
+        break if suggestions.size == limit
+      end
+    end
+    return suggestions if suggestions.size == limit
+
+    offered = suggestions.select { |suggestion| suggestion[:jobbable_type] == 'Planting' }.pluck(:jobbable_id)
+    direct = matching_plantings(query).where.not(id: offered).limit(limit - suggestions.size)
+    suggestions + direct.map { |planting| planting_suggestion(planting) }
   end
 
   def matching_crops(query)
     crops = Crop.popular.where('crops.name ILIKE ?', "#{Crop.sanitize_sql_like(query)}%")
     crops = crops.where(id: plantings.select(:crop_id)) if garden
     crops.limit(MAX_CROPS)
-  end
-
-  def crop_and_seed_suggestions(query)
-    matching_crops(query).flat_map { |crop| suggestions_for(crop) }
   end
 
   def matching_gardens(query)
@@ -89,27 +85,32 @@ class JobSuggestionsController < ApplicationController
               )
             end
     scope.includes(:crop, :alternate_name, :garden)
-      .order(Arel.sql(ActiveRecord::Base.sanitize_sql_array(['CASE WHEN crops.name ILIKE ? THEN 0 ELSE 1 END', "#{sanitized}%"])), :planted_at)
+      .order(Arel.sql(ActiveRecord::Base.sanitize_sql_array(['CASE WHEN crops.name ILIKE ? THEN 0 ELSE 1 END',
+                                                             "#{sanitized}%"])), :planted_at)
   end
 
-  def suggestions_for(crop)
-    suggestions = plantings.where(crop:).includes(:garden).map { |planting| planting_suggestion(planting) }
-    return suggestions if garden
+  def suggestions_for(crop, limit)
+    suggestions = plantings.where(crop:).includes(:crop, :alternate_name, :garden).limit(limit)
+      .map { |planting| planting_suggestion(planting) }
+    return suggestions if garden || suggestions.size == limit
 
-    suggestions + current_member.seeds.current.where(crop:).map { |seed| seed_suggestion(seed) } +
-      [{ jobbable_type: 'Crop', jobbable_id: crop.id, crop_name: crop.name, label: crop.name,
-         detail: t('jobs.suggestions.the_crop'), icon_url: icon_url(crop) }]
+    suggestions.concat(current_member.seeds.current.where(crop:).includes(:crop).limit(limit - suggestions.size)
+      .map { |seed| seed_suggestion(seed) })
+    return suggestions if suggestions.size == limit
+
+    suggestions + [{ jobbable_type: 'Crop', jobbable_id: crop.id, crop_name: crop.name, label: crop.name,
+                     detail: t('jobs.suggestions.the_crop'), icon_url: icon_url(crop) }]
   end
 
   def garden_suggestion(garden)
     {
-      garden_id: garden.id,
+      garden_id:     garden.id,
       jobbable_type: 'Garden',
-      jobbable_id: garden.id,
-      crop_name: garden.name,
-      label: garden.name,
-      detail: t('jobs.pad.garden'),
-      icon_url: ActionController::Base.helpers.image_path('icons/gardens.svg')
+      jobbable_id:   garden.id,
+      crop_name:     garden.name,
+      label:         garden.name,
+      detail:        t('jobs.pad.garden'),
+      icon_url:      ActionController::Base.helpers.image_path('icons/gardens.svg')
     }
   end
 
