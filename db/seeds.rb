@@ -20,6 +20,7 @@ def load_data
     if Rails.env.development?
       load_test_users
       load_admin_users
+      load_sample_forums
     end
   end
 
@@ -223,6 +224,42 @@ def load_admin_users
   @wrangler_user.skip_confirmation!
   @wrangler_user.roles << @wrangler
   @wrangler_user.save!
+end
+
+def load_sample_forums
+  puts "Loading sample forums..."
+  authors = Member.where("login_name LIKE 'test%'").order(:id).to_a
+  authors = [@admin_user] if authors.empty?
+
+  {
+    'Getting started' => {
+      description: 'Introductions and questions from new gardeners.',
+      posts: [
+        ['Hello from my new garden', 'I have just started a small vegetable garden. What was the first thing you grew?'],
+        ['What should I plant first?', 'I have a sunny spot and a few containers. Which crops would you recommend for a beginner?']
+      ]
+    },
+    'Growing advice' => {
+      description: 'Share practical tips and ask for help with your plants.',
+      posts: [
+        ['Tips for growing tomatoes in pots', 'My tomato seedlings are ready to move outside. How large should their pots be?'],
+        ['Keeping seedlings healthy', 'How do you keep young seedlings from getting leggy while they are indoors?']
+      ]
+    },
+    'Harvests and recipes' => {
+      description: 'Celebrate what you grow and share ways to use your harvest.',
+      posts: [
+        ['What are you harvesting this week?', 'The first herbs are ready in my garden. What is growing well for you?'],
+        ['Ideas for extra zucchini', 'I have more zucchini than I can cook. What are your favorite ways to use it?']
+      ]
+    }
+  }.each_with_index do |(name, details), forum_index|
+    forum = Forum.create!(name:, description: details[:description], owner: authors.first)
+    details[:posts].each_with_index do |(subject, body), post_index|
+      Post.create!(forum:, author: authors[(forum_index + post_index) % authors.size], subject:, body:)
+    end
+  end
+  puts "Finished loading sample forums"
 end
 
 def create_cropbot
