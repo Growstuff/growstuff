@@ -52,6 +52,15 @@ describe 'Finishing sign up' do
     end
   end
 
+  describe 'PATCH with an email, once signed up' do
+    let(:member) { create(:member) }
+
+    it 'leaves the email they have, as their settings ask for the password to change it' do
+      patch finish_signup_path(member), params: { member: { email: 'new@example.com' } }
+      expect(member.reload.unconfirmed_email).to be_nil
+    end
+  end
+
   describe 'PATCH without an email' do
     before { patch finish_signup_path(member), params: }
 

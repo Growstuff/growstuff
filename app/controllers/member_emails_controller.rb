@@ -7,8 +7,11 @@ class MemberEmailsController < ApplicationController
 
   before_action :authenticate_member!
 
-  # The address waits as unconfirmed until its link is followed.
+  # The address waits as unconfirmed until its link is followed. Changing one they already have is done in their
+  # settings, which ask for their password.
   def update
+    return redirect_to(edit_member_registration_path(anchor: 'email')) if current_member.email.present?
+
     email = params.require(:member)[:email]
     return redirect_to(root_path, alert: t('.blank')) if email.blank?
 
