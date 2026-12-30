@@ -31,8 +31,9 @@ Follow the layout advice at https://www.betterspecs.org/:
   `subject` when the thing under test is the same across examples.
 - Use `described_class` rather than repeating the class name.
 - Extract repeated behaviour into shared examples.
-- Don't mark a feature spec `:js` unless it needs JavaScript. Without it the
-  spec runs under rack_test, which is much faster than a browser.
+- Don't mark a feature spec `:js` unless it needs JavaScript. Feature specs open
+  a browser either way, so give those that don't need one `driver: :rack_test`,
+  which is much faster.
 
 Avoid tests simply for the sake of tests - for example, if a feature test broadly covers an area a view test for a partial may simply increase maintenance and build fragility. If a view or component has significant complexity or branching logic, prefer test coverage of helpers and moving as much of the complexity there.
 
