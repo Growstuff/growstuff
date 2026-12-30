@@ -86,6 +86,7 @@ class Job < ApplicationRecord
   end
 
   attr_writer :mention_target_index
+  attr_accessor :copied_garden_id, :copied_planting_id
 
   # Older jobs keep their original links until their mentions are edited.
   def mention_references
@@ -142,12 +143,20 @@ class Job < ApplicationRecord
   private
 
   def sync_mentions_with_links
-    return if new_record? || mentions.nil? || will_save_change_to_mentions?
+    return if mentions.nil?
 
     replacements = []
-    replacements << ['Garden', garden_id_in_database, garden] if will_save_change_to_garden_id?
-    if will_save_change_to_jobbable_type? || will_save_change_to_jobbable_id?
-      replacements << [jobbable_type_in_database, jobbable_id_in_database, jobbable]
+    if new_record?
+      # Copies submit their original links alongside the form's new choices.
+      replacements << ['Garden', copied_garden_id, garden] if !copied_garden_id.nil? && copied_garden_id.to_s != garden_id.to_s
+      replacements << ['Planting', copied_planting_id, planting] if !copied_planting_id.nil? && copied_planting_id.to_s != planting_id.to_s
+    else
+      return if will_save_change_to_mentions?
+
+      replacements << ['Garden', garden_id_in_database, garden] if will_save_change_to_garden_id?
+      if will_save_change_to_jobbable_type? || will_save_change_to_jobbable_id?
+        replacements << [jobbable_type_in_database, jobbable_id_in_database, jobbable]
+      end
     end
     replacements.each do |type, id, target|
       self.mentions = mentions.reject { |reference| reference['type'] == type && reference['id'].to_s == id.to_s }
@@ -204,6 +213,7 @@ class Job < ApplicationRecord
     return false if target.nil?
     return true unless target.respond_to?(:owner_id)
     return true if target.owner_id == owner_id
+    return target.garden_collaborators.exists?(member_id: owner_id) if target.is_a?(Garden)
     return false unless target.is_a?(Planting)
 
     target.garden&.owner_id == owner_id ||

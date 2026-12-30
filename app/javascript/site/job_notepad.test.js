@@ -191,6 +191,18 @@ describe('a notepad on an animal page', () => {
     expect(fetchMock.mock.calls[1][1].body.get('job[jobbable_id]')).toBe('9');
   });
 
+  it('includes the default animal in saved mentions', async () => {
+    fetchMock.mockResolvedValue(answer());
+    await start();
+    const form = document.querySelector('.notepad-add');
+    form.querySelector('input[type="text"]').value = 'Feed Clover';
+    submit(form);
+    await flush();
+    expect(Array.from(fetchMock.mock.calls[0][1].body.entries()).filter(([key]) => key.includes('[mentions]'))).toEqual([
+      ['job[mentions][0][type]', 'DomesticatedAnimal'], ['job[mentions][0][id]', '9'],
+    ]);
+  });
+
   it('keeps the animal scope when hiding completed jobs', async () => {
     fetchMock.mockResolvedValue(answer());
     await start();

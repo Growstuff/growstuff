@@ -232,6 +232,12 @@ RSpec.describe Job do
       it { is_expected.not_to be_valid }
     end
 
+    context 'with an unrelated garden' do
+      let(:target) { create(:garden) }
+
+      it { is_expected.not_to be_valid }
+    end
+
     context 'with another member\'s seeds' do
       let(:target) { create(:seed) }
 

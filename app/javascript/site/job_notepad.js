@@ -383,7 +383,8 @@ document.addEventListener('DOMContentLoaded', function () {
     showSaving(submitted);
 
     const body = new FormData(form);
-    appendMentions(body, selected);
+    const mentions = groups.dataset.animalId ? [{jobbable_type: defaultType, jobbable_id: defaultId}] : selected;
+    appendMentions(body, mentions);
     send(form.action, body)
       .then(function () {
         // Typing the next job while this one was sent is not to be lost.

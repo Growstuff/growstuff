@@ -6,6 +6,8 @@
         %strong=yield :title
   = bootstrap_form_for(@job) do |f|
     - if @job.new_record? && @job.mentions.present?
+      = hidden_field_tag 'job[copied_garden_id]', @job.copied_garden_id || @job.garden_id
+      = hidden_field_tag 'job[copied_planting_id]', @job.copied_planting_id || @job.planting_id
       - @job.mentions.each_with_index do |reference, index|
         = hidden_field_tag "job[mentions][#{index}][type]", reference['type']
         = hidden_field_tag "job[mentions][#{index}][id]", reference['id']
