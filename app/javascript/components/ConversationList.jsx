@@ -24,7 +24,12 @@ export default function ConversationList({conversations, selectedId, box, labels
             <li key={conversation.id}>
               <a href={conversation.url} aria-current={conversation.id === selectedId ? 'true' : undefined}
                 className={`pm-conversation${conversation.id === selectedId ? ' selected' : ''}${conversation.unread ? ' unread' : ''}`}
-                onClick={(event) => { event.preventDefault(); onSelect(conversation.id); }}>
+                onClick={(event) => {
+                  if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+
+                  event.preventDefault();
+                  onSelect(conversation.id);
+                }}>
                 <img className="pm-avatar" src={person.avatar} alt="" width="40" height="40" />
                 <span className="pm-conversation-text">
                   <span className="pm-conversation-top">

@@ -41,7 +41,8 @@ class Message < ApplicationRecord
   # The conversation is as new as its last message. The sender has read it, as they wrote it, and everyone has
   # it back in their messages if they had deleted it.
   def keep_conversation_current
-    self.created_at ||= Time.current
+    conversation.lock!
+    self.created_at = Time.current
     conversation.update!(last_message_at: created_at)
     conversation.participants.each do |participant|
       participant.last_read_at = created_at if participant.member_id == sender_id

@@ -36,6 +36,9 @@ Rails.application.configure do
   # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
   config.force_ssl = true
 
+  # The dyno is small, and its channels only listen, so two threads are plenty to run them.
+  config.action_cable.worker_pool_size = 2
+
   # Use info log level by default, configurable via RAILS_LOG_LEVEL.
   config.log_level = ENV.fetch("RAILS_LOG_LEVEL", "info").to_sym
 

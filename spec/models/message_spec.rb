@@ -42,6 +42,21 @@ describe Message do
     end
   end
 
+  describe 'creating a reply' do
+    it 'keeps the last message time aligned with the new message' do
+      message = conversation.messages.create!(sender:, body: 'Another message', created_at: 1.day.ago)
+
+      expect(conversation.reload.last_message_at).to eq message.created_at
+    end
+
+    it 'marks the reply unread for a recipient who read a newer message' do
+      conversation.participant_for(recipient).update!(last_read_at: Time.current)
+      conversation.messages.create!(sender:, body: 'Another message', created_at: 1.day.ago)
+
+      expect(conversation.participant_for(recipient).reload).to be_unread
+    end
+  end
+
   describe 'emailing' do
     let(:mail) { ActionMailer::Base.deliveries.last }
 

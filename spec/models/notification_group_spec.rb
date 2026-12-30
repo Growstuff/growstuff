@@ -103,6 +103,12 @@ describe NotificationGroup do
     it 'has the read ones read' do
       expect(groups.last).to be_read
     end
+
+    it 'leaves the new comment unread when the old group is reopened' do
+      groups.last.mark_as_read
+
+      expect(groups.first).to be_unread
+    end
   end
 
   context 'with more lines than fit on a page' do

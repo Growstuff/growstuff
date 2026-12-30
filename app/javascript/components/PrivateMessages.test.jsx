@@ -1,4 +1,4 @@
-import {render, screen, waitFor} from '@testing-library/react';
+import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
@@ -67,12 +67,44 @@ describe('PrivateMessages', () => {
     expect(await screen.findByText('Hello there')).toBeInTheDocument();
   });
 
+  it.each([{ctrlKey: true}, {metaKey: true}, {shiftKey: true}, {altKey: true}, {button: 1}])(
+    'leaves a modified or non-primary click to the browser (%j)', (modifiers) => {
+      island();
+      const link = screen.getByRole('link', {name: /Subject 1/});
+      const click = new MouseEvent('click', {bubbles: true, cancelable: true, button: 0, ...modifiers});
+      // Observe cancellation before suppressing jsdom’s unsupported browser navigation.
+      let prevented;
+      window.addEventListener('click', (event) => {
+        prevented = event.defaultPrevented;
+        event.preventDefault();
+      }, {once: true});
+
+      fireEvent(link, click);
+
+      expect(prevented).toBe(false);
+    },
+  );
+
   it('changes the address when one is opened', async () => {
     stubFetch(thread(1));
     island();
     await userEvent.click(screen.getByRole('link', {name: /Subject 1/}));
     await screen.findByText('Hello there');
     expect(window.location.pathname).toBe('/conversations/1');
+  });
+
+  it('ignores an earlier selection that finishes after a later one', async () => {
+    const responses = {};
+    vi.stubGlobal('fetch', vi.fn().mockImplementation((url) => new Promise((resolve) => { responses[url] = resolve; })));
+    island();
+    await userEvent.click(screen.getByRole('link', {name: /Subject 1/}));
+    await userEvent.click(screen.getByRole('link', {name: /Subject 2/}));
+    responses['/conversations/2']({ok: true, json: async () => thread(2)});
+    await screen.findByText('Hello there');
+    await act(async () => { responses['/conversations/1']({ok: true, json: async () => thread(1)}); });
+
+    expect(window.location.pathname).toBe('/conversations/2');
+    expect(screen.getByLabelText('Your reply')).toBeInTheDocument();
   });
 
   it('clears the unread mark once it is open', async () => {
@@ -94,6 +126,36 @@ describe('PrivateMessages', () => {
     await userEvent.click(screen.getByRole('button', {name: 'Send'}));
     expect(await screen.findByText('Thanks', {selector: 'p'})).toBeInTheDocument();
     expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({conversation_id: 2, body: 'Thanks'});
+  });
+
+  it('does not show a reply in a different thread opened while sending', async () => {
+    let finishReply;
+    const fetch = vi.fn().mockImplementation((url) => (url === '/messages.json'
+      ? new Promise((resolve) => { finishReply = resolve; })
+      : Promise.resolve({ok: true, json: async () => thread(1)})));
+    vi.stubGlobal('fetch', fetch);
+    island({thread: thread(2)});
+    await userEvent.type(screen.getByLabelText('Your reply'), 'Thanks');
+    await userEvent.click(screen.getByRole('button', {name: 'Send'}));
+    await userEvent.click(screen.getByRole('link', {name: /Subject 1/}));
+    await screen.findByText('Hello there');
+    finishReply({ok: true, json: async () => ({id: 12, body_html: '<p>Thanks</p>', when: 'just now', at: '2026-12-09T02:00:00Z'})});
+
+    await screen.findByText('Thanks');
+    expect(screen.queryByText('Thanks', {selector: 'p'})).not.toBeInTheDocument();
+  });
+
+  it('does not reopen a thread closed while sending', async () => {
+    let finishReply;
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(() => new Promise((resolve) => { finishReply = resolve; })));
+    island({thread: thread(2)});
+    await userEvent.type(screen.getByLabelText('Your reply'), 'Thanks');
+    await userEvent.click(screen.getByRole('button', {name: 'Send'}));
+    await userEvent.click(screen.getByRole('button', {name: 'Back'}));
+    finishReply({ok: true, json: async () => ({id: 12, body_html: '<p>Thanks</p>', when: 'just now', at: '2026-12-09T02:00:00Z'})});
+
+    await screen.findByText('Thanks');
+    expect(screen.getByText('Choose one')).toBeInTheDocument();
   });
 
   it('shows why a reply was not sent', async () => {

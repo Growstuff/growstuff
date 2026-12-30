@@ -24,11 +24,14 @@ export default function PrivateMessages({box: initialBox, conversations: given, 
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
   const boxRef = useRef(box);
+  const selectionRef = useRef(0);
   boxRef.current = box;
 
   async function open(id, {push = true} = {}) {
+    const selection = ++selectionRef.current;
     setFailed(false);
     const {ok, data} = await getJson(`/conversations/${id}`);
+    if (selection !== selectionRef.current) return;
     if (!ok || !data) {
       setFailed(true);
       return;
@@ -39,6 +42,7 @@ export default function PrivateMessages({box: initialBox, conversations: given, 
   }
 
   function close({push = true} = {}) {
+    ++selectionRef.current;
     setThread(null);
     if (push) window.history.pushState({}, '', address(boxRef.current));
   }
@@ -71,7 +75,9 @@ export default function PrivateMessages({box: initialBox, conversations: given, 
   }
 
   async function changeBox(name) {
-    if (name === box || !(await load(name, 1))) return;
+    if (name === box) return;
+    const selection = ++selectionRef.current;
+    if (!(await load(name, 1)) || selection !== selectionRef.current) return;
 
     setBox(name);
     setThread(null);
@@ -82,16 +88,18 @@ export default function PrivateMessages({box: initialBox, conversations: given, 
 
   // Resolves to the reason it was not sent, or nothing.
   async function send(body) {
+    const conversationId = thread.id;
     try {
-      const {ok, data} = await postJson('/messages.json', {conversation_id: thread.id, body});
+      const {ok, data} = await postJson('/messages.json', {conversation_id: conversationId, body});
       if (!ok || !data) return (data && data.errors && data.errors[0]) || labels.error;
 
-      setThread((current) => ({...current, messages: [...current.messages, data]}));
+      setThread((current) => (current?.id === conversationId
+        ? {...current, messages: [...current.messages, data]} : current));
       setConversations((list) => {
-        const latest = list.find((item) => item.id === thread.id);
+        const latest = list.find((item) => item.id === conversationId);
         if (!latest) return list;
         const snippet = new DOMParser().parseFromString(data.body_html, 'text/html').body.textContent.trim();
-        return [{...latest, snippet, when: data.when, at: data.at}, ...list.filter((item) => item.id !== thread.id)];
+        return [{...latest, snippet, when: data.when, at: data.at}, ...list.filter((item) => item.id !== conversationId)];
       });
       return null;
     } catch (failure) {

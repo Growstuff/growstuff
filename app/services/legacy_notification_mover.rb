@@ -16,17 +16,17 @@ class LegacyNotificationMover
 
   MATCH = <<~SQL.squish
     SELECT n.id, n.sender_id, n.recipient_id, n.notifiable_type, n.notifiable_id, n.subject, n.created_at,
-           m.conversation_id, r.is_read, r.trashed,
+           m.conversation_id, m.is_read, m.trashed,
            (SELECT COUNT(*) FROM mailboxer_notifications x WHERE x.conversation_id = m.conversation_id) AS messages
     FROM notifications n
     LEFT JOIN LATERAL (
-      SELECT m.* FROM mailboxer_notifications m
+      SELECT m.conversation_id, r.is_read, r.trashed FROM mailboxer_notifications m
+      JOIN mailboxer_receipts r ON r.notification_id = m.id AND r.receiver_id = n.recipient_id
+        AND r.receiver_type = 'Member' AND r.mailbox_type = 'inbox'
       WHERE m.type = 'Mailboxer::Message' AND m.sender_id = n.sender_id AND m.subject = n.subject
         AND m.created_at BETWEEN n.created_at - interval '1 minute' AND n.created_at + interval '1 minute'
       ORDER BY m.id LIMIT 1
     ) m ON TRUE
-    LEFT JOIN mailboxer_receipts r ON r.notification_id = m.id AND r.receiver_id = n.recipient_id
-      AND r.receiver_type = 'Member' AND r.mailbox_type = 'inbox'
     WHERE n.id > %<last>d
     ORDER BY n.id
     LIMIT %<limit>d
