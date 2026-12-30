@@ -14,13 +14,19 @@ export function showUnread({unread, label}) {
   });
 }
 
+let menuRefresh = 0;
+
 // The latest few notifications in the menu, as the server draws them.
 export async function refreshMenu() {
+  const refresh = ++menuRefresh;
   const menu = document.querySelector('.notification-menu');
   if (!menu) return;
 
   const response = await fetch('/notifications/menu', {credentials: 'same-origin', headers: {'X-Requested-With': 'XMLHttpRequest'}});
-  if (response.ok) menu.innerHTML = await response.text();
+  if (!response.ok) return;
+
+  const html = await response.text();
+  if (refresh === menuRefresh) menu.innerHTML = html;
 }
 
 // Listens for the signed in member's notifications. Does nothing on a page with no bell. Returns the subscription.
