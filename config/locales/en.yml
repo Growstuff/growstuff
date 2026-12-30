@@ -197,6 +197,7 @@ en:
         cannot_be_about_that: does not go with what the job is about
         cannot_be_garden_owner: cannot be the garden owner
         cannot_be_stall_owner: cannot be the owner of the stall
+        circular_crop_hierarchy: 'would create a circular crop hierarchy: %{path}'
         crop_must_be_approved: must be present and exist in our database
         crop_not_found: must be present and exist in our database
         failed_and_finished: can't be true if planting is also finished
