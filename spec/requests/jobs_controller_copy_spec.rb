@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-describe 'Copying a job' do
+describe JobsController do
   let(:member) { create(:member) }
   let(:gardens) { create_list(:garden, 2, owner: member) }
   let(:plantings) { gardens.map { |garden| create(:planting, owner: member, garden:) } }
@@ -21,6 +21,6 @@ describe 'Copying a job' do
     params['job']['name'] = 'Copied job'
     post jobs_path, params: params
 
-    expect(member.jobs.find_by!(name: 'Copied job').mention_targets).to contain_exactly(*(gardens + plantings))
+    expect(member.jobs.find_by!(name: 'Copied job').mention_targets).to match_array(gardens + plantings)
   end
 end

@@ -85,6 +85,8 @@ class Job < ApplicationRecord
     owner
   end
 
+  attr_writer :mention_target_index
+
   # Older jobs keep their original links until their mentions are edited.
   def mention_references
     return mentions unless mentions.nil?
@@ -93,9 +95,17 @@ class Job < ApplicationRecord
   end
 
   def mention_targets
+    return [garden, jobbable].compact if mentions.nil?
+
     mention_references.filter_map do |reference|
       type = reference['type']
-      type.constantize.find_by(id: reference['id']) if (JOBBABLE_TYPES + ['Garden']).include?(type)
+      next unless (JOBBABLE_TYPES + ['Garden']).include?(type)
+
+      if @mention_target_index
+        @mention_target_index[[type, reference['id'].to_s]]
+      else
+        type.constantize.find_by(id: reference['id'])
+      end
     end
   end
 

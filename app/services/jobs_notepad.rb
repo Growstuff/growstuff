@@ -25,6 +25,7 @@ class JobsNotepad
   def jobs
     @jobs ||= scope.preload({ garden: :garden_collaborators }, :owner, :jobbable, photo_associations: :photo)
       .order(Arel.sql('due_date IS NULL'), :due_date, :position, :created_at, :id).to_a.tap do |jobs|
+      preload_mentions(jobs)
       preload_jobbables(jobs)
     end
   end
@@ -45,8 +46,20 @@ class JobsNotepad
   # load through a link that may be a crop, planting or seed, so each kind is
   # loaded on its own, in one query rather than one per job.
   def preload_jobbables(jobs)
-    linked = jobs.filter_map(&:jobbable)
-    ActiveRecord::Associations::Preloader.new(records: linked.grep(Planting), associations: %i(crop garden)).call
+    linked = (jobs.filter_map(&:jobbable) + jobs.flat_map(&:mention_targets)).uniq
+    ActiveRecord::Associations::Preloader.new(records: linked.grep(Planting), associations: %i(crop alternate_name garden)).call
     ActiveRecord::Associations::Preloader.new(records: linked.grep(Seed), associations: :crop).call
+  end
+
+  def preload_mentions(jobs)
+    index = jobs.flat_map { |job| [job.garden, job.jobbable].compact }
+      .index_by { |target| [target.class.name, target.id.to_s] }
+    jobs.flat_map(&:mention_references).group_by { |reference| reference['type'] }.each do |type, references|
+      next unless (Job::JOBBABLE_TYPES + ['Garden']).include?(type)
+
+      ids = references.pluck('id').map(&:to_s).uniq.reject { |id| index.key?([type, id]) }
+      index.merge!(type.constantize.where(id: ids).index_by { |target| [type, target.id.to_s] }) if ids.any?
+    end
+    jobs.each { |job| job.mention_target_index = index }
   end
 end

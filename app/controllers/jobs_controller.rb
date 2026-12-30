@@ -123,7 +123,7 @@ class JobsController < DataController
   def job_params
     params[:job][:mentions] = [] if params.dig(:job, :mentions) == ''
     permitted = params.require(:job).permit(:name, :description, :finished, :due_date,
-                                :garden_id, :planting_id, :jobbable_type, :jobbable_id, :action, mentions: %i(type id))
+                                            :garden_id, :planting_id, :jobbable_type, :jobbable_id, :action, mentions: %i(type id))
     permitted[:mentions] = permitted[:mentions].values.map(&:to_h) if permitted[:mentions].is_a?(ActionController::Parameters)
     permitted
   end
