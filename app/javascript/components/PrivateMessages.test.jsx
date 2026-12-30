@@ -1,4 +1,4 @@
-import {act, render, screen, waitFor} from '@testing-library/react';
+import {act, fireEvent, render, screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
@@ -66,6 +66,24 @@ describe('PrivateMessages', () => {
     await userEvent.click(screen.getByRole('link', {name: /Subject 1/}));
     expect(await screen.findByText('Hello there')).toBeInTheDocument();
   });
+
+  it.each([{ctrlKey: true}, {metaKey: true}, {shiftKey: true}, {altKey: true}, {button: 1}])(
+    'leaves a modified or non-primary click to the browser (%j)', (modifiers) => {
+      island();
+      const link = screen.getByRole('link', {name: /Subject 1/});
+      const click = new MouseEvent('click', {bubbles: true, cancelable: true, button: 0, ...modifiers});
+      // Observe cancellation before suppressing jsdom’s unsupported browser navigation.
+      let prevented;
+      window.addEventListener('click', (event) => {
+        prevented = event.defaultPrevented;
+        event.preventDefault();
+      }, {once: true});
+
+      fireEvent(link, click);
+
+      expect(prevented).toBe(false);
+    },
+  );
 
   it('changes the address when one is opened', async () => {
     stubFetch(thread(1));
