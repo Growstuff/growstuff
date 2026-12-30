@@ -21,7 +21,7 @@ class Job < ApplicationRecord
 
   scope :active, -> { where(finished: [false, nil]) }
   scope :finished_this_week, -> { where(finished: true, finished_at: Time.zone.now.beginning_of_week..) }
-  scope :for_member, ->(member) {
+  scope :for_member, lambda { |member|
     return all unless member
 
     garden_ids = member.accessible_gardens.select('gardens.id')
@@ -30,11 +30,23 @@ class Job < ApplicationRecord
     where(jobs: { owner_id: member.id })
       .or(where(jobs: { garden_id: garden_ids }))
       .or(where(jobs: { jobbable_type: 'Planting', jobbable_id: planting_ids }))
+      .or(mentioned_in_gardens(garden_ids))
   }
-  scope :for_garden, ->(garden) {
+  scope :for_garden, lambda { |garden|
     planting_ids = Planting.unscoped.where(garden_id: garden.id).select('plantings.id')
     where(jobs: { garden_id: garden.id })
       .or(where(jobs: { jobbable_type: 'Planting', jobbable_id: planting_ids }))
+      .or(mentioned_in_gardens(garden.id))
+  }
+
+  scope :mentioned_in_gardens, lambda { |garden_ids|
+    gardens = Garden.where(id: garden_ids).where(
+      "jobs.mentions @> jsonb_build_array(jsonb_build_object('type', 'Garden', 'id', gardens.id))"
+    )
+    plantings = Planting.unscoped.where(garden_id: garden_ids).where(
+      "jobs.mentions @> jsonb_build_array(jsonb_build_object('type', 'Planting', 'id', plantings.id))"
+    )
+    where(gardens.arel.exists).or(where(plantings.arel.exists))
   }
 
   friendly_id :job_slug, use: %i(slugged finders)

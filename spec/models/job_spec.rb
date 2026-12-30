@@ -332,6 +332,50 @@ RSpec.describe Job do
     end
   end
 
+  describe 'finding jobs through mentions' do
+    let(:owner) { create(:member) }
+    let(:first_garden) { create(:garden, owner:) }
+    let(:second_garden) { create(:garden, owner:) }
+    let(:collaborator) { create(:member) }
+    let(:unrelated_member) { create(:member) }
+    let(:targets) { [first_garden, second_garden] }
+    let(:job) do
+      create(:job, owner:, garden: first_garden,
+                   mentions: targets.map { |target| { 'type' => target.class.name, 'id' => target.id } })
+    end
+
+    before { create(:garden_collaborator, garden: second_garden, member: collaborator) }
+
+    shared_examples 'jobs related through every mention' do
+      it 'includes the job in the second garden' do
+        expect(described_class.for_garden(second_garden)).to include(job)
+      end
+
+      it 'includes the job for the second garden’s collaborator' do
+        expect(described_class.for_member(collaborator)).to include(job)
+      end
+
+      it 'does not duplicate a job related through multiple links' do
+        job
+        expect(described_class.for_garden(first_garden).where(id: job.id).count).to eq 1
+      end
+
+      it 'leaves the job out of unrelated members’ lists' do
+        expect(described_class.for_member(unrelated_member)).not_to include(job)
+      end
+    end
+
+    context 'with mentions of two gardens' do
+      it_behaves_like 'jobs related through every mention'
+    end
+
+    context 'with mentions of plantings in two gardens' do
+      let(:targets) { [first_garden, second_garden].map { |garden| create(:planting, owner:, garden:) } }
+
+      it_behaves_like 'jobs related through every mention'
+    end
+  end
+
   describe '.finished_this_week' do
     subject(:finished) { described_class.finished_this_week }
 
