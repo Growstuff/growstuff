@@ -188,6 +188,111 @@ RSpec.describe Job do
     end
   end
 
+  describe '#mentions' do
+    subject(:job) { build(:job, owner:, mentions: [{ 'type' => target.class.name, 'id' => target.id }]) }
+
+    let(:owner) { create(:member) }
+    let(:target) { create(:planting, owner:) }
+
+    it 'saves a mention of an owned planting' do
+      expect(job.save).to be true
+    end
+
+    context 'with a planting in a collaborated garden' do
+      let(:garden) { create(:garden) }
+      let(:target) { create(:planting, garden:, owner: garden.owner) }
+
+      before { create(:garden_collaborator, garden:, member: owner) }
+
+      it 'saves a mention of the shared planting' do
+        expect(job.save).to be true
+      end
+
+      it 'allows editing a job mentioning the shared planting' do
+        job.save!
+        expect(job.reload.update(name: 'Updated task')).to be true
+      end
+    end
+
+    context 'with a collaborator planting in an owned garden' do
+      let(:garden) { create(:garden, owner:) }
+      let(:collaborator) { create(:member) }
+      let(:target) { create(:planting, garden:, owner: collaborator) }
+
+      before { create(:garden_collaborator, garden:, member: collaborator) }
+
+      it 'saves a mention of the shared planting' do
+        expect(job.save).to be true
+      end
+    end
+
+    context 'with an unrelated planting' do
+      let(:target) { create(:planting) }
+
+      it { is_expected.not_to be_valid }
+    end
+
+    context 'with an unrelated garden' do
+      let(:target) { create(:garden) }
+
+      it { is_expected.not_to be_valid }
+    end
+
+    context 'with another member\'s seeds' do
+      let(:target) { create(:seed) }
+
+      it { is_expected.not_to be_valid }
+    end
+
+    context 'with a crop' do
+      let(:target) { create(:crop) }
+
+      it { is_expected.to be_valid }
+    end
+
+    context 'with a missing planting' do
+      before { target.destroy! }
+
+      it { is_expected.not_to be_valid }
+    end
+
+    shared_examples 'an editable job after a mentioned target is deleted' do
+      before do
+        job.save!
+        target.destroy!
+        job.reload
+      end
+
+      it 'allows renaming the job' do
+        expect(job.update(name: 'Updated task')).to be true
+      end
+
+      it 'allows finishing the job' do
+        expect(job.update(finished: true)).to be true
+      end
+
+      it 'allows adding an available mention alongside the deleted reference' do
+        crop = create(:crop)
+        expect(job.update(mentions: job.mentions + [{ 'type' => 'Crop', 'id' => crop.id }])).to be true
+      end
+
+      it 'rejects a new unavailable mention' do
+        unrelated = create(:planting)
+        expect(job.update(mentions: job.mentions + [{ 'type' => 'Planting', 'id' => unrelated.id }])).to be false
+      end
+    end
+
+    context 'when a saved planting mention is deleted' do
+      it_behaves_like 'an editable job after a mentioned target is deleted'
+    end
+
+    context 'when a saved seed mention is deleted' do
+      let(:target) { create(:seed, owner:) }
+
+      it_behaves_like 'an editable job after a mentioned target is deleted'
+    end
+  end
+
   describe '#planting_id=' do
     subject(:job) { build(:job, jobbable:) }
 
@@ -208,6 +313,46 @@ RSpec.describe Job do
       it 'leaves a job about a crop alone' do
         expect(job.jobbable).to eq jobbable
       end
+    end
+  end
+
+  describe 'syncing edited links with mentions' do
+    let(:owner) { create(:member) }
+    let(:garden) { create(:garden, owner:) }
+    let(:planting) { create(:planting, owner:, garden:) }
+    let(:replacement) { create(:planting, owner:, garden:) }
+    let(:crop) { create(:crop) }
+    let(:crop_reference) { { 'type' => 'Crop', 'id' => crop.id } }
+    let(:job) do
+      create(:job, owner:, garden:, jobbable: planting, mentions: [
+               { 'type' => 'Garden', 'id' => garden.id },
+               { 'type' => 'Planting', 'id' => planting.id }, crop_reference
+             ])
+    end
+
+    it 'replaces the planting mention and preserves other mentions' do
+      job.update!(planting_id: replacement.id)
+
+      expect(job.reload.mention_targets).to contain_exactly(garden, replacement, crop)
+    end
+
+    it 'replaces the garden mention and preserves other mentions' do
+      other_garden = create(:garden, owner:)
+      job.update!(garden_id: other_garden.id)
+
+      expect(job.reload.mention_targets).to contain_exactly(other_garden, planting, crop)
+    end
+
+    it 'removes a cleared link from mentions' do
+      job.update!(jobbable: nil)
+
+      expect(job.reload.mention_targets).to contain_exactly(garden, crop)
+    end
+
+    it 'keeps explicitly edited mentions authoritative' do
+      job.update!(planting_id: replacement.id, mentions: [crop_reference])
+
+      expect(job.reload.mention_targets).to eq [crop]
     end
   end
 
@@ -266,6 +411,50 @@ RSpec.describe Job do
 
     it 'leaves out jobs from unrelated members' do
       expect(jobs).not_to include(other_job)
+    end
+  end
+
+  describe 'finding jobs through mentions' do
+    let(:owner) { create(:member) }
+    let(:first_garden) { create(:garden, owner:) }
+    let(:second_garden) { create(:garden, owner:) }
+    let(:collaborator) { create(:member) }
+    let(:unrelated_member) { create(:member) }
+    let(:targets) { [first_garden, second_garden] }
+    let(:job) do
+      create(:job, owner:, garden: first_garden,
+                   mentions: targets.map { |target| { 'type' => target.class.name, 'id' => target.id } })
+    end
+
+    before { create(:garden_collaborator, garden: second_garden, member: collaborator) }
+
+    shared_examples 'jobs related through every mention' do
+      it 'includes the job in the second garden' do
+        expect(described_class.for_garden(second_garden)).to include(job)
+      end
+
+      it 'includes the job for the second garden’s collaborator' do
+        expect(described_class.for_member(collaborator)).to include(job)
+      end
+
+      it 'does not duplicate a job related through multiple links' do
+        job
+        expect(described_class.for_garden(first_garden).where(id: job.id).count).to eq 1
+      end
+
+      it 'leaves the job out of unrelated members’ lists' do
+        expect(described_class.for_member(unrelated_member)).not_to include(job)
+      end
+    end
+
+    context 'with mentions of two gardens' do
+      it_behaves_like 'jobs related through every mention'
+    end
+
+    context 'with mentions of plantings in two gardens' do
+      let(:targets) { [first_garden, second_garden].map { |garden| create(:planting, owner:, garden:) } }
+
+      it_behaves_like 'jobs related through every mention'
     end
   end
 

@@ -5,6 +5,12 @@
         = planting_icon
         %strong=yield :title
   = bootstrap_form_for(@job) do |f|
+    - if @job.new_record? && @job.mentions.present?
+      = hidden_field_tag 'job[copied_garden_id]', @job.copied_garden_id || @job.garden_id
+      = hidden_field_tag 'job[copied_planting_id]', @job.copied_planting_id || @job.planting_id
+      - @job.mentions.each_with_index do |reference, index|
+        = hidden_field_tag "job[mentions][#{index}][type]", reference['type']
+        = hidden_field_tag "job[mentions][#{index}][id]", reference['id']
     - if @job.jobbable_type == 'DomesticatedAnimal' && domesticated_animals_enabled?
       = f.hidden_field :jobbable_type
       = f.hidden_field :jobbable_id
@@ -33,7 +39,7 @@
 
         .col-md-4
           = f.collection_radio_buttons(:planting_id, Planting.active.where(garden_id: @job.owner.accessible_gardens).recent,
-            :id, :crop_name,
+            :id, :display_name,
             label: t('.planting_label'))
           = link_to t('.add_planting'), new_planting_path
 

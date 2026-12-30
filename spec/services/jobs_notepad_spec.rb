@@ -126,6 +126,57 @@ describe JobsNotepad do
     end
   end
 
+  describe 'loading mention targets' do
+    let(:planting) { create(:planting, owner: member, garden: berries) }
+    let(:seed) { create(:seed, owner: member) }
+    let(:targets) { [berries, planting, seed] }
+    let(:references) { targets.map { |target| { 'type' => target.class.name, 'id' => target.id.to_s } } }
+
+    def queries_during(&)
+      queries = []
+      subscriber = ->(*args) { queries << args.last[:sql] unless args.last[:name] == 'SCHEMA' }
+      ActiveSupport::Notifications.subscribed(subscriber, 'sql.active_record', &)
+      queries
+    end
+
+    it 'reuses preloaded targets and their labels without further queries' do
+      create(:job, owner: member, mentions: references)
+      jobs = notepad.groups.flat_map(&:jobs)
+
+      queries = queries_during do
+        2.times do
+          jobs.each do |job|
+            job.mention_targets.each do |target|
+              case target
+              when Planting then target.display_name
+              when Seed then target.crop.name
+              else target.name
+              end
+            end
+          end
+        end
+      end
+
+      expect(queries).to be_empty
+    end
+
+    it 'keeps query counts constant as mentioned jobs are added' do
+      create(:job, owner: member, mentions: references)
+      first = queries_during { described_class.new(member).groups }
+      create_list(:job, 3, owner: member, mentions: references)
+      expanded = queries_during { described_class.new(member).groups }
+
+      expect(expanded.size).to eq first.size
+    end
+
+    it 'resolves saved references to the preloaded legacy links' do
+      create(:job, owner: member, garden: berries, jobbable: planting, mentions: references)
+      job = notepad.groups.flat_map(&:jobs).find { |entry| entry.mentions.present? }
+
+      expect(job.mention_targets.find { |target| target.is_a?(Planting) }).to equal(job.jobbable)
+    end
+  end
+
   context 'with a job crossed off in the page being looked at' do
     let(:pinned) { [in_berries.id] }
 
