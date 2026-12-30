@@ -48,7 +48,7 @@ describe 'crops/_alternate_name_modal' do
   end
 
   context 'when alternate name is persisted' do
-    let(:alternate_name) { create(:alternate_name, crop: crop, name: 'Spud', language: 'EN') }
+    let(:alternate_name) { create(:alternate_name, crop: crop, name: 'Spud', language: 'EN').reload }
 
     before do
       render partial: 'crops/alternate_name_modal', locals: { crop:, alternate_name: }
