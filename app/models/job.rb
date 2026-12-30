@@ -62,6 +62,7 @@ class Job < ApplicationRecord
   validate :mentions_are_available
 
   before_validation :set_garden_from_planting
+  before_validation :sync_mentions_with_links
   before_save :stamp_finished_at, if: :finished_changed?
 
   delegate :login_name, :slug, to: :owner, prefix: true
@@ -129,6 +130,21 @@ class Job < ApplicationRecord
   end
 
   private
+
+  def sync_mentions_with_links
+    return if new_record? || mentions.nil? || will_save_change_to_mentions?
+
+    replacements = []
+    replacements << ['Garden', garden_id_in_database, garden] if will_save_change_to_garden_id?
+    if will_save_change_to_jobbable_type? || will_save_change_to_jobbable_id?
+      replacements << [jobbable_type_in_database, jobbable_id_in_database, jobbable]
+    end
+    replacements.each do |type, id, target|
+      self.mentions = mentions.reject { |reference| reference['type'] == type && reference['id'].to_s == id.to_s }
+      reference = target && { 'type' => target.class.name, 'id' => target.id }
+      self.mentions += [reference] if reference && mentions.exclude?(reference)
+    end
+  end
 
   def animal_feature_enabled
     return unless jobbable_type == 'DomesticatedAnimal'

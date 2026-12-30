@@ -310,6 +310,46 @@ RSpec.describe Job do
     end
   end
 
+  describe 'syncing edited links with mentions' do
+    let(:owner) { create(:member) }
+    let(:garden) { create(:garden, owner:) }
+    let(:planting) { create(:planting, owner:, garden:) }
+    let(:replacement) { create(:planting, owner:, garden:) }
+    let(:crop) { create(:crop) }
+    let(:crop_reference) { { 'type' => 'Crop', 'id' => crop.id } }
+    let(:job) do
+      create(:job, owner:, garden:, jobbable: planting, mentions: [
+               { 'type' => 'Garden', 'id' => garden.id },
+               { 'type' => 'Planting', 'id' => planting.id }, crop_reference
+             ])
+    end
+
+    it 'replaces the planting mention and preserves other mentions' do
+      job.update!(planting_id: replacement.id)
+
+      expect(job.reload.mention_targets).to contain_exactly(garden, replacement, crop)
+    end
+
+    it 'replaces the garden mention and preserves other mentions' do
+      other_garden = create(:garden, owner:)
+      job.update!(garden_id: other_garden.id)
+
+      expect(job.reload.mention_targets).to contain_exactly(other_garden, planting, crop)
+    end
+
+    it 'removes a cleared link from mentions' do
+      job.update!(jobbable: nil)
+
+      expect(job.reload.mention_targets).to contain_exactly(garden, crop)
+    end
+
+    it 'keeps explicitly edited mentions authoritative' do
+      job.update!(planting_id: replacement.id, mentions: [crop_reference])
+
+      expect(job.reload.mention_targets).to eq [crop]
+    end
+  end
+
   describe '#finished_at' do
     let(:job) { create(:job, finished: false) }
 
