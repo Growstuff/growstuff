@@ -505,6 +505,7 @@ en:
     add_photo: Add photo
     add_seed_to_stash: Add %{crop_name} seeds to stash
     copy: Copy
+    duplicate: Duplicate
     delete: Delete
     edit: Edit
     harvest: Harvest
@@ -4187,6 +4188,7 @@ en:
     card:
       planted_by_in_html: Planted by %{owner} in %{garden}
     facts:
+      parent_seed: Seed packet
       day_progress: day %{age} of %{lifespan}
       done: Done
       failed: Failed
