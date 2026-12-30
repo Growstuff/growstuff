@@ -63,6 +63,7 @@ class Crop < ApplicationRecord
   validates :reason_for_rejection, presence: true, if: :rejected?
   validate :must_be_rejected_if_rejected_reasons_present
   validate :must_have_meaningful_reason_for_rejection
+  validates :parent, crop_hierarchy: true
   ## Wikipedia urls are only necessary when approving a crop
   validates :en_wikipedia_url,
             format: {

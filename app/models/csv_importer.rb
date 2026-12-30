@@ -28,7 +28,7 @@ class CsvImporter
   def add_parent(parent_name)
     parent = Crop.find_by(name: parent_name)
     if parent
-      @crop.update(parent_id: parent.id)
+      @crop.update!(parent_id: parent.id)
     else
       @crop.logger.warn("Warning: parent crop #{parent_name} not found")
     end
