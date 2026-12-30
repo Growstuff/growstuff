@@ -59,7 +59,7 @@ describe 'crops/_alternate_name_modal' do
     end
 
     it 'preserves the selected language' do
-      expect(rendered).to have_css('select#alternate_name_language option[value="EN"][selected]')
+      expect(rendered).to have_css('select#alternate_name_language option[value="en"][selected]')
     end
 
     it 'renders the localized close button label' do
