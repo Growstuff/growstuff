@@ -1,5 +1,11 @@
 ---
 en:
+  date:
+    formats:
+      short: '%d %b %y'
+  time:
+    formats:
+      short: '%d %b %y'
   domesticated_animals:
     prompt:
       title: Add your pets and animals
