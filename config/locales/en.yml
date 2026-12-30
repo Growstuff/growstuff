@@ -2071,6 +2071,11 @@ en:
       week: A week
     title: Ideas for now
   jobs:
+    completion_prompt:
+      question: Did this finish any of your planned jobs?
+      complete: Mark done
+      dismiss: Not now
+      error: Couldn't update this job. Please try again.
     celebrate:
       crossed_off: Crossed off "%{name}"
       done:

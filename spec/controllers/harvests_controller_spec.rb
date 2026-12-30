@@ -5,6 +5,33 @@ require 'rails_helper'
 describe HarvestsController do
   login_member
 
+  describe 'POST create with matching jobs' do
+    render_views
+
+    let(:planting) { create(:planting, owner: member, planted_at: 1.month.ago) }
+    let(:job) { create(:job, owner: member, action: 'harvest', jobbable: planting) }
+    let(:attributes) do
+      { planting_id: planting.id, plant_part_id: create(:plant_part).id, harvested_at: Time.zone.today }
+    end
+
+    before { job }
+
+    it 'offers matching jobs after an HTML save' do
+      post :create, params: { harvest: attributes }
+      expect(flash[:completed_job_ids]).to eq([job.id])
+    end
+
+    it 'returns an offer after a dialog save' do
+      post :create, params: { harvest: attributes }, format: :json
+      expect(response.parsed_body['job_completion_prompt']).to include(job_path(job))
+    end
+
+    it 'does not offer jobs when saving fails' do
+      post :create, params: { harvest: attributes.merge(plant_part_id: nil) }, format: :json
+      expect(response.parsed_body['job_completion_prompt']).to be_nil
+    end
+  end
+
   def valid_attributes
     {
       owner_id:      subject.current_member.id,

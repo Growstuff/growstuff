@@ -28,7 +28,11 @@
         - if content_for?(:subtitle)
           %small= yield(:subtitle)
 
+        - completed_job_ids = flash.delete(:completed_job_ids)
         = render "shared/flash_messages", flash: flash
+        - if completed_job_ids && current_member
+          - completed_jobs = current_member.jobs.active.where(id: completed_job_ids)
+          = render 'jobs/completion_prompt', jobs: completed_jobs if completed_jobs.any?
         = render 'shared/first_steps' if first_steps_bar?
         %main= yield
 

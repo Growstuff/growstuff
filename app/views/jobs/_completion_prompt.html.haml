@@ -1,0 +1,10 @@
+- prompt_data = { celebrations: job_celebrations.to_json, error: t('jobs.completion_prompt.error') }
+.job-completion-prompt.alert.alert-success{ data: prompt_data }
+  %p= t('jobs.completion_prompt.question')
+  - jobs.each do |job|
+    .d-flex.align-items-center.justify-content-between.mb-2
+      %span= job.name
+      = button_to t('jobs.completion_prompt.complete'), job_path(job), method: :patch,
+        params: { job: { finished: '1' } }, class: 'btn btn-success',
+        form: { class: 'job-completion-form', data: { name: job.name } }
+  %button.btn.btn-link.job-completion-dismiss{ type: 'button' }= t('jobs.completion_prompt.dismiss')

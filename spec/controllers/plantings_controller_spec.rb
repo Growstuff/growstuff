@@ -5,6 +5,32 @@ require 'rails_helper'
 describe PlantingsController do
   login_member
 
+  describe 'POST create with matching jobs' do
+    render_views
+
+    let(:garden) { create(:garden, owner: member) }
+    let(:crop) { create(:crop) }
+    let(:job) { create(:job, owner: member, action: 'plant', jobbable: crop) }
+    let(:attributes) { { garden_id: garden.id, crop_id: crop.id } }
+
+    before { job }
+
+    it 'offers matching jobs after an HTML save' do
+      post :create, params: { planting: attributes }
+      expect(flash[:completed_job_ids]).to eq([job.id])
+    end
+
+    it 'returns an offer after a dialog save' do
+      post :create, params: { planting: attributes }, format: :json
+      expect(response.parsed_body['job_completion_prompt']).to include(job_path(job))
+    end
+
+    it 'does not offer jobs when saving fails' do
+      post :create, params: { planting: attributes.merge(garden_id: nil) }, format: :json
+      expect(response.parsed_body['job_completion_prompt']).to be_nil
+    end
+  end
+
   def valid_attributes
     {
       garden_id: create(:garden, owner: subject.current_member).id,
