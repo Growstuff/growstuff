@@ -1,8 +1,32 @@
 ---
 zh:
+  devise:
+    registrations:
+      label_preferences:
+        heading: 标签默认设置
+        suggested_sizes: 建议尺寸（宽 × 高）
+        custom: 自定义尺寸
+        use_default: 无偏好（50 × 30 毫米）
+        size: "%{width} × %{height} 毫米"
+        width: 宽度（毫米）
+        height: 高度（毫米）
+        hint: 请选择建议尺寸，或输入 12 至 300 毫米之间的自定义尺寸。两个字段都留空时使用 50 × 30 毫米。这些默认设置适用于菜园和种植标签；打印前仍可更改尺寸。请保存个人资料以保留此设置。
+  notifications:
+    text:
+      seed_suggestions: "%{actors} 已读取您的种子包装袋，并为您提供了一些建议"
   likes:
     description_html: '%{member}赞了%{item}'
   shared:
+    print_label:
+      heading: 打印标签
+      width: 宽度（毫米）
+      height: 高度（毫米）
+      download: 下载 PDF
+      preview_alt: "%{name} 的标签预览"
+      hint: 请按实际大小（100%）打印，或将 PDF 导入标签打印机应用。
+      error: 无法生成标签，请重试。
+      size_error: 请增大标签尺寸，以确保二维码和文字清晰可读。
+      printed_date: 打印日期 %{date}
     flash_messages:
       close: 关闭
     markdown_help:
@@ -29,6 +53,10 @@ zh:
       post:
         view_post: 查看帖子
   activerecord:
+    attributes:
+      member:
+        label_width_mm: 默认标签宽度（毫米）
+        label_height_mm: 默认标签高度（毫米）
     errors:
       messages:
         bed_position_incomplete: 必须同时具有列和行，或者两者都没有
@@ -131,6 +159,8 @@ zh:
   admin:
     features:
       descriptions:
+        print_labels: 下载可打印的菜园和种植二维码标签，并保存标签尺寸偏好。
+        open_products_facts_seed_corrections: 从 Open Products Facts 一键修正品牌、品种和转基因信息。在登录和注册流程收集 ODCL-1.0 同意之前，请勿启用。
         enable_harvest_reminders: 向需要的会员发送每周收获提醒电子邮件。
         enable_planting_reminders: 每周向需要的会员发送种植提醒电子邮件。
         job_ideas: 为会员推荐工作，包括他们过去的工作和种植情况、作物模板以及附近园丁正在做的事情。
@@ -151,6 +181,8 @@ zh:
         add_member: 为会员启用
         remove_member: 删除补助金
       names:
+        print_labels: 打印标签
+        open_products_facts_seed_corrections: Open Products Facts 种子信息修正
         enable_harvest_reminders: 收获提醒
         enable_planting_reminders: 种植提醒
         job_ideas: 工作思路
@@ -321,6 +353,7 @@ zh:
     add_photo: 添加照片
     add_seed_to_stash: 将 %{crop_name} 种子添加到储藏室
     copy: 复制
+    duplicate: 创建副本
     delete: 删除
     edit: 编辑
     harvest: 收成
@@ -3035,6 +3068,8 @@ zh:
       perennial: 多年生
       unknown: 未知
   plantings:
+    print_label:
+      planted_date: 种植日期 %{date}
     badges:
       harvest_prediction: 预计距离收获的周数
       harvest_ready: 这次种植现在可以收获了
@@ -3047,6 +3082,7 @@ zh:
     card:
       planted_by_in_html: 由 %{owner} 种植在 %{garden} 中
     facts:
+      parent_seed: 种子包装袋
       day_progress: 第 %{age} 天，共 %{lifespan} 天
       done: 已完成
       failed: 失败
@@ -3150,6 +3186,7 @@ zh:
     progress:
       progress_0_not_planted_yet: 进度：0% - 尚未种植
     show:
+      labels: 标签
       cultivate: 翻耕土壤
       cultivate_prompt: 这是这块种植床最近的最后一次种植。您想近期翻耕土壤吗？
       in_garden_html: 种植地点：%{garden}
@@ -3637,6 +3674,30 @@ zh:
     winter: 冬天
     in_place: "%{place}的%{season}"
   seeds:
+    seed_details_link: 查看种子或补充更多详情
+    suggestions:
+      adds: 将添加到现有备注之后。
+      based_on_location: 根据所在地 %{location}
+      cropbot: CropBot
+      destroy:
+        dismissed: 已忽略建议。
+      dismiss: 忽略
+      hardiness: 耐寒性
+      heading: 从种子包装袋读取的建议
+      index:
+        empty: 没有待确认的建议。
+        intro:
+          other: CropBot 已读取您 %{count} 袋种子的包装照片。请对照各包装袋核实信息，并保存正确的内容。
+          one: CropBot 已读取您一袋种子的包装照片。请对照包装袋核实信息，并保存正确的内容。
+        title: 您的种子建议
+        your_seeds: 前往您的种子
+      note: 这些信息由 %{by} 从您的照片中读取，可能有误。请勾选与包装袋一致的内容。
+      replaces: '替换：%{value}'
+      save: 保存建议
+      show: 显示建议
+      unticked: 未勾选的建议将被忽略。您可以从种子页面重新显示这些建议。
+      update:
+        saved: 已保存到您的种子信息。
     ui:
       request_prompt_html: "%{sign_in}或%{sign_up}以申请种子。"
       month_abbreviations: [1月, 2月, 3月, 4月, 5月, 6月, 7月, 8月, 9月, 10月, 11月, 12月]

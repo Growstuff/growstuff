@@ -1,8 +1,32 @@
 ---
 de:
+  devise:
+    registrations:
+      label_preferences:
+        heading: Etiketten-Voreinstellungen
+        suggested_sizes: Vorgeschlagene Größen (Breite × Höhe)
+        custom: Benutzerdefinierte Größe
+        use_default: Keine Vorgabe (50 × 30 mm)
+        size: "%{width} × %{height} mm"
+        width: Breite (mm)
+        height: Höhe (mm)
+        hint: Wählen Sie eine vorgeschlagene Größe oder geben Sie eigene Maße von 12 bis 300 mm ein. Lassen Sie beide Felder leer, um 50 × 30 mm zu verwenden. Diese Voreinstellungen gelten für Garten- und Pflanzetiketten; Sie können die Größe vor dem Drucken ändern. Speichern Sie Ihr Profil, um diese Einstellung zu behalten.
+  notifications:
+    text:
+      seed_suggestions: "%{actors} hat Ihre Saatgutpackungen gelesen und hat Vorschläge für Sie"
   likes:
     description_html: '%{member} gefällt %{item}'
   shared:
+    print_label:
+      heading: Etikett drucken
+      width: Breite (mm)
+      height: Höhe (mm)
+      download: PDF herunterladen
+      preview_alt: Etikettenvorschau für %{name}
+      hint: Drucken Sie in Originalgröße (100 %) oder importieren Sie die PDF-Datei in die App Ihres Etikettendruckers.
+      error: Das Etikett konnte nicht erstellt werden. Bitte versuchen Sie es erneut.
+      size_error: Vergrößern Sie das Etikett, damit QR-Code und Text lesbar bleiben.
+      printed_date: Gedruckt am %{date}
     flash_messages:
       close: Schließen
     markdown_help:
@@ -29,6 +53,10 @@ de:
       post:
         view_post: Beitrag ansehen
   activerecord:
+    attributes:
+      member:
+        label_width_mm: Standard-Etikettenbreite (mm)
+        label_height_mm: Standard-Etikettenhöhe (mm)
     errors:
       messages:
         bed_position_incomplete: muss sowohl eine Spalte als auch eine Zeile oder keines von beiden haben
@@ -137,6 +165,8 @@ de:
         planting_weather: Temperatur- und Niederschlagsdiagramme für jede Pflanzung, basierend auf dem täglichen Wetter für den Gartenbereich.
         garden_stall: Eine Seite, auf der Mitglieder Freunden Ersatzsämlinge und -samen anbieten. Schalten Sie das Gerät ein, sobald alle Teile eingesetzt sind.
         planting_codes: Zeigt dem Pflanzeigentümer und den Mitarbeitern in seinem Garten Pflanzcodes an.
+        print_labels: Druckbare QR-Code-Etiketten für Gärten und Pflanzungen herunterladen, mit gespeicherten Größeneinstellungen.
+        open_products_facts_seed_corrections: Marke, Sorte und Gentechnikstatus mit einem Klick aus Open Products Facts übernehmen. Erst aktivieren, wenn bei Anmeldung und Registrierung die Zustimmung zu ODCL-1.0 eingeholt wird.
       index:
         disabled: Aus
         enabled: An
@@ -157,6 +187,8 @@ de:
         planting_weather: Pflanzwetter
         garden_stall: Gartenstand
         planting_codes: Pflanzcodes
+        print_labels: Etiketten drucken
+        open_products_facts_seed_corrections: Saatgutkorrekturen aus Open Products Facts
       update:
         disabled: "%{feature} ist jetzt ausgeschaltet."
         enabled: "%{feature} ist jetzt aktiviert."
@@ -321,6 +353,7 @@ de:
     add_photo: Foto hinzufügen
     add_seed_to_stash: Fügen Sie %{crop_name}-Samen zum Vorrat hinzu
     copy: Kopie
+    duplicate: Duplizieren
     delete: Löschen
     edit: Bearbeiten
     harvest: Ernte
@@ -3040,6 +3073,8 @@ de:
       perennial: perennis
       unknown: Unbekannt
   plantings:
+    print_label:
+      planted_date: Gepflanzt am %{date}
     badges:
       harvest_prediction: Voraussichtliche Wochen bis zur Ernte
       harvest_ready: Diese Pflanzung ist jetzt erntereif
@@ -3052,6 +3087,7 @@ de:
     card:
       planted_by_in_html: Gepflanzt von %{owner} in %{garden}
     facts:
+      parent_seed: Saatgutpackung
       day_progress: Tag %{age} von %{lifespan}
       done: Fertig
       failed: Fehlgeschlagen
@@ -3155,6 +3191,7 @@ de:
     progress:
       progress_0_not_planted_yet: 'Fortschritt: 0 % - noch nicht gepflanzt'
     show:
+      labels: Etiketten
       cultivate: Boden bearbeiten
       cultivate_prompt: Dies war die letzte kürzlich angelegte Pflanzung in diesem Beet. Möchten Sie den Boden bald bearbeiten?
       in_garden_html: in %{garden}
@@ -3642,6 +3679,30 @@ de:
     winter: Winter
     in_place: "%{season} in %{place}"
   seeds:
+    seed_details_link: Saatgut ansehen oder weitere Angaben ergänzen
+    suggestions:
+      adds: Wird an Ihre bisherigen Notizen angehängt.
+      based_on_location: auf Grundlage des Standorts %{location}
+      cropbot: CropBot
+      destroy:
+        dismissed: Vorschläge verworfen.
+      dismiss: Verwerfen
+      hardiness: Winterhärte
+      heading: Vorschläge von Ihrer Saatgutpackung
+      index:
+        empty: Es gibt keine ausstehenden Vorschläge.
+        intro:
+          one: CropBot hat die Fotos einer Ihrer Saatgutpackungen gelesen. Vergleichen Sie die Angaben mit der Packung und speichern Sie, was stimmt.
+          other: CropBot hat die Fotos von %{count} Ihrer Saatgutpackungen gelesen. Vergleichen Sie die Angaben mit der jeweiligen Packung und speichern Sie, was stimmt.
+        title: Vorschläge für Ihr Saatgut
+        your_seeds: Zu Ihrem Saatgut
+      note: Von %{by} aus Ihren Fotos gelesen. Dabei können Fehler passieren. Wählen Sie aus, was mit der Packung übereinstimmt.
+      replaces: 'Ersetzt: %{value}'
+      save: Vorschläge speichern
+      show: Vorschläge anzeigen
+      unticked: Nicht ausgewählte Vorschläge werden verworfen. Sie können sie auf der Saatgutseite erneut anzeigen.
+      update:
+        saved: In Ihren Saatgutangaben gespeichert.
     ui:
       request_prompt_html: "%{sign_in} oder %{sign_up}, um Samen anzufragen."
       month_abbreviations: [Jan, Feb, Mär, Apr, Mai, Jun, Jul, Aug, Sep, Okt, Nov, Dez]

@@ -1,8 +1,32 @@
 ---
 es:
+  devise:
+    registrations:
+      label_preferences:
+        heading: Valores predeterminados de etiquetas
+        suggested_sizes: Tamaños sugeridos (ancho × alto)
+        custom: Tamaño personalizado
+        use_default: Sin preferencia (50 × 30 mm)
+        size: "%{width} × %{height} mm"
+        width: Ancho (mm)
+        height: Alto (mm)
+        hint: Elige un tamaño sugerido o introduce dimensiones entre 12 y 300 mm. Deja ambos campos vacíos para usar 50 × 30 mm. Estos valores se aplican a las etiquetas de huertos y plantaciones; puedes cambiar el tamaño antes de imprimir. Guarda tu perfil para conservar esta preferencia.
+  notifications:
+    text:
+      seed_suggestions: "%{actors} ha leído tus paquetes de semillas y tiene sugerencias para ti"
   likes:
     description_html: 'A %{member} le gustó %{item}'
   shared:
+    print_label:
+      heading: Imprimir etiqueta
+      width: Ancho (mm)
+      height: Alto (mm)
+      download: Descargar PDF
+      preview_alt: Vista previa de la etiqueta de %{name}
+      hint: Imprime a tamaño real (100 %) o importa el PDF en la aplicación de tu impresora de etiquetas.
+      error: No se pudo generar la etiqueta. Inténtalo de nuevo.
+      size_error: Aumenta las dimensiones de la etiqueta para que el código QR y el texto sean legibles.
+      printed_date: Impreso el %{date}
     flash_messages:
       close: Cerrar
     markdown_help:
@@ -29,6 +53,10 @@ es:
       post:
         view_post: ver publicación
   activerecord:
+    attributes:
+      member:
+        label_width_mm: Ancho predeterminado de etiqueta (mm)
+        label_height_mm: Alto predeterminado de etiqueta (mm)
     errors:
       messages:
         bed_position_incomplete: debe tener una columna y una fila, o ninguna
@@ -137,6 +165,8 @@ es:
         planting_weather: Gráficos de temperatura y precipitaciones en cada plantación, a partir del clima diario para el área del jardín.
         garden_stall: Una página donde los miembros ofrecen plántulas y semillas de repuesto a sus amigos. Enciéndalo una vez que todas las piezas estén desplegadas.
         planting_codes: Muestra códigos de siembra al dueño de la plantación y colaboradores en su jardín.
+        print_labels: Descargar etiquetas imprimibles con códigos QR para huertos y plantaciones, con preferencias de tamaño guardadas.
+        open_products_facts_seed_corrections: Corregir marca, variedad y estado OGM con un clic desde Open Products Facts. No activar hasta que se solicite el consentimiento ODCL-1.0 al iniciar sesión y registrarse.
       index:
         disabled: Apagado
         enabled: En
@@ -157,6 +187,8 @@ es:
         planting_weather: Clima de siembra
         garden_stall: Puesto de jardín
         planting_codes: Códigos de plantación
+        print_labels: Imprimir etiquetas
+        open_products_facts_seed_corrections: Correcciones de semillas desde Open Products Facts
       update:
         disabled: "%{feature} ahora está apagado."
         enabled: "%{feature} ya está activado."
@@ -321,6 +353,7 @@ es:
     add_photo: Añadir foto
     add_seed_to_stash: Agrega semillas %{crop_name} al escondite
     copy: Copiar
+    duplicate: Duplicar
     delete: Borrar
     edit: Editar
     harvest: Cosecha
@@ -3039,6 +3072,8 @@ es:
       perennial: Perenne
       unknown: Desconocido
   plantings:
+    print_label:
+      planted_date: Plantado el %{date}
     badges:
       harvest_prediction: Semanas previstas hasta la cosecha
       harvest_ready: La plantación ya está lista para cosechar
@@ -3051,6 +3086,7 @@ es:
     card:
       planted_by_in_html: Plantado por %{owner} en %{garden}
     facts:
+      parent_seed: Paquete de semillas
       day_progress: día %{age} de %{lifespan}
       done: Hecho
       failed: Fallido
@@ -3154,6 +3190,7 @@ es:
     progress:
       progress_0_not_planted_yet: 'Progreso: 0% - aún no plantado'
     show:
+      labels: Etiquetas
       cultivate: Labrar la tierra
       cultivate_prompt: Esta fue la última plantación reciente en este bancal. ¿Desea labrar la tierra pronto?
       in_garden_html: en %{garden}
@@ -3641,6 +3678,30 @@ es:
     winter: Invierno
     in_place: "%{season} en %{place}"
   seeds:
+    seed_details_link: Ver las semillas o completar más detalles
+    suggestions:
+      adds: Se añadirá después de las notas existentes.
+      based_on_location: según la ubicación %{location}
+      cropbot: CropBot
+      destroy:
+        dismissed: Sugerencias descartadas.
+      dismiss: Descartar
+      hardiness: Resistencia al frío
+      heading: Sugerencias del paquete de semillas
+      index:
+        empty: No hay sugerencias pendientes.
+        intro:
+          one: CropBot ha leído las fotos de uno de tus paquetes de semillas. Compara los datos con el paquete y guarda los que sean correctos.
+          other: CropBot ha leído las fotos de %{count} de tus paquetes de semillas. Compara los datos con cada paquete y guarda los que sean correctos.
+        title: Sugerencias para tus semillas
+        your_seeds: Ir a tus semillas
+      note: "%{by} ha leído tus fotos y puede cometer errores. Marca lo que coincida con el paquete."
+      replaces: 'Sustituye: %{value}'
+      save: Guardar sugerencias
+      show: Mostrar sugerencias
+      unticked: Las sugerencias sin marcar se descartarán. Puedes recuperarlas desde la página de las semillas.
+      update:
+        saved: Guardado en tus semillas.
     ui:
       request_prompt_html: "%{sign_in} o %{sign_up} para solicitar semillas."
       month_abbreviations: [ene, feb, mar, abr, may, jun, jul, ago, sep, oct, nov, dic]
