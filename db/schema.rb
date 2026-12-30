@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -988,7 +988,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_000000) do
   end
 
   create_table "jobs", force: :cascade do |t|
-    t.jsonb "mentions"
     t.string "action"
     t.datetime "created_at", null: false
     t.bigint "crop_job_step_id"
@@ -1000,6 +999,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_000000) do
     t.bigint "jobbable_id"
     t.string "jobbable_type"
     t.integer "likes_count", default: 0
+    t.jsonb "mentions"
     t.string "name"
     t.bigint "owner_id"
     t.string "slug"
