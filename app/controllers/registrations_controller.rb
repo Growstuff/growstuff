@@ -24,14 +24,14 @@ class RegistrationsController < Devise::RegistrationsController
 
   # we need this subclassed method so that Devise doesn't force people to
   # change their password every time they want to edit their settings.
-  # we also check that they give their current password to change their password.
+  # we also check that they give their current password to change their password or email.
   # Code copied from
   # https://github.com/plataformatec/devise/wiki/How-To:-Allow-users-to-edit-their-account-without-providing-a-password
 
   def update
     @member = Member.find(current_member.id)
 
-    if needs_password?(@member, params)
+    if needs_password?
       successfully_updated = @member.update_with_password(devise_parameter_sanitizer.sanitize(:account_update))
     else
       # remove the virtual current_password attribute
@@ -83,6 +83,18 @@ class RegistrationsController < Devise::RegistrationsController
 
   private
 
+  def needs_password?
+    params[:member][:password].present? || params[:member][:password_confirmation].present? || changing_email?
+  end
+
+  # Whoever has the email can reset the password, so changing it takes the password too. Someone who has only ever
+  # signed in through another site has none to give.
+  def changing_email?
+    return false unless @member.password_to_change_email? && params[:member].key?(:email)
+
+    !@member.email.casecmp?(Member.normalize_value_for(:email, params[:member][:email]).to_s)
+  end
+
   def account_deletion_confirmed?
     AccountDeletionConfirmation.fresh_for(current_member, session[AccountDeletionConfirmation::SESSION_KEY]).exists?
   end
@@ -118,10 +130,4 @@ class RegistrationsController < Devise::RegistrationsController
       render :new
     end
   end
-end
-
-# check if we need the current password to update fields
-def needs_password?(_member, params)
-  params[:member][:password].present? ||
-    params[:member][:password_confirmation].present?
 end

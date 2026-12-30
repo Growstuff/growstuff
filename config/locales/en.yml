@@ -2265,6 +2265,7 @@ en:
     delete: Delete
     save: Save
     reconfirm_email: If you change your email address you will have to reconfirm.
+    email_password_help: Only needed if you're changing your email address.
     show_email: Show email publicly on your profile page.
     notification_email: Receive emails about private messages, comments, mentions and new followers.
     planting_reminders: Receive regular reminders to track your planting and harvesting.

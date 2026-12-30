@@ -151,6 +151,10 @@ class Member < ApplicationRecord
     settings.fetch('password_set') { email.present? || !username_step? }
   end
 
+  def password_to_change_email?
+    email.present? && usable_password?
+  end
+
   def remember_password_set
     self.settings = settings.merge('password_set' => true)
   end

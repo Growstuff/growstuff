@@ -10,6 +10,13 @@
       = f.email_field :email, class: 'form-control'
       %span.form-text= t('devise_views.reconfirm_email')
 
+  - if resource.password_to_change_email?
+    .row.mb-3
+      = f.label :current_password, t('devise_views.current_password'), class: 'col-form-label col-md-2', for: 'email_current_password'
+      .col-md-8
+        = f.password_field :current_password, id: 'email_current_password', autocomplete: 'current-password', class: 'form-control'
+        %span.form-text= t('devise_views.email_password_help')
+
   .row.mb-3
     .offset-md-2.col-md-8.checkbox
       %label
