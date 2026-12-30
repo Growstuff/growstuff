@@ -89,6 +89,8 @@ class NotificationGroup
 
   # Everything in the group that has not been read.
   def mark_as_read
+    return if read?
+
     recipient.notifications.unread.joins(:event).where(*self.class.key_conditions(latest.event)).mark_as_read
   end
 end
