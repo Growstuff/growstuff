@@ -82,16 +82,18 @@ export default function PrivateMessages({box: initialBox, conversations: given, 
 
   // Resolves to the reason it was not sent, or nothing.
   async function send(body) {
+    const conversationId = thread.id;
     try {
-      const {ok, data} = await postJson('/messages.json', {conversation_id: thread.id, body});
+      const {ok, data} = await postJson('/messages.json', {conversation_id: conversationId, body});
       if (!ok || !data) return (data && data.errors && data.errors[0]) || labels.error;
 
-      setThread((current) => ({...current, messages: [...current.messages, data]}));
+      setThread((current) => (current?.id === conversationId
+        ? {...current, messages: [...current.messages, data]} : current));
       setConversations((list) => {
-        const latest = list.find((item) => item.id === thread.id);
+        const latest = list.find((item) => item.id === conversationId);
         if (!latest) return list;
         const snippet = new DOMParser().parseFromString(data.body_html, 'text/html').body.textContent.trim();
-        return [{...latest, snippet, when: data.when, at: data.at}, ...list.filter((item) => item.id !== thread.id)];
+        return [{...latest, snippet, when: data.when, at: data.at}, ...list.filter((item) => item.id !== conversationId)];
       });
       return null;
     } catch (failure) {

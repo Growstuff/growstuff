@@ -96,6 +96,36 @@ describe('PrivateMessages', () => {
     expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({conversation_id: 2, body: 'Thanks'});
   });
 
+  it('does not show a reply in a different thread opened while sending', async () => {
+    let finishReply;
+    const fetch = vi.fn().mockImplementation((url) => (url === '/messages.json'
+      ? new Promise((resolve) => { finishReply = resolve; })
+      : Promise.resolve({ok: true, json: async () => thread(1)})));
+    vi.stubGlobal('fetch', fetch);
+    island({thread: thread(2)});
+    await userEvent.type(screen.getByLabelText('Your reply'), 'Thanks');
+    await userEvent.click(screen.getByRole('button', {name: 'Send'}));
+    await userEvent.click(screen.getByRole('link', {name: /Subject 1/}));
+    await screen.findByText('Hello there');
+    finishReply({ok: true, json: async () => ({id: 12, body_html: '<p>Thanks</p>', when: 'just now', at: '2026-12-09T02:00:00Z'})});
+
+    await screen.findByText('Thanks');
+    expect(screen.queryByText('Thanks', {selector: 'p'})).not.toBeInTheDocument();
+  });
+
+  it('does not reopen a thread closed while sending', async () => {
+    let finishReply;
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(() => new Promise((resolve) => { finishReply = resolve; })));
+    island({thread: thread(2)});
+    await userEvent.type(screen.getByLabelText('Your reply'), 'Thanks');
+    await userEvent.click(screen.getByRole('button', {name: 'Send'}));
+    await userEvent.click(screen.getByRole('button', {name: 'Back'}));
+    finishReply({ok: true, json: async () => ({id: 12, body_html: '<p>Thanks</p>', when: 'just now', at: '2026-12-09T02:00:00Z'})});
+
+    await screen.findByText('Thanks');
+    expect(screen.getByText('Choose one')).toBeInTheDocument();
+  });
+
   it('shows why a reply was not sent', async () => {
     stubFetch({errors: ['Body is too long']}, false, 422);
     island({thread: thread(2)});
