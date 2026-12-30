@@ -12,6 +12,8 @@
     - else
       %h1= t('.not_connected_heading')
       %p= t('.not_connected_help')
-    %button.btn{type: 'button', onclick: 'window.close()'}= t('.close_window')
-    :javascript
-      window.close();
+    %button#close.btn{type: 'button'}= t('.close_window')
+    = javascript_tag do
+      :plain
+        document.getElementById('close').addEventListener('click', () => window.close());
+        window.close();

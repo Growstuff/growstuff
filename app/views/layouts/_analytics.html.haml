@@ -1,0 +1,5 @@
+= javascript_include_tag 'https://static.getclicky.com/js'
+= javascript_tag "try{ clicky.init(#{Integer(site_id)}); }catch(e){}"
+%noscript
+  %p
+    %img{ alt: 'Clicky', width: 1, height: 1, src: "https://in.getclicky.com/#{Integer(site_id)}ns.gif" }

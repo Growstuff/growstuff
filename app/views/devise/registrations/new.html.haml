@@ -17,4 +17,4 @@
     = f.submit t('devise_views.sign_up'), class: 'btn w-100 btn-success'
 
     = flash[:recaptcha_error]
-    = recaptcha_tags
+    = recaptcha_tags nonce: content_security_policy_nonce

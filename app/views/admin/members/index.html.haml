@@ -28,7 +28,7 @@
         %thead
           %tr
             %th{scope: "col"}
-              %input#select_all_members{type: "checkbox", onclick: "document.querySelectorAll('.member-select-checkbox').forEach(cb => cb.checked = this.checked);"}
+              %input#select_all_members{type: "checkbox", data: { select_all: '.member-select-checkbox' }}
             %th{scope: "col"} #
             %th{scope: "col"} Login Name
             %th{scope: "col"} Email

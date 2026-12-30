@@ -2,31 +2,28 @@
 
 # Be sure to restart your server when you modify this file.
 
-# Define an application-wide content security policy
-# For further information see the following documentation
-# https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy
+# See https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy
+Rails.application.configure do
+  config.content_security_policy do |policy|
+    policy.default_src :self, :https
+    policy.base_uri :self
+    policy.object_src :none
+    policy.frame_ancestors :self
+    # Some photos are kept with an http address.
+    policy.img_src :self, :https, :http, :data, :blob
+    policy.font_src :self, :https, :data
+    policy.style_src :self, :https, :unsafe_inline
+    policy.worker_src :self, :blob
+    # Only scripts with the page's nonce run, and what those load, such as reCAPTCHA and the analytics. Browsers that
+    # know strict-dynamic ignore the other two, which are for those that don't.
+    policy.script_src :strict_dynamic, :self, :https
+  end
 
-# Rails.application.config.content_security_policy do |policy|
-#   policy.default_src :self, :https
-#   policy.font_src    :self, :https, :data
-#   policy.img_src     :self, :https, :data
-#   policy.object_src  :none
-#   policy.script_src  :self, :https
-#   policy.style_src   :self, :https
-#   # If you are using webpack-dev-server then specify webpack-dev-server host
-#   policy.connect_src :self, :https, "http://localhost:3035", "ws://localhost:3035" if Rails.env.development?
+  config.content_security_policy_nonce_generator = ->(_request) { SecureRandom.base64(16) }
+  config.content_security_policy_nonce_directives = %w(script-src)
+  # javascript_include_tag and javascript_tag add the nonce themselves.
+  config.content_security_policy_nonce_auto = true
 
-#   # Specify URI for violation reports
-#   # policy.report_uri "/csp-violation-report-endpoint"
-# end
-
-# If you are using UJS then enable automatic nonce generation
-# Rails.application.config.content_security_policy_nonce_generator = -> request { SecureRandom.base64(16) }
-
-# Set the nonce only to specific directives
-# Rails.application.config.content_security_policy_nonce_directives = %w(script-src)
-
-# Report CSP violations to a specified URI
-# For further information see the following documentation:
-# https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy-Report-Only
-# Rails.application.config.content_security_policy_report_only = true
+  # Query Diet and the error page's console put scripts of their own in the page.
+  config.content_security_policy_report_only = Rails.env.development?
+end

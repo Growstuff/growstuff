@@ -68,7 +68,6 @@ Rails.application.configure do
     config.hosts << ".preview.app.github.dev"
     config.hosts << ".app.github.dev"
   end
-  config.analytics_code = ''
 
   config.action_controller.action_on_unpermitted_parameters = :raise
 
