@@ -327,7 +327,7 @@ GEM
     jsonapi-renderer (0.2.2)
     jsonapi-serializable (0.3.1)
       jsonapi-renderer (~> 0.2.0)
-    jwt (3.3.0)
+    jwt (3.6.0)
       base64
     kramdown (2.6.1)
       rexml (>= 3.4.4)
