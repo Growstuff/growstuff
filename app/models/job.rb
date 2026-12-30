@@ -138,9 +138,7 @@ class Job < ApplicationRecord
     mentions.each do |reference|
       type = reference['type']
       target = (type.constantize.find_by(id: reference['id']) if (JOBBABLE_TYPES + ['Garden']).include?(type))
-      if target.nil? || (target.respond_to?(:owner_id) && target.owner_id != owner_id)
-        errors.add(:mentions, :invalid)
-      end
+      errors.add(:mentions, :invalid) unless target_available_to_owner?(target)
     end
   end
 
@@ -158,16 +156,18 @@ class Job < ApplicationRecord
     return unless JOBBABLE_TYPES.include?(jobbable_type)
     return errors.add(:jobbable, :required) if jobbable.nil?
 
-    if jobbable.is_a?(Planting)
-      return if jobbable.owner_id == owner_id ||
-                jobbable.garden&.owner_id == owner_id ||
-                jobbable.garden&.garden_collaborators&.exists?(member_id: owner_id)
-    elsif jobbable.respond_to?(:owner_id) && jobbable.owner_id == owner_id
-      return
-    elsif !jobbable.respond_to?(:owner_id)
-      return
-    end
+    return if target_available_to_owner?(jobbable)
 
     errors.add(:jobbable, :invalid)
+  end
+
+  def target_available_to_owner?(target)
+    return false if target.nil?
+    return true unless target.respond_to?(:owner_id)
+    return true if target.owner_id == owner_id
+    return false unless target.is_a?(Planting)
+
+    target.garden&.owner_id == owner_id ||
+      target.garden&.garden_collaborators&.exists?(member_id: owner_id)
   end
 end

@@ -188,6 +188,69 @@ RSpec.describe Job do
     end
   end
 
+  describe '#mentions' do
+    subject(:job) { build(:job, owner:, mentions: [{ 'type' => target.class.name, 'id' => target.id }]) }
+
+    let(:owner) { create(:member) }
+    let(:target) { create(:planting, owner:) }
+
+    it 'saves a mention of an owned planting' do
+      expect(job.save).to be true
+    end
+
+    context 'with a planting in a collaborated garden' do
+      let(:garden) { create(:garden) }
+      let(:target) { create(:planting, garden:, owner: garden.owner) }
+
+      before { create(:garden_collaborator, garden:, member: owner) }
+
+      it 'saves a mention of the shared planting' do
+        expect(job.save).to be true
+      end
+
+      it 'allows editing a job mentioning the shared planting' do
+        job.save!
+        expect(job.reload.update(name: 'Updated task')).to be true
+      end
+    end
+
+    context 'with a collaborator planting in an owned garden' do
+      let(:garden) { create(:garden, owner:) }
+      let(:collaborator) { create(:member) }
+      let(:target) { create(:planting, garden:, owner: collaborator) }
+
+      before { create(:garden_collaborator, garden:, member: collaborator) }
+
+      it 'saves a mention of the shared planting' do
+        expect(job.save).to be true
+      end
+    end
+
+    context 'with an unrelated planting' do
+      let(:target) { create(:planting) }
+
+      it { is_expected.not_to be_valid }
+    end
+
+    context 'with another member\'s seeds' do
+      let(:target) { create(:seed) }
+
+      it { is_expected.not_to be_valid }
+    end
+
+    context 'with a crop' do
+      let(:target) { create(:crop) }
+
+      it { is_expected.to be_valid }
+    end
+
+    context 'with a missing planting' do
+      before { target.destroy! }
+
+      it { is_expected.not_to be_valid }
+    end
+  end
+
   describe '#planting_id=' do
     subject(:job) { build(:job, jobbable:) }
 
