@@ -85,6 +85,7 @@ zh:
         same_owner_required: 收获必须与种植相同，或者是该花园的合作者
         too_many_plants: 布局上的植物最多可以有 %{limit} 个植物
         cannot_be_stall_owner: 不能是摊位的主人
+        circular_crop_hierarchy: '会形成循环的作物层级关系：%{path}'
         not_in_future: 不可能在未来
         not_confirmed_in_area: 勾选您位于 %{place} 中。
         outside_area: 这个摊位只适合%{place}附近的人。

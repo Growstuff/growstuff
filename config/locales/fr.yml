@@ -85,6 +85,7 @@ fr:
         same_owner_required: de récolte doit être le même que la plantation, ou un collaborateur sur ce jardin
         too_many_plants: une plantation peut avoir au plus des plantes %{limit} sur la mise en page
         cannot_be_stall_owner: ne peut pas être propriétaire du stand
+        circular_crop_hierarchy: 'créerait une hiérarchie circulaire de cultures : %{path}'
         not_in_future: ça ne peut pas être dans le futur
         not_confirmed_in_area: Cochez que vous êtes dans %{place}.
         outside_area: Ce stand est réservé aux personnes proches de %{place}.
