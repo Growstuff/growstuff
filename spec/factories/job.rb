@@ -13,7 +13,8 @@ FactoryBot.define do
     trait :garden do
       description { "Apply compost from winter" }
       due_date { 3.months.from_now }
-      garden
+      owner
+      garden { association :garden, owner: }
     end
 
     # Done before the time a job was crossed off was recorded: only its due date says when.
