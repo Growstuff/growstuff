@@ -147,7 +147,8 @@ class Job < ApplicationRecord
   def mentions_are_available
     return if mentions.nil?
 
-    mentions.each do |reference|
+    # Existing links may disappear after they were saved; they must not prevent editing the job.
+    (mentions - Array(mentions_in_database)).each do |reference|
       type = reference['type']
       target = (type.constantize.find_by(id: reference['id']) if (JOBBABLE_TYPES + ['Garden']).include?(type))
       errors.add(:mentions, :invalid) unless target_available_to_owner?(target)

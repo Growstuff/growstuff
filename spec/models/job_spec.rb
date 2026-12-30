@@ -249,6 +249,42 @@ RSpec.describe Job do
 
       it { is_expected.not_to be_valid }
     end
+
+    shared_examples 'an editable job after a mentioned target is deleted' do
+      before do
+        job.save!
+        target.destroy!
+        job.reload
+      end
+
+      it 'allows renaming the job' do
+        expect(job.update(name: 'Updated task')).to be true
+      end
+
+      it 'allows finishing the job' do
+        expect(job.update(finished: true)).to be true
+      end
+
+      it 'allows adding an available mention alongside the deleted reference' do
+        crop = create(:crop)
+        expect(job.update(mentions: job.mentions + [{ 'type' => 'Crop', 'id' => crop.id }])).to be true
+      end
+
+      it 'rejects a new unavailable mention' do
+        unrelated = create(:planting)
+        expect(job.update(mentions: job.mentions + [{ 'type' => 'Planting', 'id' => unrelated.id }])).to be false
+      end
+    end
+
+    context 'when a saved planting mention is deleted' do
+      it_behaves_like 'an editable job after a mentioned target is deleted'
+    end
+
+    context 'when a saved seed mention is deleted' do
+      let(:target) { create(:seed, owner:) }
+
+      it_behaves_like 'an editable job after a mentioned target is deleted'
+    end
   end
 
   describe '#planting_id=' do
