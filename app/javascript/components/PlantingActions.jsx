@@ -113,7 +113,7 @@ export default function PlantingActions({
         <RecordHarvestModal planting={planting} iconUrl={harvestIconUrl} onClose={close} onSaved={saved} />
       )}
       {kind === 'seeds' && (
-        <SaveSeedsModal planting={planting} iconUrl={seedIconUrl} onClose={close} onSaved={saved} />
+        <SaveSeedsModal planting={planting} iconUrl={seedIconUrl} flashOnReload onClose={close} onSaved={saved} />
       )}
       {kind === 'finish' && (
         <MarkFinishedModal planting={planting} iconUrl={finishIconUrl} onClose={close} onSaved={saved} />

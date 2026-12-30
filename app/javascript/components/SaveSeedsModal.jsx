@@ -31,7 +31,7 @@ const LOOKUP_FIELDS = [...PACKET_FIELDS, 'quantity'];
 //
 // Without a planting, give it a crop instead, and where the seeds came from as
 // source (a key of SOURCES, or the value it stands for; saved unless said). The form comes from /seeds/new.json?crop_id=.
-export default function SaveSeedsModal({planting, crop: chosenCrop, iconUrl, lead = [], source: knownSource, scannedSeed, showBarcodeScanner = true, onBack, onClose, onSaved}) {
+export default function SaveSeedsModal({planting, crop: chosenCrop, iconUrl, lead = [], source: knownSource, scannedSeed, showBarcodeScanner = true, flashOnReload = false, onBack, onClose, onSaved}) {
   const crop = chosenCrop || planting.crop;
   const [form, setForm] = useState(null); // {crop, parent_planting_id, saved_at, tradable_to_values, location, settings_url}
   const [values, setValues] = useState(null);
@@ -112,7 +112,7 @@ export default function SaveSeedsModal({planting, crop: chosenCrop, iconUrl, lea
     setSaving(true);
     setErrors([]);
     try {
-      const {ok, status, data} = await postJson('/seeds.json', {
+      const {ok, status, data} = await postJson(flashOnReload ? '/seeds.json?show_seed_flash=1' : '/seeds.json', {
         seed: {crop_id: crop.id, parent_planting_id: form.parent_planting_id, saved_at: form.saved_at,
           quantity: values.quantity, variety: values.variety, tradable_to: values.tradable_to, description: values.description, source: values.source,
           ...Object.fromEntries(PACKET_FIELDS.filter((field) => values[field] != null).map((field) => [field, values[field]])),

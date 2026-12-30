@@ -245,9 +245,9 @@ export default function PlantingFlow({action, plantings: all, crop: knownCrop, o
           </div>
         </Modal>
       )}
-      {crop && <Dialog crop={crop} source={action === 'seeds' ? source : undefined} scannedSeed={scannedSeed} showBarcodeScanner={false} lead={lead} onBack={action === 'harvest' && plantings.length === 0 ? undefined : backFromCrop} onClose={onClose} onSaved={() => window.location.reload()} />}
+      {crop && <Dialog crop={crop} source={action === 'seeds' ? source : undefined} scannedSeed={scannedSeed} showBarcodeScanner={false} flashOnReload={action === 'seeds'} lead={lead} onBack={action === 'harvest' && plantings.length === 0 ? undefined : backFromCrop} onClose={onClose} onSaved={() => window.location.reload()} />}
       {planting && (
-        <Dialog planting={planting} lead={lead} onBack={() => setPlanting(null)} onClose={onClose} onSaved={() => window.location.reload()} />
+        <Dialog planting={planting} flashOnReload={action === 'seeds'} lead={lead} onBack={() => setPlanting(null)} onClose={onClose} onSaved={() => window.location.reload()} />
       )}
     </>
   );

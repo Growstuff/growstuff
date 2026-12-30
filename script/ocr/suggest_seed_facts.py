@@ -16,6 +16,7 @@ command of the same name, with its own sign-in. packet_readers says how to add a
 
     script/ocr/suggest_seed_facts.py --limit 5
     script/ocr/suggest_seed_facts.py --seed 1234 1235
+    script/ocr/suggest_seed_facts.py --member alice
     script/ocr/suggest_seed_facts.py --limit 5 --reader claude --model sonnet
     GROWSTUFF_API_TOKEN=... script/ocr/suggest_seed_facts.py --limit 5 --upload
 
@@ -67,18 +68,28 @@ def get_seeds(url, token):
     ]
 
 
+def member_id(base_url, token, slug):
+    query = urllib.parse.urlencode({"filter[slug]": slug})
+    members = packets.get_json(f"{base_url}/api/v1/members?{query}", token)["data"]
+    if not members:
+        sys.exit(f"There is no member called {slug}.")
+    return members[0]["id"]
+
+
 def seeds_to_read(base_url, token, args):
-    """The seeds asked for, or all those waiting. The whole list is fetched first, as those
-    suggested for partway through would drop off it and shift the pages not yet asked for."""
+    """The seeds asked for, or all those waiting, of one member or of everyone. The whole list
+    is fetched first, as those suggested for partway through would drop off it and shift the
+    pages not yet asked for."""
     if args.seed:
         urls = [f"{base_url}/api/v1/seeds/{number}?include=crop" for number in args.seed]
         return [seed for url in urls for seed in get_seeds(url, token)][: args.limit]
+    filters = {"filter[needs_suggestions]": "true"}
+    if args.member:
+        filters["filter[owner_id]"] = member_id(base_url, token, args.member)
     found = []
     size = min(args.limit or packets.PAGE_SIZE, packets.PAGE_SIZE)
     for page in range(1, 10_000):
-        query = urllib.parse.urlencode(
-            {"filter[needs_suggestions]": "true", "include": "crop", "page[size]": size, "page[number]": page}
-        )
+        query = urllib.parse.urlencode(filters | {"include": "crop", "page[size]": size, "page[number]": page})
         more = get_seeds(f"{base_url}/api/v1/seeds?{query}", token)
         found += more
         if len(more) < size or (args.limit and len(found) >= args.limit):
@@ -156,7 +167,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--base-url", default=os.environ.get("GROWSTUFF_URL", packets.DEFAULT_URL))
     parser.add_argument("--limit", "-n", type=int, help="read only the first N packets (the oldest)")
-    parser.add_argument("--seed", nargs="+", type=int, metavar="ID", help="read these seeds' packets, even if read before")
+    which = parser.add_mutually_exclusive_group()
+    which.add_argument("--seed", nargs="+", type=int, metavar="ID", help="read these seeds' packets, even if read before")
+    which.add_argument("--member", metavar="NAME", help="read only this member's packets: the name in their profile's address")
     parser.add_argument("--upload", action="store_true", help="save the suggestions, and tell the seeds' owners")
     parser.add_argument("--reader", choices=READERS, default="copilot", help="what reads the packets (default copilot)")
     parser.add_argument("--model", help="the reader's model: copilot has gpt-4.1 (default) and others, claude has haiku (default), sonnet and opus")
