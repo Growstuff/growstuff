@@ -212,13 +212,13 @@ class PhotosController < ApplicationController
 
   #
   # Flickr retrieval
+  # Only among the member's own photos: someone else may have added the same one, and theirs stays theirs.
   def find_or_create_photo_from_flickr_photo
-    photo = Photo.find_or_initialize_by(
+    photo = current_member.photos.find_or_initialize_by(
       source_id: photo_params[:source_id],
       source:    'flickr'
     )
     photo.update(photo_params)
-    photo.owner_id = current_member.id
     photo.set_flickr_metadata!
     photo
   end
