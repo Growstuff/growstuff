@@ -128,6 +128,25 @@ describe JobsController, '#create' do
     end
   end
 
+  context 'with a planting variety mentioned in the job' do
+    let(:crop) { create(:crop, name: 'tomato') }
+    let(:variety) { create(:alternate_name, crop:, name: 'Roma') }
+    let(:planting) { create(:planting, owner: member, crop:, alternate_name: variety) }
+    let(:row) { Capybara.string(response.body).find('.notepad-job') }
+
+    before do
+      post jobs_path, params: { job: { name: 'Stake', mentions: [{ type: 'Planting', id: planting.id }] } }, headers:
+    end
+
+    it 'shows the variety on the saved chip' do
+      expect(row).to have_css('.notepad-chip', text: planting.display_name)
+    end
+
+    it 'uses the variety in the inline editor' do
+      expect(JSON.parse(row['data-mentions']).first['label']).to eq planting.display_name
+    end
+  end
+
   context 'without a name' do
     before { post jobs_path, params: { job: { name: '' } }, headers: }
 

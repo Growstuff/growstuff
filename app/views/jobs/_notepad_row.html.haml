@@ -1,6 +1,6 @@
 -# With readonly there is nothing to change: no tick box, no dragging, no editing.
 - readonly = local_assigns[:readonly]
-.notepad-job{ class: ('done' if job.finished), draggable: (readonly ? nil : 'true'), data: (readonly ? {} : { url: job_path(job), id: job.id, due_date: job.due_date.to_s, mentions: job.mention_targets.map { |target| { jobbable_type: target.class.name, jobbable_id: target.id, label: target.is_a?(Planting) ? target.crop_name : target.is_a?(Seed) ? target.crop.name : target.name } }.to_json }) }
+.notepad-job{ class: ('done' if job.finished), draggable: (readonly ? nil : 'true'), data: (readonly ? {} : { url: job_path(job), id: job.id, due_date: job.due_date.to_s, mentions: job.mention_targets.map { |target| { jobbable_type: target.class.name, jobbable_id: target.id, label: target.is_a?(Planting) ? target.display_name : target.is_a?(Seed) ? target.crop.name : target.name } }.to_json }) }
   - unless readonly
     - label = t(job.finished ? 'jobs.pad.uncross' : 'jobs.pad.cross_off', job: job.name)
     = button_to '', job_path(job), method: :patch, params: { job: { finished: job.finished ? 0 : 1 } },
@@ -21,7 +21,7 @@
   - when Planting
     = link_to planting_path(job.jobbable), class: 'notepad-chip' do
       %span.kind= t('jobs.pad.planting')
-      = job.jobbable.crop_name
+      = job.jobbable.display_name
       - if job.garden.blank? && job.jobbable.garden
         %span.in= t('jobs.pad.in_garden', garden: job.jobbable.garden.name)
   - when Seed
@@ -36,7 +36,7 @@
     - job.mention_targets.each do |target|
       = link_to polymorphic_path(target), class: 'notepad-chip' do
         %span.kind= t("jobs.pad.#{target.is_a?(Seed) ? 'seeds' : target.class.name.downcase}")
-        = target.is_a?(Planting) ? target.crop_name : target.is_a?(Seed) ? target.crop.name : target.name
+        = target.is_a?(Planting) ? target.display_name : target.is_a?(Seed) ? target.crop.name : target.name
   - date_label = job_date_label(job)
   - PhotoAssociation::LABELS['Job'].index_with { |moment| job.photo_at(moment) }.compact.each do |moment, photo|
     = link_to photo_path(photo), class: 'notepad-photo', title: t("jobs.pad.photo_of_#{moment}", title: photo.title) do

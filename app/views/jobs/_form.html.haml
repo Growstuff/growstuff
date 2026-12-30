@@ -37,7 +37,7 @@
 
         .col-md-4
           = f.collection_radio_buttons(:planting_id, Planting.active.where(garden_id: @job.owner.accessible_gardens).recent,
-            :id, :crop_name,
+            :id, :display_name,
             label: t('.planting_label'))
           = link_to t('.add_planting'), new_planting_path
 
