@@ -98,7 +98,7 @@ class Growstuff::OauthSignupAction
   end
 
   def login_name_free?(name)
-    Member.where('lower(login_name) = ?', name.downcase).none? && Member::RESERVED_LOGIN_NAMES.exclude?(name.downcase)
+    Member.with_discarded.where('lower(login_name) = ?', name.downcase).none? && Member::RESERVED_LOGIN_NAMES.exclude?(name.downcase)
   end
 
   def determine_name(auth)

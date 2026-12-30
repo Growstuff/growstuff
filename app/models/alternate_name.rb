@@ -5,7 +5,7 @@ class AlternateName < ApplicationRecord
   self.ignored_columns += %w(normalised_name)
 
   belongs_to :crop
-  belongs_to :creator, class_name: 'Member', inverse_of: :created_alternate_names
+  belongs_to :creator, -> { with_discarded }, class_name: 'Member', inverse_of: :created_alternate_names
   validates :name, presence: true
   validates :crop, presence: true
   validates :language, presence: true

@@ -9,6 +9,8 @@ class DayUpdate < ApplicationRecord
 
   belongs_to :owner, class_name: 'Member', inverse_of: :day_updates
 
+  default_scope { where(owner_id: Member.select(:id)) } # Only of those who still have an account
+
   validates :day, presence: true, comparison: { less_than_or_equal_to: -> { Time.zone.today } }
 
   def self.key(owner_id, day)

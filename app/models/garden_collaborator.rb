@@ -4,6 +4,8 @@ class GardenCollaborator < ApplicationRecord
   belongs_to :member
   belongs_to :garden
 
+  default_scope { where(member_id: Member.select(:id)) } # Only those who still have an account
+
   validates :member_id, uniqueness: { scope: :garden }
   validate :not_garden_owner
 

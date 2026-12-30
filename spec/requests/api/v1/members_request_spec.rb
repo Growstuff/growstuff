@@ -45,6 +45,20 @@ RSpec.describe 'Members' do
     it { expect(subject['data']).to include(member_encoded_as_json_api) }
   end
 
+  context 'when their account is deleted' do
+    before { member.discard }
+
+    it 'leaves them out of the list' do
+      get('/api/v1/members', headers:)
+      expect(subject['data']).to be_empty
+    end
+
+    it 'does not find them' do
+      get("/api/v1/members/#{member.id}", headers:)
+      expect(response).to have_http_status :not_found
+    end
+  end
+
   describe '#show' do
     before { get "/api/v1/members/#{member.id}", params: {}, headers: }
 

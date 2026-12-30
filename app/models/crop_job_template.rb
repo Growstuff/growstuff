@@ -6,7 +6,7 @@
 # templates loaded from the seed files have none.
 class CropJobTemplate < ApplicationRecord
   belongs_to :crop
-  belongs_to :creator, class_name: 'Member', optional: true, inverse_of: :created_crop_job_templates
+  belongs_to :creator, -> { with_discarded }, class_name: 'Member', optional: true, inverse_of: :created_crop_job_templates
   has_many :steps, -> { order(:position, :id) }, class_name: 'CropJobStep', dependent: :destroy, inverse_of: :crop_job_template
 
   # Which months a season is depends on the gardener's hemisphere, so it is

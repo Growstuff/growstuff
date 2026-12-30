@@ -9,7 +9,7 @@ class Observation < ApplicationRecord
   PROBLEM_KINDS = %w(disease_observed wilting).freeze
 
   belongs_to :planting
-  belongs_to :author, class_name: 'Member'
+  belongs_to :author, -> { with_discarded }, class_name: 'Member', inverse_of: :observations
 
   # No kind is "other".
   enum :kind, KINDS.index_with(&:itself), validate: { allow_nil: true }

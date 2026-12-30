@@ -4,7 +4,7 @@
 # their trash. Each member has their own, so deleting one is not deleting it for the others.
 class ConversationParticipant < ApplicationRecord
   belongs_to :conversation, inverse_of: :participants
-  belongs_to :member
+  belongs_to :member, -> { with_discarded }, inverse_of: :conversation_participants
 
   UNREAD = 'conversation_participants.last_read_at IS NULL OR ' \
            'conversation_participants.last_read_at < conversations.last_message_at'

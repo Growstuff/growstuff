@@ -575,4 +575,22 @@ describe Member do
       expect { member.destroy }.to change(DayUpdate, :count).by(-1)
     end
   end
+
+  context 'when the account is deleted' do
+    let(:member) { create(:member) }
+
+    before { member.discard }
+
+    it 'is left out' do
+      expect(described_class.all).to be_empty
+    end
+
+    it 'is there when asked for' do
+      expect(described_class.with_discarded).to eq [member]
+    end
+
+    it 'keeps its username' do
+      expect(build(:member, login_name: member.login_name)).not_to be_valid
+    end
+  end
 end

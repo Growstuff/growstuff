@@ -4,7 +4,7 @@
 # only one friend can have a packet at a time.
 class Claim < ApplicationRecord
   belongs_to :stall_seed
-  belongs_to :member
+  belongs_to :member, -> { with_discarded }, inverse_of: :claims
 
   # Ticked by a friend whose profile doesn't say where they are: "I'm in
   # Wellington". Taken on trust.

@@ -9,31 +9,31 @@ module Admin
 
     def index
       @status = params[:status] == 'deactivated' ? 'deactivated' : 'active'
-      @members = @status == 'deactivated' ? Member.discarded : Member.kept
+      @members = @status == 'deactivated' ? Member.with_discarded.discarded : Member.kept
       @members = @members.includes(:roles).order(created_at: :desc)
       @members = @members.where("login_name ILIKE ? OR email ILIKE ?", "%#{search_term}%", "%#{search_term}%") if search_term.present?
       @members = @members.paginate(page: params[:page])
     end
 
     def edit
-      @member = Member.find_by!(slug: params[:slug])
+      @member = Member.with_discarded.find_by!(slug: params[:slug])
     end
 
     def update
-      @member = Member.find_by!(slug: params[:slug])
+      @member = Member.with_discarded.find_by!(slug: params[:slug])
       @member.update(roles: Role.where(id: params.require(:member).require(:role_ids)))
 
       respond_with @member, location: admin_members_path
     end
 
     def destroy
-      @member = Member.find_by!(slug: params[:slug])
+      @member = Member.with_discarded.find_by!(slug: params[:slug])
       @member.discard
       redirect_to admin_members_path(status: params[:status])
     end
 
     def restore
-      @member = Member.find_by!(slug: params[:slug])
+      @member = Member.with_discarded.find_by!(slug: params[:slug])
       @member.undiscard
       redirect_to admin_members_path(status: 'deactivated')
     end

@@ -57,4 +57,27 @@ describe Follow do
       expect(@member2.followers).not_to include(@member1)
     end
   end
+
+  context "when either member's account is deleted" do
+    let(:follower) { create(:member) }
+    let(:followed) { create(:member) }
+
+    before { described_class.create!(follower:, followed:) }
+
+    it "goes with the follower" do
+      follower.discard
+      expect(described_class.all).to be_empty
+    end
+
+    it "goes with the member followed" do
+      followed.discard
+      expect(described_class.all).to be_empty
+    end
+
+    it "comes back if the account does" do
+      followed.discard
+      followed.undiscard
+      expect(follower.followed).to eq [followed]
+    end
+  end
 end

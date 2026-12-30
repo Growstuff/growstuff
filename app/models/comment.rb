@@ -3,7 +3,7 @@
 class Comment < ApplicationRecord
   include AnimalTaggable
 
-  belongs_to :author, class_name: 'Member', inverse_of: :comments
+  belongs_to :author, -> { with_discarded }, class_name: 'Member', inverse_of: :comments
   # What can be commented on. Observations, jobs and days have no page of their own: see the redirects in routes.
   COMMENTABLE_TYPES = %w(Post Photo Planting Harvest Seed Observation Job DayUpdate).freeze
 
