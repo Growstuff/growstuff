@@ -1,4 +1,4 @@
-import {render, screen, waitFor} from '@testing-library/react';
+import {act, render, screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
@@ -73,6 +73,20 @@ describe('PrivateMessages', () => {
     await userEvent.click(screen.getByRole('link', {name: /Subject 1/}));
     await screen.findByText('Hello there');
     expect(window.location.pathname).toBe('/conversations/1');
+  });
+
+  it('ignores an earlier selection that finishes after a later one', async () => {
+    const responses = {};
+    vi.stubGlobal('fetch', vi.fn().mockImplementation((url) => new Promise((resolve) => { responses[url] = resolve; })));
+    island();
+    await userEvent.click(screen.getByRole('link', {name: /Subject 1/}));
+    await userEvent.click(screen.getByRole('link', {name: /Subject 2/}));
+    responses['/conversations/2']({ok: true, json: async () => thread(2)});
+    await screen.findByText('Hello there');
+    await act(async () => { responses['/conversations/1']({ok: true, json: async () => thread(1)}); });
+
+    expect(window.location.pathname).toBe('/conversations/2');
+    expect(screen.getByLabelText('Your reply')).toBeInTheDocument();
   });
 
   it('clears the unread mark once it is open', async () => {
