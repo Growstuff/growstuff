@@ -46,4 +46,4 @@
       \==================================================
     / Placed at the end of the document so the pages load faster
     = javascript_include_tag "application"
-    != Rails.application.config.analytics_code
+    = render 'layouts/analytics', site_id: Rails.configuration.x.clicky_site_id if Rails.configuration.x.clicky_site_id.present?

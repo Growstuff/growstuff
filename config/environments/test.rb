@@ -60,7 +60,6 @@ Rails.application.configure do
 
   Rails.application.configure do
     config.host = 'test.example.com'
-    config.analytics_code = ''
     config.currency = 'AUD'
   end
 end
