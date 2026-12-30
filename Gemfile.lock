@@ -246,7 +246,7 @@ GEM
       csv (>= 3.0.0)
     globalid (1.5.0)
       activesupport (>= 6.1)
-    graphiti (1.13.5)
+    graphiti (1.13.6)
       activesupport (>= 5.2)
       concurrent-ruby (>= 1.2, < 2.0)
       dry-types (>= 0.15.0, < 2.0)
