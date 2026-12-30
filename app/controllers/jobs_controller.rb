@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
 class JobsController < DataController
+  # A job can be repeated weekly for a year.
+  MAX_REPEATS = 52
+  MAX_REPEAT_WEEKS = 52
+
   def index
     @show_all = params[:all] == '1'
     @owner = Member.find_by!(slug: params[:member_slug]) if params[:member_slug].present?
@@ -133,8 +137,8 @@ class JobsController < DataController
   # "Repeat how many times, every how many weeks" on the form: copies of the job
   # on later days.
   def repeat
-    weeks = params[:repeat_weeks].to_i.weeks
-    params[:repeat_times].to_i.times do |i|
+    weeks = params[:repeat_weeks].to_i.clamp(0, MAX_REPEAT_WEEKS).weeks
+    params[:repeat_times].to_i.clamp(0, MAX_REPEATS).times do |i|
       @job.dup.tap { |copy| copy.due_date = @job.due_date + ((i + 1) * weeks) }.save
     end
   end

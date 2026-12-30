@@ -51,10 +51,10 @@
         .row
           .col-md-6
             = label_tag :repeat_times, t('.repeat_times_label')
-            = number_field_tag :repeat_times, nil, class: 'form-control'
+            = number_field_tag :repeat_times, nil, min: 1, max: JobsController::MAX_REPEATS, class: 'form-control'
           .col-md-6
             = label_tag :repeat_weeks, t('.repeat_weeks_label')
-            = number_field_tag :repeat_weeks, nil, class: 'form-control'
+            = number_field_tag :repeat_weeks, nil, min: 1, max: JobsController::MAX_REPEAT_WEEKS, class: 'form-control'
 
     .card-footer
       .text-end= f.submit t('.save')
