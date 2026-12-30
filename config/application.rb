@@ -29,6 +29,9 @@ module Growstuff
 
     I18n.config.enforce_available_locales = true
 
+    # Growstuff has no uploads, so Active Storage's addresses for them, which don't ask anyone to sign in, aren't needed.
+    config.active_storage.draw_routes = false
+
     # Set Time.zone default to the specified zone and make Active Record auto-convert to this zone.
     # Run "rake -D time" for a list of tasks for finding time zone names. Default is UTC.
     config.time_zone = 'UTC'
