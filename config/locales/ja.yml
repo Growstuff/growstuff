@@ -1633,6 +1633,26 @@ ja:
       sign_up: 無料で参加
     added_to_stash: "%{crop} 個のシードを隠し場所に追加しました。"
     dashboard:
+      activity:
+        counts:
+          harvest:
+            one: "収穫%{count}件"
+            other: "収穫%{count}件"
+          photo:
+            one: "写真%{count}枚"
+            other: "写真%{count}枚"
+          planting:
+            one: "植え付け%{count}件"
+            other: "植え付け%{count}件"
+          seed:
+            one: "種の袋%{count}個"
+            other: "種の袋%{count}個"
+          update:
+            one: "更新%{count}件"
+            other: "更新%{count}件"
+        empty: 過去30日間、フォローしている人や近くの人の活動はありません。
+        see_all: 「友人と隣人」ですべて見る
+        title: 友人と隣人の活動
       add_bed: "+ベッド"
       add_seeds: "+ 種子"
       all_gardens: すべての庭園
@@ -1663,9 +1683,6 @@ ja:
       first_plant: 最初の植物を植えましょう。所要時間は 1 分ほどです。
       first_year: あなたの最初の年
       following: 続く
-      friends: 私の友人と隣人
-      friends_empty: 何人かの庭師をフォローして、何を育てているか見てみましょう。
-      friends_note: 最初にフォローしている人、次に近くの人
       garden_title_html: "<strong>%{name}の</strong>の庭"
       get_started: 始めましょう
       growing_now: 今成長中
@@ -1711,7 +1728,6 @@ ja:
         ago: "%{time}前"
         today: 今日
         yesterday: 昨日
-      see_all: すべて見る
       see_all_plantings:
         one: あなたの植栽を見てください
         other: "%{count} 件の植栽をすべて見る"

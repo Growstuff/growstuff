@@ -1726,6 +1726,26 @@ en:
       sign_in_mastodon: Sign in with Mastodon
       sign_up: Join free
     dashboard:
+      activity:
+        counts:
+          harvest:
+            one: "%{count} harvest"
+            other: "%{count} harvests"
+          photo:
+            one: "%{count} photo"
+            other: "%{count} photos"
+          planting:
+            one: "%{count} planting"
+            other: "%{count} plantings"
+          seed:
+            one: "%{count} seed packet"
+            other: "%{count} seed packets"
+          update:
+            one: "%{count} update"
+            other: "%{count} updates"
+        empty: Nobody you follow or near you has been active in the last 30 days.
+        see_all: See everything on Friends & neighbours
+        title: Activity by your friends and neighbours
       add_bed: "+ bed"
       add_seeds: "+ seeds"
       all_gardens: All gardens
@@ -1756,9 +1776,6 @@ en:
       first_plant: Let's get your first plant in. Pick a crop from the suggestions, or log what is already in your garden. It takes about a minute.
       first_year: Your first year
       following: following
-      friends: My friends & neighbours
-      friends_empty: Follow some gardeners to see what they are growing.
-      friends_note: People you follow first, then people near you
       garden_title_html: "<strong>%{name}'s</strong> garden"
       get_started: Get started
       growing_now: Growing now
@@ -1804,7 +1821,6 @@ en:
         ago: "%{time} ago"
         today: today
         yesterday: yesterday
-      see_all: see all
       see_all_plantings:
         one: See your planting
         other: See all %{count} plantings

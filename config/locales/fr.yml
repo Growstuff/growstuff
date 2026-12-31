@@ -1495,6 +1495,26 @@ fr:
       sign_in_mastodon: Se connecter avec Mastodon
       sign_up: S'inscrire gratuitement
     dashboard:
+      activity:
+        counts:
+          harvest:
+            one: "%{count} récolte"
+            other: "%{count} récoltes"
+          photo:
+            one: "%{count} photo"
+            other: "%{count} photos"
+          planting:
+            one: "%{count} plantation"
+            other: "%{count} plantations"
+          seed:
+            one: "%{count} sachet de graines"
+            other: "%{count} sachets de graines"
+          update:
+            one: "%{count} nouveauté"
+            other: "%{count} nouveautés"
+        empty: Aucune activité ces 30 derniers jours chez les personnes que vous suivez ou près de chez vous.
+        see_all: Tout voir dans Amis et voisins
+        title: Activité de vos amis et voisins
       add_bed: Base
       add_seeds: SEMENCES
       all_gardens: Tous les jardins
@@ -1527,9 +1547,6 @@ fr:
       first_plant: Faisons entrer votre première plante. Cela prend environ une minute.
       first_year: " de remise la première année"
       following: suivre
-      friends: Mes amis et voisins
-      friends_empty: Suivez quelques jardiniers pour voir ce qu'ils cultivent.
-      friends_note: Les gens que vous suivez en premier, puis les gens près de chez vous
       garden_title_html: "<strong>Le jardin de</strong> %{name}"
       get_started: Pour commencer
       growing_now: Grandir maintenant
@@ -1571,7 +1588,6 @@ fr:
         ago: Il y a %{time}
         today: aujourd'hui
         yesterday: hier
-      see_all: tous les formulaires
       see_all_plantings:
         one: Voir votre plantation
         other: Voir toutes les plantations %{count}
