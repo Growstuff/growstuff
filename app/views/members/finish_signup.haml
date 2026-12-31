@@ -19,7 +19,7 @@
         = f.email_field :email, label: t('members.finish_signup.email_optional'),
                                 help: t('members.finish_signup.email_missing_help')
       - else
-        = f.email_field :email, help: t('members.finish_signup.email_help')
+        = f.email_field :email, disabled: true, help: t('members.finish_signup.email_help')
 
       - unless current_member.tos_agreement
         .finish-signup-terms

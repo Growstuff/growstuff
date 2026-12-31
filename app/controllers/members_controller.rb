@@ -99,8 +99,8 @@ class MembersController < ApplicationController
 
   def member_params
     permitted = params.require(:member).permit(:login_name, :tos_agreement, :email, :send_harvest_reminder)
-    # Once signed up, an email is changed in the settings, which ask for the password.
-    @member.tos_agreement? && @member.email.present? ? permitted.except(:email) : permitted
+    # An email they already have is changed in the settings, which ask for the password.
+    @member.email.present? ? permitted.except(:email) : permitted
   end
 
   def member_json_fields

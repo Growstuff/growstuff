@@ -61,6 +61,20 @@ describe 'Finishing sign up' do
     end
   end
 
+  describe 'PATCH with an email, when they have one but have not agreed to the terms' do
+    let(:member) { create(:member, tos_agreement: nil) }
+
+    before { patch finish_signup_path(member), params: { member: { tos_agreement: '1', email: 'new@example.com' } } }
+
+    it 'leaves the email they have' do
+      expect(member.reload.unconfirmed_email).to be_nil
+    end
+
+    it 'records terms acceptance' do
+      expect(member.reload).to be_tos_agreement
+    end
+  end
+
   describe 'PATCH without an email' do
     before { patch finish_signup_path(member), params: }
 
