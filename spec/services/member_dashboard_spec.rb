@@ -127,13 +127,4 @@ describe MemberDashboard do
       expect(dashboard.planted_this_time_last_year).to eq []
     end
   end
-
-  describe '#activity' do
-    it 'shows people they follow, marked as followed' do
-      friend = create(:member)
-      create(:planting, owner: friend, garden: friend.gardens.first)
-      member.followed << friend
-      expect(dashboard.activity.map(&:following)).to eq [true]
-    end
-  end
 end

@@ -132,13 +132,6 @@ class MemberDashboard
       .joins(:crop).group('crops.name').order(Arel.sql('COUNT(*) DESC'), 'crops.name').limit(limit).count.keys
   end
 
-  # People they follow first, then people nearby.
-  def activity(limit = 6)
-    @activity ||= (RecentActivity.events(followed_ids, following: true) + RecentActivity.events(nearby_ids, following: false))
-      .uniq { |event| [event.member, event.verb, event.subject] }
-      .first(limit)
-  end
-
   # The most planted and harvested crops this month and the next two, by
   # gardeners in the same band of latitude, in any year.
   def at_latitude(months: 3)
@@ -236,6 +229,11 @@ class MemberDashboard
     end
   end
 
+  # The people they follow, and those near them, who have been active lately.
+  def active_neighbours
+    ActiveNeighbours.new(member).people
+  end
+
   def dismissed_count
     dismissed_crop_ids.size
   end
@@ -326,13 +324,6 @@ class MemberDashboard
 
   def followed_ids
     @followed_ids ||= member.followed.pluck(:id)
-  end
-
-  def nearby_ids
-    return [] unless located?
-
-    @nearby_ids ||= Member.located.near([member.latitude, member.longitude], NEARBY_KM, units: :km)
-      .where.not(id: member.id).reorder(nil).limit(40).pluck(:id) - followed_ids
   end
 
   # The gardens, other than nurseries, within NEARBY_KM of the member.
