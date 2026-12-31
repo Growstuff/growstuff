@@ -1,6 +1,6 @@
 - content_for :title, t('.title')
 
 %p
-  = t('.added_by_html', creator_link: link_to(@alternate_name.creator, @alternate_name.creator), time_ago: distance_of_time_in_words(@alternate_name.created_at, Time.zone.now))
+  = t('.added_by_html', creator_link: member_link(@alternate_name.creator), time_ago: distance_of_time_in_words(@alternate_name.created_at, Time.zone.now))
 
 = render 'form'

@@ -60,7 +60,7 @@ class LegacyNotificationMover
   end
 
   def move(rows)
-    @members = Member.where(id: rows.flat_map { |row| row.values_at('sender_id', 'recipient_id') }).pluck(:id).to_set
+    @members = Member.with_discarded.where(id: rows.flat_map { |row| row.values_at('sender_id', 'recipient_id') }).pluck(:id).to_set
     @topics = load_topics(rows)
     @comments = load_comments(rows)
     rows.each { |row| move_one(row) }

@@ -88,7 +88,7 @@
             %td= t('.time_ago', time: time_ago_in_words(crop.updated_at))
             %td
               - person = @approval_status == 'pending' ? crop.requester : crop.creator
-              = person.present? ? link_to(person, person) : t('.not_applicable')
+              = person.present? ? member_link(person) : t('.not_applicable')
 
   = page_entries_info @crops
   = will_paginate @crops

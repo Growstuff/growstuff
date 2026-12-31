@@ -17,8 +17,8 @@ class Crop < ApplicationRecord
 
   ##
   ## Relationships
-  belongs_to :creator, class_name: 'Member', optional: true, inverse_of: :created_crops
-  belongs_to :requester, class_name: 'Member', optional: true, inverse_of: :requested_crops
+  belongs_to :creator, -> { with_discarded }, class_name: 'Member', optional: true, inverse_of: :created_crops
+  belongs_to :requester, -> { with_discarded }, class_name: 'Member', optional: true, inverse_of: :requested_crops
   belongs_to :parent, class_name: 'Crop', optional: true, inverse_of: :varieties
   belongs_to :ecocrop_record, class_name: 'EcocropData', foreign_key: :ecocrop_data_id, optional: true, inverse_of: :crops
   has_many :scientific_names, dependent: :delete_all
