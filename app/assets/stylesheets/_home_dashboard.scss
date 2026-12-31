@@ -176,8 +176,10 @@ $dash-line: rgba(65, 63, 59, 0.15);
 .home-tile-wrap { flex: 1 1 200px; display: flex; }
 
 .home-tile {
-  display: block;
+  display: flex;
   flex: 1 1 200px;
+  flex-direction: column;
+  justify-content: center;
   width: 100%;
   min-height: 56px;
   padding: 16px 10px;
@@ -527,6 +529,9 @@ $dash-line: rgba(65, 63, 59, 0.15);
 .home-action-bar-spacer { height: calc(70px + env(safe-area-inset-bottom, 0px)); }
 
 .home-welcome-actions .home-quick-action { display: inline-block; }
+
+// A link whose dialog is on its way
+[data-record-dialog][aria-busy="true"] { cursor: progress; opacity: 0.7; }
 
 // Which planting you mean, in the harvest and save seeds dialogs: a tile for
 // each, big ones for a few plantings and small ones for many
