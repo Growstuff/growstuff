@@ -589,8 +589,36 @@ describe Member do
       expect(described_class.with_discarded).to eq [member]
     end
 
-    it 'keeps its username' do
-      expect(build(:member, login_name: member.login_name)).not_to be_valid
+    context 'when a signup reuses its username' do
+      subject(:signup) { build(:member, login_name: member.login_name) }
+
+      it 'rejects the save without a database exception' do
+        expect(signup.save).to be false
+      end
+
+      it 'reports that the username is taken' do
+        signup.valid?
+
+        expect(signup.errors.of_kind?(:login_name, :taken)).to be true
+      end
+
+      context 'with different capitalization' do
+        subject(:signup) { build(:member, login_name: member.login_name.upcase) }
+
+        it 'reports that the username is taken' do
+          signup.valid?
+
+          expect(signup.errors.of_kind?(:login_name, :taken)).to be true
+        end
+      end
+    end
+
+    context 'when another member reuses its username' do
+      let(:other_member) { create(:member) }
+
+      it 'rejects the rename' do
+        expect(other_member.update(login_name: member.login_name)).to be false
+      end
     end
   end
 end
