@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class SeedsController < DataController
+  skip_load_and_authorize_resource only: %i(import_product_photo product_photos barcode_match)
   GROUPINGS = %w(crop source year use_by heirloom gardener).freeze
   PER_PAGE = 30 # piles of packets on a page of the web page, seeds in the data formats
   NO_USE_BY = 'no use-by date'
@@ -74,20 +75,46 @@ class SeedsController < DataController
   end
 
   def new
-    @seed = Seed.new
-    @seed.source = 'my own seed saving'
+    @seed = Seed.new(new_seed_attributes)
+    @seed.source ||= 'my own seed saving'
 
     if params[:planting_slug]
       @planting = Planting.find_by(slug: params[:planting_slug])
     else
-      @crop = Crop.find_or_initialize_by(id: params[:crop_id])
+      @crop = @seed.crop || Crop.find_or_initialize_by(id: params[:crop_id])
     end
-    return render json: SeedFormSerializer.new(@planting, member: current_member, crop: @crop) if request.format.json? && (@planting || @crop&.persisted?)
+    if request.format.json? && (@planting || @crop&.persisted?)
+      return render json: SeedFormSerializer.new(@planting, member: current_member, crop: @crop)
+    end
 
     respond_with(@seed)
   end
 
   def edit; end
+
+  def barcode_match
+    authorize! :create, Seed
+    fields = %w(quantity variety brand batch_number organic gmo heirloom hardiness row_spacing how_to_sow
+                germination_days_min germination_days_max days_until_maturity_min days_until_maturity_max)
+    details = {}
+    if params[:barcode].to_s.match?(/\A\d{12,13}\z/)
+      matches = Seed.where(barcode: params[:barcode])
+      # With no crop chosen yet, use the newest matching packet's crop rather
+      # than mixing facts from packets registered against different crops.
+      crop_id = params[:crop_id].presence || matches.order(created_at: :desc, id: :desc).pick(:crop_id)
+      matches = matches.where(crop_id: crop_id) if crop_id
+      matches.order(created_at: :desc, id: :desc).limit(3).each do |packet|
+        details['crop'] ||= { id: packet.crop_id, name: packet.crop.name } unless params[:crop_id].present?
+        fields.each do |field|
+          value = packet.public_send(field).presence
+          value = nil if %w(gmo organic heirloom hardiness).include?(field) && value == 'unknown'
+          details[field] ||= value if value
+        end
+        details['sow_months'] ||= packet.sow_months.presence if packet.owner_id == current_member.id
+      end
+    end
+    render json: {seed: details}
+  end
 
   def create
     @seed = Seed.new(seed_params)
@@ -115,12 +142,47 @@ class SeedsController < DataController
     respond_with(@seed, location: seed_path(@seed, anchor: seed_section_anchor))
   end
 
+  def import_product_photo
+    seed = Seed.friendly.find(params[:slug])
+    authorize! :update, seed
+    authorize! :create, Photo
+
+    photo = OpenProductsFactsPhoto.new(seed).import!(side: params[:side] || 'front', image_id: params[:image_id])
+    render json: { photo: { id: photo.id, url: photo_path(photo) } }, status: :created
+  rescue OpenProductsFactsPhoto::Unavailable
+    render json: { error: t('seeds.ui.product_lookup_photo_error') }, status: :unprocessable_content
+  end
+
+  def product_photos
+    seed = Seed.friendly.find(params[:slug])
+    authorize! :update, seed
+    authorize! :create, Photo
+
+    render json: { photos: OpenProductsFactsPhoto.new(seed).available_photos }
+  rescue OpenProductsFactsPhoto::Unavailable
+    render json: { error: t('seeds.ui.product_lookup_photo_error') }, status: :unprocessable_content
+  end
+
   def destroy
     @seed.destroy
     respond_with(@seed)
   end
 
   private
+
+  # Copy growing details, not the old packet's identity, stock, dates, sharing
+  # choices or relationships. The normal create action assigns the new owner.
+  def new_seed_attributes
+    return {} if params[:copy_from].blank?
+
+    template = Seed.find(params[:copy_from])
+    authorize! :read, template
+    template.attributes.slice(
+      'crop_id', 'description', 'variety', 'source', 'organic', 'gmo', 'heirloom', 'hardiness',
+      'days_until_maturity_min', 'days_until_maturity_max', 'row_spacing',
+      'sow_months', 'how_to_sow', 'germination_days_min', 'germination_days_max'
+    )
+  end
 
   def ask_about_descendants?(previous_crop)
     request.format.html? && SeedCropChange.new(@seed, previous_crop).any?
@@ -248,11 +310,14 @@ class SeedsController < DataController
     seeds.order(Arel.sql("members.latitude IS NULL, #{distance} ASC, seeds.created_at DESC"))
   end
 
-  # Used by the React garden cards, which stay on the page and say the seeds
-  # were saved (with a link to them). No flash: nothing redirects, so it would
-  # turn up on whichever page is loaded next.
+  # Dialogs that reload after saving request a flash for the next page.
+  # Other JSON clients stay on the page and show their own confirmation.
   def render_created_json
     if @seed.persisted?
+      if params[:show_seed_flash] == '1'
+        flash[:notice] = helpers.safe_join([t('seeds.added_to_stash', crop: @seed.crop),
+                                             helpers.link_to(t('seeds.seed_details_link'), seed_path(@seed))], ' ')
+      end
       render json: { seed: { id: @seed.id, url: seed_path(@seed) } }, status: :created
     else
       render json: { errors: @seed.errors }, status: :unprocessable_content
@@ -268,7 +333,7 @@ class SeedsController < DataController
       :crop_id, :description, :quantity, :plant_before, :plant_before_year,
       :parent_planting_id, :saved_at,
       :days_until_maturity_min, :days_until_maturity_max,
-      :variety, :batch_number, :row_spacing, :how_to_sow, :germination_days_min, :germination_days_max,
+      :variety, :batch_number, :brand, :barcode, :row_spacing, :how_to_sow, :germination_days_min, :germination_days_max,
       :organic, :gmo, :hardiness, :source,
       :heirloom, :tradable_to, :slug,
       :finished, :finished_at, sow_months: []

@@ -87,7 +87,8 @@ module Api
 
       def member_from_api_token
         authenticate_with_http_token do |token, _options|
-          Authentication.find_by(token:, provider: 'api')&.member
+          member = Authentication.find_by(token: token, provider: 'api')&.member
+          member unless member&.banned?
         end
       end
 

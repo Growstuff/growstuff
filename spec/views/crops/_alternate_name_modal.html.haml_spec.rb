@@ -48,7 +48,7 @@ describe 'crops/_alternate_name_modal' do
   end
 
   context 'when alternate name is persisted' do
-    let(:alternate_name) { create(:alternate_name, crop: crop, name: 'Spud', language: 'EN') }
+    let(:alternate_name) { create(:alternate_name, crop: crop, name: 'Spud', language: 'EN').reload }
 
     before do
       render partial: 'crops/alternate_name_modal', locals: { crop:, alternate_name: }
@@ -59,7 +59,7 @@ describe 'crops/_alternate_name_modal' do
     end
 
     it 'preserves the selected language' do
-      expect(rendered).to have_css('select#alternate_name_language option[value="EN"][selected]')
+      expect(rendered).to have_css('select#alternate_name_language option[value="en"][selected]')
     end
 
     it 'renders the localized close button label' do

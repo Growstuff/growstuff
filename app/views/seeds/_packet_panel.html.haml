@@ -2,7 +2,7 @@
 -# large enough to read, and our attempt to read it as text, kept behind a button
 -# because it is a program's guess and the photos are the evidence. Nothing is
 -# drawn for a seed with neither.
-- sides = PhotoAssociation::LABELS['Seed'].index_with { |side| seed.packet_photo(side) }.compact
+- sides = seed.packet_photos
 - texts = seed.packet_texts
 - if sides.any? || texts.any?
   - photos_id = "seed-packet-photos-#{seed.id}"
@@ -23,10 +23,7 @@
       .tab-content.seed-packet-photos
         - sides.each_with_index do |(side, photo), index|
           .tab-pane.fade{ id: "#{photos_id}-#{side}", class: ('show active' if index.zero?), role: 'tabpanel' }
-            = link_to photo_path(photo), title: t("seeds.packet.label_#{side}") do
-              = image_tag photo.source == 'flickr' ? photo.fullsize_url : photo.thumbnail_url,
-                          alt: t("seeds.packet.label_#{side}"), class: 'img-fluid',
-                          data: { large: photo_large_url(photo) }
+            = render 'seeds/packet_photo', photo:, side:
     -# Said plainly as an attempt: it is read by a program, and where the print is
     -# decorative or the photo poor it reads nonsense beside the real details.
     - if texts.any?

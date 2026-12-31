@@ -1,8 +1,32 @@
 ---
 de:
+  devise:
+    registrations:
+      label_preferences:
+        heading: Etiketten-Voreinstellungen
+        suggested_sizes: Vorgeschlagene Größen (Breite × Höhe)
+        custom: Benutzerdefinierte Größe
+        use_default: Keine Vorgabe (50 × 30 mm)
+        size: "%{width} × %{height} mm"
+        width: Breite (mm)
+        height: Höhe (mm)
+        hint: Wählen Sie eine vorgeschlagene Größe oder geben Sie eigene Maße von 12 bis 300 mm ein. Lassen Sie beide Felder leer, um 50 × 30 mm zu verwenden. Diese Voreinstellungen gelten für Garten- und Pflanzetiketten; Sie können die Größe vor dem Drucken ändern. Speichern Sie Ihr Profil, um diese Einstellung zu behalten.
+  notifications:
+    text:
+      seed_suggestions: "%{actors} hat Ihre Saatgutpackungen gelesen und hat Vorschläge für Sie"
   likes:
     description_html: '%{member} gefällt %{item}'
   shared:
+    print_label:
+      heading: Etikett drucken
+      width: Breite (mm)
+      height: Höhe (mm)
+      download: PDF herunterladen
+      preview_alt: Etikettenvorschau für %{name}
+      hint: Drucken Sie in Originalgröße (100 %) oder importieren Sie die PDF-Datei in die App Ihres Etikettendruckers.
+      error: Das Etikett konnte nicht erstellt werden. Bitte versuchen Sie es erneut.
+      size_error: Vergrößern Sie das Etikett, damit QR-Code und Text lesbar bleiben.
+      printed_date: Gedruckt am %{date}
     flash_messages:
       close: Schließen
     markdown_help:
@@ -29,6 +53,10 @@ de:
       post:
         view_post: Beitrag ansehen
   activerecord:
+    attributes:
+      member:
+        label_width_mm: Standard-Etikettenbreite (mm)
+        label_height_mm: Standard-Etikettenhöhe (mm)
     errors:
       messages:
         bed_position_incomplete: muss sowohl eine Spalte als auch eine Zeile oder keines von beiden haben
@@ -57,6 +85,7 @@ de:
         same_owner_required: Der Erntevorgang muss mit dem Pflanzen identisch sein, oder ein Mitarbeiter in diesem Garten
         too_many_plants: Eine Bepflanzung kann maximal %{limit} Pflanzen auf dem Layout haben
         cannot_be_stall_owner: kann nicht der Besitzer des Standes sein
+        circular_crop_hierarchy: 'würde eine zyklische Pflanzenhierarchie erzeugen: %{path}'
         not_in_future: kann nicht in der Zukunft liegen
         not_confirmed_in_area: Kreuzen Sie an, dass Sie sich in %{place} befinden.
         outside_area: Dieser Stand ist nur für Leute in der Nähe von %{place}.
@@ -137,6 +166,8 @@ de:
         planting_weather: Temperatur- und Niederschlagsdiagramme für jede Pflanzung, basierend auf dem täglichen Wetter für den Gartenbereich.
         garden_stall: Eine Seite, auf der Mitglieder Freunden Ersatzsämlinge und -samen anbieten. Schalten Sie das Gerät ein, sobald alle Teile eingesetzt sind.
         planting_codes: Zeigt dem Pflanzeigentümer und den Mitarbeitern in seinem Garten Pflanzcodes an.
+        print_labels: Druckbare QR-Code-Etiketten für Gärten und Pflanzungen herunterladen, mit gespeicherten Größeneinstellungen.
+        open_products_facts_seed_corrections: Marke, Sorte und Gentechnikstatus mit einem Klick aus Open Products Facts übernehmen. Erst aktivieren, wenn bei Anmeldung und Registrierung die Zustimmung zu ODCL-1.0 eingeholt wird.
       index:
         disabled: Aus
         enabled: An
@@ -157,6 +188,8 @@ de:
         planting_weather: Pflanzwetter
         garden_stall: Gartenstand
         planting_codes: Pflanzcodes
+        print_labels: Etiketten drucken
+        open_products_facts_seed_corrections: Saatgutkorrekturen aus Open Products Facts
       update:
         disabled: "%{feature} ist jetzt ausgeschaltet."
         enabled: "%{feature} ist jetzt aktiviert."
@@ -321,6 +354,7 @@ de:
     add_photo: Foto hinzufügen
     add_seed_to_stash: Fügen Sie %{crop_name}-Samen zum Vorrat hinzu
     copy: Kopie
+    duplicate: Duplizieren
     delete: Löschen
     edit: Bearbeiten
     harvest: Ernte
@@ -3040,6 +3074,8 @@ de:
       perennial: perennis
       unknown: Unbekannt
   plantings:
+    print_label:
+      planted_date: Gepflanzt am %{date}
     badges:
       harvest_prediction: Voraussichtliche Wochen bis zur Ernte
       harvest_ready: Diese Pflanzung ist jetzt erntereif
@@ -3052,6 +3088,7 @@ de:
     card:
       planted_by_in_html: Gepflanzt von %{owner} in %{garden}
     facts:
+      parent_seed: Saatgutpackung
       day_progress: Tag %{age} von %{lifespan}
       done: Fertig
       failed: Fehlgeschlagen
@@ -3155,6 +3192,7 @@ de:
     progress:
       progress_0_not_planted_yet: 'Fortschritt: 0 % - noch nicht gepflanzt'
     show:
+      labels: Etiketten
       cultivate: Boden bearbeiten
       cultivate_prompt: Dies war die letzte kürzlich angelegte Pflanzung in diesem Beet. Möchten Sie den Boden bald bearbeiten?
       in_garden_html: in %{garden}
@@ -3642,6 +3680,30 @@ de:
     winter: Winter
     in_place: "%{season} in %{place}"
   seeds:
+    seed_details_link: Saatgut ansehen oder weitere Angaben ergänzen
+    suggestions:
+      adds: Wird an Ihre bisherigen Notizen angehängt.
+      based_on_location: auf Grundlage des Standorts %{location}
+      cropbot: CropBot
+      destroy:
+        dismissed: Vorschläge verworfen.
+      dismiss: Verwerfen
+      hardiness: Winterhärte
+      heading: Vorschläge von Ihrer Saatgutpackung
+      index:
+        empty: Es gibt keine ausstehenden Vorschläge.
+        intro:
+          one: CropBot hat die Fotos einer Ihrer Saatgutpackungen gelesen. Vergleichen Sie die Angaben mit der Packung und speichern Sie, was stimmt.
+          other: CropBot hat die Fotos von %{count} Ihrer Saatgutpackungen gelesen. Vergleichen Sie die Angaben mit der jeweiligen Packung und speichern Sie, was stimmt.
+        title: Vorschläge für Ihr Saatgut
+        your_seeds: Zu Ihrem Saatgut
+      note: Von %{by} aus Ihren Fotos gelesen. Dabei können Fehler passieren. Wählen Sie aus, was mit der Packung übereinstimmt.
+      replaces: 'Ersetzt: %{value}'
+      save: Vorschläge speichern
+      show: Vorschläge anzeigen
+      unticked: Nicht ausgewählte Vorschläge werden verworfen. Sie können sie auf der Saatgutseite erneut anzeigen.
+      update:
+        saved: In Ihren Saatgutangaben gespeichert.
     ui:
       request_prompt_html: "%{sign_in} oder %{sign_up}, um Samen anzufragen."
       month_abbreviations: [Jan, Feb, Mär, Apr, Mai, Jun, Jul, Aug, Sep, Okt, Nov, Dez]
@@ -3667,6 +3729,45 @@ de:
       trade_label: Tauschangebot
       variety: Sorte
       batch_number: Chargennummer
+      brand: Marke
+      barcode: Strichcode
+      product_lookup_heading: Open Products Facts
+      product_attribution_summary: OpenProductFacts-Lizenzen
+      product_lookup_image: Produktfoto
+      product_lookup_rear_image: Rückseite des Produkts
+      product_lookup_available_in: Erhältlich in
+      product_lookup_labels: Kennzeichnungen
+      product_lookup_correct_gmo: Saatgut als gentechnikfrei markieren
+      product_lookup_correcting_gmo: Gentechnikstatus wird aktualisiert…
+      product_lookup_correct_variety: Diese Sorte übernehmen
+      product_lookup_correcting_variety: Sorte wird aktualisiert…
+      product_lookup_correct_brand: Diese Marke übernehmen
+      product_lookup_correcting_brand: Marke wird aktualisiert…
+      product_lookup_correction_error: Das Saatgut konnte nicht aktualisiert werden. Bitte erneut versuchen.
+      product_lookup_add_front_photo: Vorderseitenfoto hinzufügen
+      product_lookup_add_back_photo: Rückseitenfoto importieren
+      product_lookup_adding_front_photo: Foto wird hinzugefügt…
+      product_lookup_photo_error: Das Foto von Open Products Facts konnte nicht hinzugefügt werden. Bitte erneut versuchen.
+      product_lookup_choose_photo: Weiteres Foto auswählen
+      product_lookup_other_photos: Weitere Fotos
+      product_lookup_choose_photo_option: Hinzufügen
+      product_lookup_no_photos: Keine weiteren Fotos verfügbar.
+      product_lookup_cancel_photo: Fotos schließen
+      product_lookup_front_photo: Vorderseite
+      product_lookup_back_photo: Rückseite
+      product_lookup_photo_number: Foto
+      product_lookup_confirm_photo: Dieses Foto hinzufügen?
+      product_lookup_change_photo: Foto wechseln
+      product_lookup_confirm_add_photo: Foto hinzufügen
+      product_lookup_photo_attribution: Foto von Open Products Facts. Quelle und Lizenz werden auf Growstuff angegeben.
+      product_lookup_photo_license: Creative Commons Namensnennung – Weitergabe unter gleichen Bedingungen 3.0 (CC BY-SA 3.0)
+      product_attribution_database_html: Die Datenbank %{name} ist unter der %{license} verfügbar.
+      product_attribution_contents_html: Einzelne Inhalte der Datenbank sind unter der %{license} verfügbar.
+      product_attribution_images_html: Produktbilder sind unter der %{license}-Lizenz verfügbar.
+      product_lookup_capture: Produkt hinzufügen
+      product_lookup_loading: Produkt wird gesucht…
+      product_lookup_not_found: Für diesen Strichcode wurde kein Produkt gefunden.
+      product_lookup_error: Die Produktsuche ist nicht verfügbar. Versuche stattdessen den Strichcode-Link.
       maturity_min: Tage bis zur Reife (min.)
       maturity_max: Tage bis zur Reife (max.)
       row_spacing_cm: Reihenabstand (cm)

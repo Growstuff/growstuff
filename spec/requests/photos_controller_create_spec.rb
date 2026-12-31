@@ -61,6 +61,33 @@ describe PhotosController, '#create' do
     end
   end
 
+  context 'when someone else has already added the photo' do
+    let!(:theirs) { create(:photo, source: 'flickr', source_id: '1234', title: 'Theirs') }
+
+    it 'leaves theirs with them' do
+      expect { add_photo }.not_to(change { theirs.reload.owner })
+    end
+
+    it 'does not change theirs' do
+      add_photo
+      expect(theirs.reload.title).to eq 'Theirs'
+    end
+
+    it 'gives the member one of their own' do
+      add_photo
+      expect(job.photos.sole.owner).to eq member
+    end
+  end
+
+  context 'when the member has already added the photo' do
+    let!(:existing) { create(:photo, owner: member, source: 'flickr', source_id: '1234') }
+
+    it 'uses it again' do
+      add_photo
+      expect(job.photos).to eq [existing]
+    end
+  end
+
   context 'with an animal', flipper: :domesticated_animals do
     let(:item) { create(:domesticated_animal, owner: member) }
 

@@ -47,6 +47,7 @@ describe('RecordDialog', () => {
     links();
     await userEvent.click(screen.getByRole('link', {name: 'Add tomato seeds'}));
     await userEvent.click(await screen.findByRole('button', {name: 'Seeds I bought'}));
+    await userEvent.click(screen.getByRole('button', {name: 'Next'}));
     expect(screen.getByRole('dialog', {name: 'Seeds Tomato bought'})).toBeInTheDocument();
   });
 

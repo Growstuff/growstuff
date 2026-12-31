@@ -118,6 +118,18 @@ describe JobsController, '#update' do
     end
   end
 
+  context 'when moving a job to someone else\'s garden' do
+    before { patch job_path(job), params: { job: { garden_id: create(:garden).id } }, headers: }
+
+    it 'rejects the move' do
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+
+    it 'leaves the job where it was' do
+      expect(job.reload.garden).to be_nil
+    end
+  end
+
   context 'when renaming a job from the notepad' do
     before { patch job_path(job), params: { job: { name: 'Sow the beans' } }, headers: }
 

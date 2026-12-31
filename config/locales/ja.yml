@@ -1,6 +1,24 @@
 ---
 ja:
+  devise:
+    registrations:
+      label_preferences:
+        heading: ラベルの既定値
+        suggested_sizes: 推奨サイズ（幅 × 高さ）
+        custom: カスタムサイズ
+        use_default: 指定なし (50 × 30 mm)
+        size: "%{width} × %{height} mm"
+        width: 幅 (mm)
+        height: 高さ (mm)
+        hint: 推奨サイズを選ぶか、12～300 mm の範囲で寸法を入力してください。両方の欄を空にすると 50 × 30 mm を使用します。この設定は菜園と植え付けのラベルに適用されますが、印刷前にサイズを変更できます。設定を保持するにはプロフィールを保存してください。
+  notifications:
+    text:
+      seed_suggestions: "%{actors} が種の袋を読み取り、提案を作成しました"
   activerecord:
+    attributes:
+      member:
+        label_width_mm: ラベルの既定の幅 (mm)
+        label_height_mm: ラベルの既定の高さ (mm)
     models:
       post: 投稿
       photo: 写真
@@ -32,6 +50,7 @@ ja:
         cannot_be_about_that: 仕事の内容と合わない
         cannot_be_garden_owner: 庭の所有者にはなれない
         cannot_be_stall_owner: 屋台のオーナーにはなれない
+        circular_crop_hierarchy: '作物の親子関係が循環します: %{path}'
         crop_must_be_approved: データベースに存在している必要があります
         crop_not_found: データベースに存在している必要があります
         failed_and_finished: 植え付けも終わっていたら真実ではない
@@ -95,6 +114,16 @@ ja:
   likes:
     description_html: '%{member}さんが%{item}に「いいね」しました'
   shared:
+    print_label:
+      heading: ラベルを印刷
+      width: 幅 (mm)
+      height: 高さ (mm)
+      download: PDF をダウンロード
+      preview_alt: "%{name} のラベルのプレビュー"
+      hint: 実際のサイズ (100%) で印刷するか、ラベルプリンターのアプリに PDF を取り込んでください。
+      error: ラベルを作成できませんでした。もう一度お試しください。
+      size_error: QR コードと文字が読み取れるように、ラベルを大きくしてください。
+      printed_date: 印刷日 %{date}
     flash_messages:
       close: 閉じる
     markdown_help:
@@ -2690,6 +2719,8 @@ ja:
       no_crops: この植物部位で収穫された作物は（まだ）ありません。
       view_other_plant_parts: 他の植物部位を見る
   plantings:
+    print_label:
+      planted_date: 植え付け日 %{date}
     follow_buttons:
       block: ブロック
       follow: フォロー
@@ -2726,6 +2757,7 @@ ja:
       submit: 移植
       title: "%{crop}を移植"
     facts:
+      parent_seed: 種の袋
       day_progress: "%{lifespan}日中 %{age}日目"
       done: 完了
       failed: 失敗
@@ -2787,6 +2819,7 @@ ja:
     photos:
       add: 追加
     show:
+      labels: ラベル
       cultivate: 土を耕す
       cultivate_prompt: この区画ではこれが直近の最後の作付けでした。そろそろ土を耕しませんか？
       in_garden_html: 栽培場所：%{garden}
@@ -3168,6 +3201,30 @@ ja:
     winter: 冬
     in_place: "%{place}の%{season}"
   seeds:
+    seed_details_link: 種を表示する、または詳しい情報を追加する
+    suggestions:
+      adds: 既存のメモの後に追加されます。
+      based_on_location: 所在地 %{location} に基づく情報
+      cropbot: CropBot
+      destroy:
+        dismissed: 提案を非表示にしました。
+      dismiss: 非表示にする
+      hardiness: 耐寒性
+      heading: 種の袋から読み取った提案
+      index:
+        empty: 確認待ちの提案はありません。
+        intro:
+          other: CropBot が種の袋 %{count} 袋の写真を読み取りました。それぞれの袋と照らし合わせて、正しい情報を保存してください。
+          one: CropBot が種の袋 1 袋の写真を読み取りました。袋と照らし合わせて、正しい情報を保存してください。
+        title: 種についての提案
+        your_seeds: 自分の種へ
+      note: "%{by} が写真から読み取った情報には間違いがある場合があります。袋の記載と一致する項目にチェックを入れてください。"
+      replaces: '置き換える情報：%{value}'
+      save: 提案を保存
+      show: 提案を表示
+      unticked: チェックを外した提案は非表示になります。種のページから再表示できます。
+      update:
+        saved: 種の情報に保存しました。
     form:
       finish_helper: 種をすべてまいたり、すべて交換に出したりしたら、終了に設定します。
       trade_help: 他の%{site_name}メンバーと種を交換しませんか？種を交換可能として登録すると、他のメンバーからリクエストを受け取れます。条件やその他の情報は、上の説明欄に記載できます。
@@ -3196,6 +3253,45 @@ ja:
       trade_label: 交換範囲
       variety: 品種
       batch_number: ロット番号
+      brand: ブランド
+      barcode: バーコード
+      product_lookup_heading: Open Products Facts
+      product_attribution_summary: OpenProductFacts のライセンス
+      product_lookup_image: 商品の写真
+      product_lookup_rear_image: 商品の裏面の写真
+      product_lookup_available_in: 販売国
+      product_lookup_labels: 認証・表示
+      product_lookup_correct_gmo: 種を非遺伝子組み換えとして記録
+      product_lookup_correcting_gmo: 遺伝子組み換え情報を更新中…
+      product_lookup_correct_variety: この品種を使用
+      product_lookup_correcting_variety: 品種を更新中…
+      product_lookup_correct_brand: このブランドを使用
+      product_lookup_correcting_brand: ブランドを更新中…
+      product_lookup_correction_error: 種の更新に失敗しました。もう一度お試しください。
+      product_lookup_add_front_photo: 表面の写真を追加
+      product_lookup_add_back_photo: 裏面の写真をインポート
+      product_lookup_adding_front_photo: 写真を追加中…
+      product_lookup_photo_error: Open Products Facts の写真を追加できませんでした。もう一度お試しください。
+      product_lookup_choose_photo: 別の写真を選ぶ
+      product_lookup_other_photos: その他の写真
+      product_lookup_choose_photo_option: 追加
+      product_lookup_no_photos: 他の写真はありません。
+      product_lookup_cancel_photo: 写真を閉じる
+      product_lookup_front_photo: 表面
+      product_lookup_back_photo: 裏面
+      product_lookup_photo_number: 写真
+      product_lookup_confirm_photo: この写真を追加しますか？
+      product_lookup_change_photo: 写真を変更
+      product_lookup_confirm_add_photo: 写真を追加
+      product_lookup_photo_attribution: Open Products Facts の写真です。Growstuff に出典とライセンスを表示します。
+      product_lookup_photo_license: クリエイティブ・コモンズ 表示-継承 3.0 (CC BY-SA 3.0)
+      product_attribution_database_html: "%{name} のデータベースは %{license} の下で提供されています。"
+      product_attribution_contents_html: データベース内の個別のコンテンツは %{license} の下で提供されています。
+      product_attribution_images_html: 商品画像は %{license} ライセンスの下で提供されています。
+      product_lookup_capture: 商品を登録
+      product_lookup_loading: 商品を検索中…
+      product_lookup_not_found: このバーコードの商品は見つかりませんでした。
+      product_lookup_error: 商品検索を利用できません。代わりにバーコードのリンクをお試しください。
       maturity_min: 成熟までの日数（最短）
       maturity_max: 成熟までの日数（最長）
       row_spacing_cm: 畝間（cm）
@@ -3887,6 +3983,8 @@ ja:
         job_ideas: メンバーの過去の仕事や植栽、作物のテンプレート、近くの庭師の活動から、メンバーに提案される仕事。
         planting_weather: 庭のエリアの毎日の天気から、各植栽の温度と降水量のグラフ。
         planting_codes: 庭の植栽所有者と協力者に植栽コードを表示します。
+        print_labels: 菜園と植え付け用の QR コード付きラベルをダウンロードできます。ラベルサイズの設定も保存できます。
+        open_products_facts_seed_corrections: Open Products Facts からブランド、品種、遺伝子組み換え情報をワンクリックで修正できます。ログイン時と登録時に ODCL-1.0 への同意を得る仕組みが整うまで有効にしないでください。
       index:
         disabled: オフ
         enabled: の上
@@ -3907,6 +4005,8 @@ ja:
         job_ideas: 仕事のアイデア
         planting_weather: 植栽天気
         planting_codes: 植栽コード
+        print_labels: ラベル印刷
+        open_products_facts_seed_corrections: Open Products Facts による種の情報修正
       update:
         disabled: "%{feature} はオフになりました。"
         enabled: "%{feature}がオンになりました。"
@@ -3931,6 +4031,7 @@ ja:
     add_photo: 写真を追加
     add_seed_to_stash: "%{crop_name}個の種を隠し場所に追加します"
     copy: コピー
+    duplicate: 複製
     delete: 消去
     edit: 編集
     harvest: 収穫

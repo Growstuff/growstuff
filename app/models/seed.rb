@@ -63,7 +63,7 @@ class Seed < ApplicationRecord
   after_commit :update_crop_medians, on: %i(create update destroy)
   validates :row_spacing, allow_nil:    true,
                           numericality: { only_integer: true, greater_than: 0 }
-  validates :variety, :batch_number, length: { maximum: 100 }
+  validates :variety, :batch_number, :brand, :barcode, length: { maximum: 100 }
   validate :plant_before_year_is_a_year
   # Packets saved before codes existed have none, so a missing code is fine.
   validates :short_code, allow_nil: true, format: { with: SHORT_CODE_FORMAT },
@@ -110,9 +110,14 @@ class Seed < ApplicationRecord
     photo_associations.where(label: side).order(:id).last&.photo
   end
 
+  # The photo of each side of the packet, for the sides that have one, front first.
+  def packet_photos
+    PhotoAssociation::LABELS['Seed'].index_with { |side| packet_photo(side) }.compact
+  end
+
   # The text read from each side of the packet, for the sides that have any.
   def packet_texts
-    PhotoAssociation::LABELS['Seed'].index_with { |side| packet_photo(side)&.ocr_text }.compact_blank
+    packet_photos.transform_values(&:ocr_text).compact_blank
   end
 
   # Which side of the packet a photo of this seed is of, if it is of one. Uses
@@ -164,6 +169,18 @@ class Seed < ApplicationRecord
   # Seeds of a crop and of its varieties: choosing tomato finds Brandywine
   # tomato seeds too.
   scope :of_crop, ->(crop) { where(crop_id: Crop.where(id: crop.id).or(Crop.where(parent_id: crop.id)).select(:id)) }
+  # Those with a photo of the packet to read for suggestions, which is what the script reads: the packet has not been
+  # read yet, or was not fully read and has had a photo added or changed since.
+  scope :awaiting_suggestions, lambda {
+    photos = PhotoAssociation.of_packets
+    since = photos.where('photo_associations.photographable_id = seeds.id')
+      .where("photo_associations.updated_at > (seeds.suggestions ->> 'at')::timestamptz AT TIME ZONE 'UTC'")
+
+    current.where(suggestions: nil, id: photos.select(:photographable_id))
+      .or(current.where("seeds.suggestions -> 'facts_complete' = 'false'").where(since.arel.exists))
+  }
+  # Those with something read on the packet that their owner has not answered.
+  scope :with_suggestions, -> { where("seeds.suggestions -> 'facts' <> '{}' AND seeds.suggestions -> 'answered_at' IS NULL") }
   scope :expired, -> { active.where('seeds.plant_before < ?', Time.zone.today) }
 
   # In the last days of a month it is already time to sow for the next one.
@@ -201,6 +218,10 @@ class Seed < ApplicationRecord
     end
   end
 
+  def bought_from_retail?
+    source == 'retail outlet'
+  end
+
   def tradable
     tradable_to != 'nowhere'
   end
@@ -213,6 +234,11 @@ class Seed < ApplicationRecord
   # 'heirloom' or 'hybrid', or nil when it isn't known.
   def heirloom_kind
     heirloom unless heirloom == 'unknown'
+  end
+
+  # Suggestions are guesses for the owner to check, so the public JSON of a seed leaves them out.
+  def serializable_hash(options = nil)
+    super.except('suggestions')
   end
 
   def seed_slug

@@ -9,8 +9,14 @@ describe Tilt do
 
   let(:markdown) { 'plain' }
 
-  it 'is kramdown' do
-    expect(described_class['md']).to eq Tilt::KramdownTemplate
+  it 'is our safe Markdown' do
+    expect(described_class['md']).to eq SafeMarkdown::Template
+  end
+
+  context 'with a link that runs a script' do
+    let(:markdown) { '[foo](javascript:alert(1))' }
+
+    it { is_expected.to eq "<p><a>foo</a></p>\n" }
   end
 
   context 'with emphasis' do

@@ -1,10 +1,12 @@
-import React, {useState} from 'react';
+import React, {useRef, useState} from 'react';
 
 import CropPicker from './CropPicker';
 import Modal from './Modal';
 import Steps from './Steps';
 import RecordHarvestModal from './RecordHarvestModal';
 import SaveSeedsModal from './SaveSeedsModal';
+import SeedBarcodeScanner, {canScanBarcode} from './SeedBarcodeScanner';
+import {getJson} from '../api';
 
 // What can be done to a planting from a page that is not about one planting,
 // like the home page: the question to ask, and the dialog that does it.
@@ -54,14 +56,25 @@ export default function PlantingFlow({action, plantings: all, crop: knownCrop, o
   const [somethingElse, setElse] = useState(action === 'harvest' && !!knownCrop && plantings.length === 0); // a crop that is not one of the plantings
   const [fromPlanting, setFromPlanting] = useState(false); // seeds: yes, they were saved from one of the plantings
   const [source, setSource] = useState(null); // seeds: where the ones that were not saved from a plant came from
+  const [choosingBoughtCrop, setChoosingBoughtCrop] = useState(false);
+  const [scannedSeed, setScannedSeed] = useState(null);
+  const [matchedCrop, setMatchedCrop] = useState(null);
+  const [barcode, setBarcode] = useState('');
+  const [lookupError, setLookupError] = useState(false);
+  const [noBarcodeMatch, setNoBarcodeMatch] = useState(false);
+  const barcodeLookupId = useRef(0);
   const [chosenCrop, setCrop] = useState(null); // the crop chosen with no planting
   const [searched, setSearched] = useState(null); // a harvest: the crop searched for, while choosing which of its plantings
-  const crop = chosenCrop || (somethingElse ? knownCrop : null);
+  const crop = chosenCrop || (somethingElse && (source !== 'bought' || choosingBoughtCrop) ? knownCrop : null);
   const {title, hint, elseTitle, Dialog} = ACTIONS[action];
 
   // Back out of the crop's dialog, to the step before it.
   function backFromCrop() {
     setCrop(null);
+    if (knownCrop && source === 'bought') {
+      setChoosingBoughtCrop(false);
+      return;
+    }
     if (knownCrop) {
       setElse(false);
       setSource(null);
@@ -70,12 +83,41 @@ export default function PlantingFlow({action, plantings: all, crop: knownCrop, o
 
   // The steps before the dialog's own, so the progress shows the whole way through.
   const choose = somethingElse ? 'Which crop?' : 'Which plant?';
-  const lead = action === 'seeds' ? ['Where from?', choose] : [choose];
+  const lead = action === 'seeds' ? ['Where from?', ...(source === 'bought' ? ['Barcode'] : []), ...(source === 'bought' && knownCrop ? [] : [choose])] : [choose];
   const stepsBefore = (current) => <Steps steps={[...lead, ...(Dialog.STEPS || [])]} current={current} />;
   const searchedPlantings = searched ? plantingsOf(searched, plantings) : [];
   // A crop with none of their plantings goes straight to the harvest; one with some asks which first.
   const chooseSearched = (chosen) => (plantingsOf(chosen, plantings).length === 0 ? setCrop(chosen) : setSearched(chosen));
   const askingSource = action === 'seeds' && !fromPlanting && !somethingElse; // seeds start with: from a plant of yours?
+
+  function clearBarcodeMatch() {
+    barcodeLookupId.current += 1;
+    setScannedSeed(null);
+    setMatchedCrop(null);
+    setNoBarcodeMatch(false);
+    setLookupError(false);
+  }
+
+  async function findBarcode(code) {
+    const trimmedCode = code.trim();
+    const lookupId = ++barcodeLookupId.current;
+    setBarcode(trimmedCode);
+    setScannedSeed(null);
+    setMatchedCrop(null);
+    setLookupError(false);
+    setNoBarcodeMatch(false);
+    try {
+      const {ok, data} = await getJson(`/seeds/barcode_match.json?barcode=${encodeURIComponent(trimmedCode)}${knownCrop ? `&crop_id=${knownCrop.id}` : ''}`);
+      if (lookupId !== barcodeLookupId.current) return;
+      if (!ok) throw new Error('lookup failed');
+      setScannedSeed({...data.seed, barcode: trimmedCode});
+      setMatchedCrop(data.seed.crop || null);
+      setNoBarcodeMatch(Object.keys(data.seed).length === 0);
+      setChoosingBoughtCrop(true);
+    } catch (_) {
+      if (lookupId === barcodeLookupId.current) setLookupError(true);
+    }
+  }
 
   return (
     <>
@@ -155,24 +197,57 @@ export default function PlantingFlow({action, plantings: all, crop: knownCrop, o
       {somethingElse && !crop && (
         <Modal title={elseTitle} titleId={`${action}-else-title`} onClose={onClose}>
           <div className="modal-body">
-            {stepsBefore(lead.length)}
-            <CropPicker
-              id={`${action}-else-crop`}
-              label="Which crop?"
-              placeholder="Start typing a crop name"
-              onChoose={(chosen) => {
-                setCrop(chosen);
-              }}
-            />
+            {stepsBefore(source === 'bought' && !choosingBoughtCrop && !knownCrop ? lead.length - 1 : lead.length)}
+            {source === 'bought' && !choosingBoughtCrop ? (
+              <form className="crop-picker" noValidate onSubmit={(event) => { event.preventDefault(); if (/^[0-9]{12,13}$/.test(barcode.trim())) findBarcode(barcode); }}>
+                <label htmlFor="bought-seeds-barcode" className="crop-picker-label">Got a barcode?</label>
+                {canScanBarcode() && <SeedBarcodeScanner onDetected={findBarcode} />}
+                <input id="bought-seeds-barcode" type="text" inputMode="numeric" pattern="[0-9]{12,13}" maxLength={13}
+                  placeholder="Optional - if we know the packet, we can prefill the facts"
+                  className="form-control mt-2" value={barcode} onChange={(event) => { clearBarcodeMatch(); setBarcode(event.target.value); }} />
+                <button type="submit" className="btn btn-outline-secondary mt-2" disabled={!/^[0-9]{12,13}$/.test(barcode.trim())}>Look up barcode</button>
+                {lookupError && <p role="alert">Could not look up this barcode. You can choose the crop in the next step.</p>}
+              </form>
+            ) : matchedCrop && source === 'bought' ? (
+              <div className="crop-picker">
+                <label htmlFor="bought-seeds-crop" className="crop-picker-label">Which crop?</label>
+                <input id="bought-seeds-crop" className="form-control" value={matchedCrop.name} readOnly />
+                <button type="button" className="btn btn-link mt-2" onClick={() => setMatchedCrop(null)}>Choose another crop</button>
+              </div>
+            ) : (
+              <>
+                {source === 'bought' && noBarcodeMatch && (
+                  <div className="alert alert-info" role="status">
+                    We could not find this barcode in our data. You can choose the crop below. You might also like to use the{' '}
+                    <a href={`https://world.openproductsfacts.org/cgi/product.pl?type=search_or_add&action=display&code=${encodeURIComponent(barcode)}`} target="_blank" rel="noopener noreferrer">Open Products Facts app</a>{' '}
+                    to capture packet photos and facts.
+                  </div>
+                )}
+                <CropPicker
+                  id={`${action}-else-crop`}
+                  label="Which crop?"
+                  placeholder="Start typing a crop name"
+                  onChoose={(chosen) => {
+                    setCrop(chosen);
+                    if (barcode && source === 'bought') setScannedSeed({barcode});
+                  }}
+                />
+              </>
+            )}
           </div>
           <div className="modal-footer">
-            <button type="button" className="btn btn-link" onClick={() => { setElse(false); setSource(null); }}>Back</button>
+            <button type="button" className="btn btn-link" onClick={() => {
+              if (source === 'bought' && choosingBoughtCrop) setChoosingBoughtCrop(false);
+              else { clearBarcodeMatch(); setBarcode(''); setElse(false); setSource(null); setChoosingBoughtCrop(false); }
+            }}>Back</button>
+            {source === 'bought' && !choosingBoughtCrop && <button type="button" className="btn btn-primary" onClick={() => setChoosingBoughtCrop(true)}>Next</button>}
+            {source === 'bought' && choosingBoughtCrop && matchedCrop && <button type="button" className="btn btn-primary" onClick={() => setCrop(matchedCrop)}>Next</button>}
           </div>
         </Modal>
       )}
-      {crop && <Dialog crop={crop} source={action === 'seeds' ? source : undefined} lead={lead} onBack={action === 'harvest' && plantings.length === 0 ? undefined : backFromCrop} onClose={onClose} onSaved={() => window.location.reload()} />}
+      {crop && <Dialog crop={crop} source={action === 'seeds' ? source : undefined} scannedSeed={scannedSeed} showBarcodeScanner={false} flashOnReload={action === 'seeds'} lead={lead} onBack={action === 'harvest' && plantings.length === 0 ? undefined : backFromCrop} onClose={onClose} onSaved={() => window.location.reload()} />}
       {planting && (
-        <Dialog planting={planting} lead={lead} onBack={() => setPlanting(null)} onClose={onClose} onSaved={() => window.location.reload()} />
+        <Dialog planting={planting} flashOnReload={action === 'seeds'} lead={lead} onBack={() => setPlanting(null)} onClose={onClose} onSaved={() => window.location.reload()} />
       )}
     </>
   );

@@ -208,6 +208,28 @@ describe LegacyNotificationMover, :legacy_mailbox do
     end
   end
 
+  context 'when two members are mentioned in the same post' do
+    let(:second_recipient) { create(:member) }
+    let(:mentioning) { create(:post, author: other, body: "Hello @#{owner.login_name} @#{second_recipient.login_name}") }
+    let(:mention_subject) { "#{other} mentioned you in their post Hello" }
+
+    before do
+      forget_new_notifications
+      first_conversation = sent_before(sender: other, recipient: owner, subject: mention_subject, notifiable: mentioning)
+      sent_before(sender: other, recipient: second_recipient, subject: mention_subject, notifiable: mentioning)
+      legacy_mark_read(first_conversation, owner)
+    end
+
+    it 'keeps the second member’s notification unread' do
+      move
+      expect(second_recipient.notifications.first).to be_unread
+    end
+
+    it 'removes the second member’s matched message' do
+      expect { move }.to change { legacy_box_count(second_recipient, 'inbox') }.by(-1)
+    end
+  end
+
   context 'when what it was about has gone' do
     before do
       create(:comment, commentable: post, author: other)

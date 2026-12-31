@@ -1,3 +1,7 @@
 [tools]
-ruby = "4.0.9"
+ruby = "4.0.10"
 node = "24.19.0"
+
+[tasks.ocr]
+description = "Read seed packet photos (takes the options of script/ocr/read_packets.py)"
+run = "mise -C script/ocr run read"

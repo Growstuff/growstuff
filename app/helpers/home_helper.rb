@@ -24,7 +24,7 @@ module HomeHelper
       { id: planting.id, url: planting_path(slug: planting.slug), planted_at: planting.planted_at&.iso8601,
         ready: dashboard.ready.include?(planting),
         crop: { id: planting.crop_id, name: planting.crop_name, ancestor_ids: ancestors[planting.crop] },
-        garden: planting.garden&.name, thumbnail: planting.thumbnail_url || placeholder_image }
+        garden: planting.garden&.name, thumbnail: planting.thumbnail_url || image_path(placeholder_image) }
     end
   end
 
@@ -76,6 +76,7 @@ module HomeHelper
     return link_to(label, new_planting_path(crop_id: crop&.id), class: button_class) unless garden
 
     props = { label:, sublabel: options[:sublabel], buttonClass: button_class, garden: { id: garden.id, name: garden.name },
+              varietyLabel: t('plantings.form.variety_optional'),
              gardens: dashboard.gardens.map { |each| { id: each.id, name: each.name } } }
     props[:crop] = { id: crop.id, name: crop.name } if crop
     react_component('PlantPicker', props, class: options[:wrapper_class])
@@ -115,7 +116,8 @@ module HomeHelper
   def growing_rows(plantings, ready)
     plantings.map do |planting|
       days = planting.predicted_days_to_first_harvest
-      { id: planting.id, name: planting.crop_name, url: planting_path(slug: planting.slug), garden: planting.garden_name,
+      { id: planting.id, name: planting.crop_name, variety: planting.variety.presence,
+        url: planting_path(slug: planting.slug), garden: planting.garden_name,
         garden_id: planting.garden_id, plant_id: (planting.crop.parent || planting.crop).id, ready: ready.include?(planting),
         image_url: planting.thumbnail_url || image_path(placeholder_image),
         planted: planting.planted_at&.strftime('%b %-d'),

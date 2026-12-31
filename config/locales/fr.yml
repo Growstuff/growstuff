@@ -1,8 +1,32 @@
 ---
 fr:
+  devise:
+    registrations:
+      label_preferences:
+        heading: Réglages des étiquettes
+        suggested_sizes: Tailles suggérées (largeur × hauteur)
+        custom: Taille personnalisée
+        use_default: Aucune préférence (50 × 30 mm)
+        size: "%{width} × %{height} mm"
+        width: Largeur (mm)
+        height: Hauteur (mm)
+        hint: Choisissez une taille suggérée ou saisissez des dimensions entre 12 et 300 mm. Laissez les deux champs vides pour utiliser 50 × 30 mm. Ces réglages s’appliquent aux étiquettes des jardins et des plantations ; vous pouvez modifier la taille avant l’impression. Enregistrez votre profil pour conserver cette préférence.
+  notifications:
+    text:
+      seed_suggestions: "%{actors} a lu vos sachets de graines et vous propose des suggestions"
   likes:
     description_html: '%{member} a aimé %{item}'
   shared:
+    print_label:
+      heading: Imprimer une étiquette
+      width: Largeur (mm)
+      height: Hauteur (mm)
+      download: Télécharger le PDF
+      preview_alt: Aperçu de l’étiquette pour %{name}
+      hint: Imprimez à taille réelle (100 %) ou importez le PDF dans l’application de votre imprimante d’étiquettes.
+      error: Impossible de générer l’étiquette. Veuillez réessayer.
+      size_error: Augmentez les dimensions de l’étiquette pour que le code QR et le texte restent lisibles.
+      printed_date: Impression du %{date}
     flash_messages:
       close: Fermer
     markdown_help:
@@ -29,6 +53,10 @@ fr:
       post:
         view_post: voir la publication
   activerecord:
+    attributes:
+      member:
+        label_width_mm: Largeur d’étiquette par défaut (mm)
+        label_height_mm: Hauteur d’étiquette par défaut (mm)
     errors:
       messages:
         bed_position_incomplete: doit avoir à la fois une colonne et une ligne, ou aucun des deux
@@ -57,6 +85,7 @@ fr:
         same_owner_required: de récolte doit être le même que la plantation, ou un collaborateur sur ce jardin
         too_many_plants: une plantation peut avoir au plus des plantes %{limit} sur la mise en page
         cannot_be_stall_owner: ne peut pas être propriétaire du stand
+        circular_crop_hierarchy: 'créerait une hiérarchie circulaire de cultures : %{path}'
         not_in_future: ça ne peut pas être dans le futur
         not_confirmed_in_area: Cochez que vous êtes dans %{place}.
         outside_area: Ce stand est réservé aux personnes proches de %{place}.
@@ -137,6 +166,8 @@ fr:
         planting_weather: Graphiques de température et de précipitations sur chaque plantation, à partir de la météo quotidienne pour la zone du jardin.
         garden_stall: Une page où les membres offrent des plants et des graines de rechange à leurs amis. Allumez une fois que toutes les pièces sont déployées.
         planting_codes: Montre les codes de plantation au propriétaire de la plantation et aux collaborateurs de son jardin.
+        print_labels: Télécharger des étiquettes imprimables avec codes QR pour les jardins et les plantations, avec des préférences de taille enregistrées.
+        open_products_facts_seed_corrections: Corriger en un clic la marque, la variété et le statut OGM depuis Open Products Facts. Ne pas activer avant de recueillir le consentement ODCL-1.0 à la connexion et à l’inscription.
       index:
         disabled: Arrêt
         enabled: Marche
@@ -157,6 +188,8 @@ fr:
         planting_weather: Temps de plantation
         garden_stall: Étal de jardin
         planting_codes: Codes de plantation
+        print_labels: Imprimer des étiquettes
+        open_products_facts_seed_corrections: Corrections des graines depuis Open Products Facts
       update:
         disabled: "%{feature} est maintenant désactivé."
         enabled: "%{feature} est maintenant activé."
@@ -321,6 +354,7 @@ fr:
     add_photo: Ajouter une photo
     add_seed_to_stash: Ajouter des graines %{crop_name} à stocker
     copy: Copier
+    duplicate: Dupliquer
     delete: Effacer
     edit: editer
     harvest: Récolte
@@ -3044,6 +3078,8 @@ fr:
       perennial: Pérenne
       unknown: Inconnu
   plantings:
+    print_label:
+      planted_date: Plantation du %{date}
     badges:
       harvest_prediction: Nombre de semaines prévu avant la récolte
       harvest_ready: Cette plantation est prête à être récoltée
@@ -3056,6 +3092,7 @@ fr:
     card:
       planted_by_in_html: Planté par %{owner} à %{garden}
     facts:
+      parent_seed: Sachet de graines
       day_progress: jour %{age} sur %{lifespan}
       done: Terminé
       failed: Échoué
@@ -3159,6 +3196,7 @@ fr:
     progress:
       progress_0_not_planted_yet: 'Progrès : 0 % - pas encore planté'
     show:
+      labels: Étiquettes
       cultivate: Travailler le sol
       cultivate_prompt: Il s’agissait de la dernière plantation récente dans cette plate-bande. Souhaitez-vous travailler le sol prochainement ?
       in_garden_html: dans %{garden}
@@ -3646,6 +3684,30 @@ fr:
     winter: L'hiver
     in_place: "%{season} à %{place}"
   seeds:
+    seed_details_link: Voir les graines ou compléter les informations
+    suggestions:
+      adds: Sera ajouté à la suite de vos notes existantes.
+      based_on_location: selon le lieu %{location}
+      cropbot: CropBot
+      destroy:
+        dismissed: Suggestions écartées.
+      dismiss: Écarter
+      hardiness: Rusticité
+      heading: Suggestions tirées de votre sachet
+      index:
+        empty: Aucune suggestion en attente.
+        intro:
+          one: CropBot a lu les photos de l’un de vos sachets de graines. Comparez les informations avec le sachet et enregistrez celles qui sont correctes.
+          other: CropBot a lu les photos de %{count} de vos sachets de graines. Comparez les informations avec chaque sachet et enregistrez celles qui sont correctes.
+        title: Suggestions pour vos graines
+        your_seeds: Voir vos graines
+      note: Informations lues sur vos photos par %{by}, qui peut se tromper. Cochez ce qui correspond au sachet.
+      replaces: 'Remplace : %{value}'
+      save: Enregistrer les suggestions
+      show: Afficher les suggestions
+      unticked: Les suggestions non cochées seront écartées. Vous pourrez les retrouver depuis la page des graines.
+      update:
+        saved: Informations enregistrées pour vos graines.
     ui:
       request_prompt_html: "%{sign_in} ou %{sign_up} pour demander des graines."
       month_abbreviations: [janv., févr., mars, avr., mai, juin, juil., août, sept., oct., nov., déc.]
@@ -3671,6 +3733,45 @@ fr:
       trade_label: Échange
       variety: Variété
       batch_number: Numéro de lot
+      brand: Marque
+      barcode: Code-barres
+      product_lookup_heading: Open Products Facts
+      product_attribution_summary: Licences OpenProductFacts
+      product_lookup_image: Photo du produit
+      product_lookup_rear_image: Photo du dos du produit
+      product_lookup_available_in: Disponible dans
+      product_lookup_labels: Labels
+      product_lookup_correct_gmo: Marquer les graines sans OGM
+      product_lookup_correcting_gmo: Mise à jour du statut OGM…
+      product_lookup_correct_variety: Utiliser cette variété
+      product_lookup_correcting_variety: Mise à jour de la variété…
+      product_lookup_correct_brand: Utiliser cette marque
+      product_lookup_correcting_brand: Mise à jour de la marque…
+      product_lookup_correction_error: Impossible de mettre à jour les graines. Veuillez réessayer.
+      product_lookup_add_front_photo: Ajouter la photo de face
+      product_lookup_add_back_photo: Importer la photo du dos
+      product_lookup_adding_front_photo: Ajout de la photo…
+      product_lookup_photo_error: Impossible d’ajouter la photo d’Open Products Facts. Veuillez réessayer.
+      product_lookup_choose_photo: Choisir une autre photo
+      product_lookup_other_photos: Autres photos
+      product_lookup_choose_photo_option: Ajouter
+      product_lookup_no_photos: Aucune autre photo disponible.
+      product_lookup_cancel_photo: Fermer les photos
+      product_lookup_front_photo: Face
+      product_lookup_back_photo: Dos
+      product_lookup_photo_number: Photo
+      product_lookup_confirm_photo: Ajouter cette photo ?
+      product_lookup_change_photo: Changer de photo
+      product_lookup_confirm_add_photo: Ajouter la photo
+      product_lookup_photo_attribution: Photo provenant d’Open Products Facts. La source et la licence seront indiquées sur Growstuff.
+      product_lookup_photo_license: Creative Commons Attribution - Partage dans les Mêmes Conditions 3.0 (CC BY-SA 3.0)
+      product_attribution_database_html: La base de données %{name} est disponible sous la %{license}.
+      product_attribution_contents_html: Les contenus individuels de la base de données sont disponibles sous la %{license}.
+      product_attribution_images_html: Les images des produits sont disponibles sous la licence %{license}.
+      product_lookup_capture: Ajouter le produit
+      product_lookup_loading: Recherche du produit…
+      product_lookup_not_found: Aucun produit trouvé pour ce code-barres.
+      product_lookup_error: La recherche est indisponible. Essayez le lien du code-barres.
       maturity_min: Jours jusqu’à maturité (min.)
       maturity_max: Jours jusqu’à maturité (max.)
       row_spacing_cm: Espacement des rangs (cm)

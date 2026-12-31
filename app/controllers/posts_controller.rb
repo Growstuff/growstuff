@@ -47,8 +47,8 @@ class PostsController < ApplicationController
   end
 
   def create
-    params[:post][:author_id] = current_member.id
     @post = Post.new(post_params)
+    @post.author = current_member
     flash[:notice] = t(@post.draft? ? 'posts.draft_saved' : 'posts.created') if @post.save
     respond_with(@post)
   end
@@ -103,8 +103,9 @@ class PostsController < ApplicationController
     raise ActiveRecord::RecordNotFound if @post.draft? && @post.author != current_member
   end
 
+  # Not the author: whoever writes a post is its author, and it stays theirs.
   def post_params
-    params.require(:post).permit(:body, :subject, :author_id, :forum_id, :card_photo_id, :draft, :language)
+    params.require(:post).permit(:body, :subject, :forum_id, :card_photo_id, :draft, :language)
   end
 
   # All of their own posts with drafts among them, or only the drafts.

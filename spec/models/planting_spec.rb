@@ -910,14 +910,56 @@ describe Planting do
   end
 
   describe '#variety' do
-    it 'is the variety of its parent seed' do
-      planting = build(:planting, parent_seed: build(:seed, variety: 'Brandywine'))
-      expect(planting.variety).to eq 'Brandywine'
+    subject(:planting) { create(:planting, parent_seed: seed) }
+
+    let(:seed) { create(:seed, variety: 'Brandywine') }
+
+    it 'copies the variety of its parent seed' do
+      expect(planting.reload.variety).to eq 'Brandywine'
     end
 
-    it 'is nil when the parent seed names no variety' do
-      planting = build(:planting, parent_seed: build(:seed, variety: ''))
-      expect(planting.variety).to be_nil
+    it 'keeps the variety when the seed is edited' do
+      planting
+      seed.update!(variety: 'Roma')
+      expect(planting.reload.variety).to eq 'Brandywine'
+    end
+
+    it 'keeps the variety when the seed is removed' do
+      planting
+      seed.destroy!
+      expect(planting.reload.variety).to eq 'Brandywine'
+    end
+
+    it 'allows the variety to be changed' do
+      planting.update!(variety: 'Roma')
+      expect(planting.reload.variety).to eq 'Roma'
+    end
+
+    it 'allows the variety to be cleared' do
+      planting.update!(variety: '')
+      expect(planting.reload.variety).to be_nil
+    end
+
+    it 'preserves an explicitly supplied variety' do
+      planting = create(:planting, parent_seed: seed, variety: 'Roma')
+      expect(planting.reload.variety).to eq 'Roma'
+    end
+
+    it 'saves a variety without a parent seed' do
+      planting = create(:planting, parent_seed: nil, variety: 'Roma')
+      expect(planting.reload.variety).to eq 'Roma'
+    end
+
+    it 'rejects varieties longer than a seed variety' do
+      planting = build(:planting, variety: 'a' * 101)
+      planting.validate
+      expect(planting.errors).to be_of_kind(:variety, :too_long)
+    end
+
+    context 'when the parent seed names no variety' do
+      let(:seed) { create(:seed, variety: '') }
+
+      it { expect(planting.reload.variety).to be_nil }
     end
 
     it 'is nil without a parent seed' do
@@ -927,7 +969,7 @@ describe Planting do
 
   describe '#with_variety' do
     it 'puts the variety in brackets after the name' do
-      planting = build(:planting, parent_seed: build(:seed, variety: 'Brandywine'))
+      planting = build(:planting, variety: 'Brandywine')
       expect(planting.with_variety('tomato')).to eq 'tomato (Brandywine)'
     end
 

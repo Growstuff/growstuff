@@ -45,6 +45,7 @@ class Job < ApplicationRecord
   normalizes :jobbable_type, with: ->(type) { type.presence }
   validates :jobbable_type, inclusion: { in: JOBBABLE_TYPES }, allow_nil: true
   validate :action_goes_with_jobbable, if: :action
+  validate :garden_is_open_to_the_owner, if: -> { garden_id.present? && garden_id_changed? }
   validate :jobbable_is_the_owners, if: -> { jobbable_id_changed? || jobbable_type_changed? }
   validate :animal_feature_enabled, if: -> { jobbable_id_changed? || jobbable_type_changed? }
 
@@ -123,6 +124,14 @@ class Job < ApplicationRecord
 
   def action_goes_with_jobbable
     errors.add(:action, :cannot_be_about_that) unless ACTION_JOBBABLES.fetch(action, []).include?(jobbable_type)
+  end
+
+  # A job is for a garden the owner has or collaborates on, or the one a planting it is about is in.
+  def garden_is_open_to_the_owner
+    return if planting && planting.garden_id == garden_id
+    return if owner.nil? || owner.accessible_gardens.exists?(garden_id)
+
+    errors.add(:garden, :garden_not_open_to_owner)
   end
 
   # A job about something is about something that is there. Plantings, seeds and animals are a member's own: a job can't

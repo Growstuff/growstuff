@@ -21,8 +21,8 @@
     %li.breadcrumb-item= link_to @seed.parent_planting.display_name, @seed.parent_planting
   - else
     %li.breadcrumb-item= link_to t('seeds.ui.seeds'), seeds_path
-    %li.breadcrumb-item= link_to @seed.owner, member_seeds_path(@seed.owner)
-  %li.breadcrumb-item.active= t('seeds.ui.seeds')
+    %li.breadcrumb-item= link_to t('seeds.ui.owner_seeds', owner: @seed.owner), member_seeds_path(@seed.owner)
+  %li.breadcrumb-item.active= link_to t('seeds.ui.crop_seeds', crop: @seed.crop), seed_path(@seed)
 
 .seed-show.record-page
   .row
@@ -90,4 +90,5 @@
         .section-header
           %h2= t('seeds.ui.crop')
         = render 'plantings/crop', crop: @seed.crop
+      = render 'seeds/product_lookup', seed: @seed if current_member && @seed.barcode.present?
       = render 'crops/nutritional_data', crop: @seed.crop

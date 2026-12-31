@@ -128,6 +128,48 @@ describe JobsController, '#create' do
     end
   end
 
+  context 'with a garden the member collaborates on' do
+    let(:garden) { create(:garden_collaborator, member:).garden }
+
+    before { post jobs_path, params: { job: { name: 'Water', garden_id: garden.id } }, headers: }
+
+    it 'adds the job to the garden' do
+      expect(member.jobs.first.garden).to eq garden
+    end
+  end
+
+  context 'with someone else\'s garden' do
+    before { post jobs_path, params: { job: { name: 'Water', garden_id: create(:garden).id } }, headers: }
+
+    it 'rejects it' do
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+
+    it 'creates nothing' do
+      expect(member.jobs.count).to eq 0
+    end
+  end
+
+  context 'when repeating the job' do
+    let(:due_date) { Date.new(2026, 10, 24) }
+
+    it 'makes a copy for each time' do
+      post jobs_path, params: { job: { name: 'Water', due_date: }, repeat_times: 2, repeat_weeks: 3 }
+      expect(member.jobs.order(:due_date).pluck(:due_date)).to eq [due_date, due_date + 3.weeks, due_date + 6.weeks]
+    end
+
+    it 'stops at the most repeats allowed' do
+      stub_const('JobsController::MAX_REPEATS', 2)
+      post jobs_path, params: { job: { name: 'Water', due_date: }, repeat_times: 5, repeat_weeks: 1 }
+      expect(member.jobs.count).to eq 3
+    end
+
+    it 'keeps the copies within the longest gap allowed' do
+      post jobs_path, params: { job: { name: 'Water', due_date: }, repeat_times: 1, repeat_weeks: 1_000_000_000 }
+      expect(member.jobs.maximum(:due_date)).to eq due_date + 52.weeks
+    end
+  end
+
   context 'without a name' do
     before { post jobs_path, params: { job: { name: '' } }, headers: }
 

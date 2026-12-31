@@ -188,6 +188,13 @@ class Member < ApplicationRecord
 
   AVAILABLE_LOCALES = %w[en de es fr ja zh].freeze
 
+  store_accessor :settings, :label_width_mm, :label_height_mm
+
+  validates :label_width_mm, :label_height_mm,
+            numericality: { greater_than_or_equal_to: 12, less_than_or_equal_to: 300 }, allow_blank: true
+  validates :label_width_mm, presence: true, if: -> { label_height_mm.present? }
+  validates :label_height_mm, presence: true, if: -> { label_width_mm.present? }
+
   def locale
     settings['locale'].presence
   end
@@ -389,6 +396,11 @@ class Member < ApplicationRecord
   # How many lines of the notifications page are unread, which is the number on the bell.
   def unread_notification_count
     @unread_notification_count ||= NotificationGroup.unread_count(self)
+  end
+
+  # The member that what the site does by itself is put down to.
+  def self.cropbot
+    find_by(login_name: 'cropbot')
   end
 
   def self.login_name_or_email(login)

@@ -9,6 +9,7 @@ import AnimalDialog from './components/AnimalDialog';
 import AnimalEggsDialog from './components/AnimalEggsDialog';
 import AnimalWeightDialog from './components/AnimalWeightDialog';
 import ApiTokenCopy from './components/ApiTokenCopy';
+import BarcodeInlineScanner from './components/BarcodeInlineScanner';
 import AuthDialog from './components/AuthDialog';
 import CardPhotoDialog from './components/CardPhotoDialog';
 import CropFilterPicker from './components/CropFilterPicker';
@@ -33,9 +34,11 @@ import RecordDialog from './components/RecordDialog';
 import PlantingPicker from './components/PlantingPicker';
 import PlantingActions from './components/PlantingActions';
 import PlantingOrigin from './components/PlantingOrigin';
+import PlantingOriginFields from './components/PlantingOriginFields';
 import PlantingRating from './components/PlantingRating';
 import PostEditor from './components/PostEditor';
 import SeasonSuggestions from './components/SeasonSuggestions';
+import SeedProductLookup from './components/SeedProductLookup';
 import UseMyLocation from './components/UseMyLocation';
 import SeedLibrary from './components/SeedLibrary';
 import ScientificNames from './components/ScientificNames';
@@ -44,7 +47,7 @@ import FeedComments from './components/FeedComments';
 import PrivateMessages from './components/PrivateMessages';
 import {mountIslands, registerIslands} from './islands';
 
-registerIslands({AlternateNames, AnimalDialog, AnimalEggsDialog, AnimalWeightDialog, ApiTokenCopy, AuthDialog, CardPhotoDialog, CropFilterPicker, EmailStep, FediConnect, FeedComments, FeedMore, FirstStepsPlanter, GardenCards, GardenLayout, GardenPicker, GardenPlanter, GrowingTable, HarvestChart, JobPicker, LocationPicker, NurseryChip, NurseryPlanter, PhotoDialog, PhotoPicker, PlantPicker, PlantingPicker, PlantingActions, PlantingOrigin, PlantingRating, PostEditor, PrivateMessages, RecordDialog, ScientificNames, SeasonSuggestions, SeedLibrary, SeedStack, UseMyLocation});
+registerIslands({AlternateNames, AnimalDialog, AnimalEggsDialog, AnimalWeightDialog, ApiTokenCopy, AuthDialog, BarcodeInlineScanner, CardPhotoDialog, CropFilterPicker, EmailStep, FediConnect, FeedComments, FeedMore, FirstStepsPlanter, GardenCards, GardenLayout, GardenPicker, GardenPlanter, GrowingTable, HarvestChart, JobPicker, LocationPicker, NurseryChip, NurseryPlanter, PhotoDialog, PhotoPicker, PlantPicker, PlantingActions, PlantingOrigin, PlantingOriginFields, PlantingPicker, PlantingRating, PostEditor, PrivateMessages, RecordDialog, ScientificNames, SeasonSuggestions, SeedLibrary, SeedProductLookup, SeedStack, UseMyLocation});
 
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', () => mountIslands());
