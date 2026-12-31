@@ -141,9 +141,18 @@ describe "home page" do
         visit root_path
       end
 
-      it 'can plant, harvest, save seeds and add a photo in dialogs' do
-        pickers = %w[PlantPicker PlantingPicker PhotoPicker].map { |name| "[data-react-component=\"#{name}\"]" }
-        expect(page).to have_css(pickers.join(', '), minimum: 4, visible: :all)
+      it 'can plant and add a photo in dialogs' do
+        pickers = %w[PlantPicker PhotoPicker].map { |name| "[data-react-component=\"#{name}\"]" }
+        expect(page).to have_css(pickers.join(', '), minimum: 2, visible: :all)
+      end
+
+      it 'can save seeds in a dialog' do
+        expect(page).to have_css '.home-tile[data-record-dialog="seeds"]'
+      end
+
+      it 'lists their plantings when they choose to harvest', :js do
+        find('.home-tile[data-record-dialog="harvest"]').click
+        within('[role=dialog]') { expect(page).to have_button crop.name }
       end
     end
 

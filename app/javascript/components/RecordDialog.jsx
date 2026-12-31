@@ -7,20 +7,25 @@ import PlantingFlow from './PlantingFlow';
 // The record harvest and save seeds dialogs for every server-rendered link to
 // the full form. Nothing of its own is drawn: it listens for clicks on any
 // [data-record-dialog="harvest"] or [data-record-dialog="seeds"] link on the
-// page and opens the same dialog the home page does. A link for a particular
-// crop says which in data-crop-id and data-crop-name. The layout mounts it once.
+// page and opens the dialog over it. A link for a particular crop says which in
+// data-crop-id and data-crop-name. The layout mounts it once.
 //
-// The member's plantings come from plantingsUrl when first needed. The link's
+// The member's plantings come from plantingsUrl when first needed, and are kept
+// for the next link. Until they are here the link is marked busy. The link's
 // own href stays the fallback without JavaScript, and when the plantings cannot
 // be loaded.
 export default function RecordDialog({plantings_url: plantingsUrl}) {
   const [opened, setOpened] = useState(null); // {action, crop}, or null when closed
   const [plantings, setPlantings] = useState(null);
+  const loading = useRef(false);
   const open = useRef(null);
   open.current = async (trigger) => {
     const action = trigger.dataset.recordDialog;
     const crop = trigger.dataset.cropId ? {id: Number(trigger.dataset.cropId), name: trigger.dataset.cropName} : null;
     if (!plantings) {
+      if (loading.current) return;
+      loading.current = true;
+      trigger.setAttribute('aria-busy', 'true');
       try {
         const {ok, data} = await getJson(plantingsUrl);
         if (!ok) throw new Error('load failed');
@@ -28,6 +33,9 @@ export default function RecordDialog({plantings_url: plantingsUrl}) {
       } catch (error) {
         window.location.href = trigger.getAttribute('href');
         return;
+      } finally {
+        loading.current = false;
+        trigger.removeAttribute('aria-busy');
       }
     }
     setOpened({action, crop});
