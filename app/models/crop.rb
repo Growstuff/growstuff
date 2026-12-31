@@ -139,13 +139,17 @@ class Crop < ApplicationRecord
   # The record linked by the crops:match_ecocrop tasks or a crop wrangler, else one named like a scientific name of the crop,
   # else its parent's, so a variety of tomato reads what tomato does.
   def ecocrop_data
-    return ecocrop_record if ecocrop_record
+    ecocrop_record || ecocrop_record_by_name || parent&.ecocrop_data
+  end
 
-    scientific_names.each do |sn|
-      record = EcocropData.by_scientific_name(sn.name)
-      return record if record.present?
-    end
-    parent&.ecocrop_data
+  # Set by EcocropData.preload_for, when it has been looked up already for a list of crops at once.
+  attr_writer :ecocrop_record_by_name
+
+  # The EcoCrop record named like one of the crop's scientific names, the first that has one.
+  def ecocrop_record_by_name
+    return @ecocrop_record_by_name if defined?(@ecocrop_record_by_name)
+
+    scientific_names.lazy.filter_map { |scientific_name| EcocropData.by_scientific_name(scientific_name.name) }.first
   end
 
   # This crop's harvest style if it has one, else its parent's, so a variety of lettuce follows lettuce.

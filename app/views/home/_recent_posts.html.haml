@@ -1,6 +1,6 @@
 -# The latest forum posts as cards: under a plain heading for visitors, in a
 -# green-headed box for members (boxed).
-- posts = Post.preload(:author, :photos, crops: :photos).order(created_at: :desc).limit(3)
+- posts = Post.preload(:author, :photos, crops: :photos).order(created_at: :desc).limit(12)
 - if posts.any?
   - if boxed
     = home_section(t('.title'), action: link_to(t('.all_posts_short'), posts_path, class: 'home-section-add')) do

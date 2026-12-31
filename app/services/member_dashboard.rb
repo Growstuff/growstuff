@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # What a signed-in member sees on the home page: their own garden's numbers,
-# what is ready, and what gardeners at their latitude are doing this month.
+# what is ready, and what gardeners at their latitude are sowing this month.
 #
 # How much of it we show depends on how much they have recorded, so #stage
 # tells the views whether this is someone's first visit, their first year of
@@ -9,8 +9,6 @@
 class MemberDashboard
   NEARBY_KM = 150
   LATITUDE_BAND = 5
-
-  Comparison = Struct.new(:crop, :text, keyword_init: true)
 
   attr_reader :member
 
@@ -51,7 +49,7 @@ class MemberDashboard
   end
 
   def growing
-    @growing ||= member.plantings.current.includes({ crop: :parent }, :garden, :photos).order(planted_at: :desc).to_a
+    @growing ||= PlantingPreloader.load(member.plantings.current.order(planted_at: :desc))
   end
 
   # Plantings we expect to have something to pick by now.
@@ -65,88 +63,37 @@ class MemberDashboard
     ready + (growing - ready)
   end
 
-  def beds
-    counts = growing.group_by(&:garden_id)
-    gardens.map do |garden|
-      plantings = counts.fetch(garden.id, [])
-      { garden:, plantings: plantings.size, ready: plantings.count { |planting| ready.include?(planting) } }
-    end
+  # How many plantings in the last twelve months, and in the twelve before those with years_back: 1. The same for harvests
+  # and for the kilograms harvested.
+  def plantings_count(years_back: 0)
+    within = twelve_months(years_back)
+    planted_on.count { |date| within.cover?(date) }
   end
 
-  def plantings_this_year
-    member.plantings.where(planted_at: year_range(0)).count
+  def harvests_count(years_back: 0)
+    within = twelve_months(years_back)
+    harvested.count { |date, _weight| within.cover?(date) }
   end
 
-  def plantings_last_year
-    member.plantings.where(planted_at: year_range(1)).count
+  def kilograms(years_back: 0)
+    within = twelve_months(years_back)
+    harvested.sum { |date, weight| within.cover?(date) ? weight.to_f : 0 }.round
   end
 
-  def harvests_this_year
-    member.harvests.where(harvested_at: year_range(0)).count
-  end
-
-  def harvests_last_year
-    member.harvests.where(harvested_at: year_range(1)).count
-  end
-
-  def kilograms_this_year
-    kilograms(0)
-  end
-
-  def kilograms_last_year
-    kilograms(1)
+  # How much one of those totals, such as :kilograms, has gone up or down since the twelve months before.
+  def change_in(total)
+    public_send(total) - public_send(total, years_back: 1)
   end
 
   def seed_varieties
-    @seed_varieties ||= member.seeds.current.group(:crop_id).count.size
+    @seed_varieties ||= member.seeds.current.distinct.count(:crop_id)
   end
 
-  # Seed packets grouped by crop, biggest stash first.
-  def seeds_on_hand(limit = 3)
-    member.seeds.current.includes(:crop, :photos).group_by(&:crop).sort_by { |_crop, seeds| -seeds.size }.first(limit)
-  end
-
-  # Harvests and kilograms in each month of this year and of last year. Many
-  # harvests are recorded without a weight, so the counts are the fuller picture.
-  def harvest_by_month
-    @harvest_by_month ||= (1..12).map do |month|
-      {
-        month:,
-        harvests:  { this_year: monthly_totals[[0, month]][:count], last_year: monthly_totals[[1, month]][:count] },
-        kilograms: { this_year: monthly_totals[[0, month]][:kilograms], last_year: monthly_totals[[1, month]][:kilograms] }
-      }
-    end
-  end
-
-  # Crops they have grown in both this year and last, and how this year went.
-  def compared_with_last_year(limit = 3)
-    both = crop_ids_planted_in(0) & crop_ids_planted_in(1)
-    both.filter_map { |crop_id| sowing_comparison(crop_id) }.first(limit)
-  end
-
-  # The crops they planted in the month either side of this date last year,
-  # most planted first.
-  def planted_this_time_last_year(limit = 5)
-    around = @today - 1.year
-    member.plantings.where(planted_at: (around - 30.days)..(around + 30.days))
-      .joins(:crop).group('crops.name').order(Arel.sql('COUNT(*) DESC'), 'crops.name').limit(limit).count.keys
-  end
-
-  # People they follow first, then people nearby.
-  def activity(limit = 6)
-    @activity ||= (RecentActivity.events(followed_ids, following: true) + RecentActivity.events(nearby_ids, following: false))
-      .uniq { |event| [event.member, event.verb, event.subject] }
-      .first(limit)
-  end
-
-  # The most planted and harvested crops this month and the next two, by
-  # gardeners in the same band of latitude, in any year.
-  def at_latitude(months: 3)
-    return unless located?
-
-    Rails.cache.fetch(['at-latitude', band, @today.month, @today.year], expires_in: 6.hours) do
-      (0...months).map { |offset| month_leaders(((@today.month - 1 + offset) % 12) + 1) }
-    end
+  # The first day of each month of their first year, from the one they first planted in. It runs on to the month we are in
+  # when that is the same month a year later.
+  def first_year_months
+    first = [first_planted_on, @today].min.beginning_of_month
+    (0..12).map { |count| first >> count }.select { |month| month < first.next_year || month <= @today }
   end
 
   # Ten degrees of latitude centred, to the nearest five, on the member.
@@ -177,7 +124,7 @@ class MemberDashboard
 
     candidates = Rails.cache.fetch(['sowing-near', *WeatherReading.grid_point(member.latitude, member.longitude), months, @today.year],
                                    expires_in: 6.hours) do
-      leaders(Planting, :planted_at, months, 40, gardens: { id: nearby_garden_ids })
+      most_planted(months, gardens: { id: nearby_garden_ids })
     end
     crops_from(candidates, limit, leave_out_growing: false)
   end
@@ -236,17 +183,17 @@ class MemberDashboard
     end
   end
 
+  # The people they follow, and those near them, who have been active lately.
+  def active_neighbours
+    ActiveNeighbours.new(member).people
+  end
+
   def dismissed_count
     dismissed_crop_ids.size
   end
 
   def suggested_crop
     easy_to_sow(1).first
-  end
-
-  def band_label
-    low, high = [band.begin.abs, band.end.abs].minmax
-    "#{low}–#{high}°#{member.latitude.negative? ? 'S' : 'N'}"
   end
 
   def jobs_today_or_tomorrow?
@@ -268,43 +215,19 @@ class MemberDashboard
     limit ? found.first(limit) : found
   end
 
-  def year_range(years_back)
-    start = @today.beginning_of_year - years_back.years
-    start..start.end_of_year
+  # The twelve months up to today, or the twelve that ended that many years before.
+  def twelve_months(years_back)
+    (@today - (years_back + 1).years + 1.day)..(@today - years_back.years)
   end
 
-  def kilograms(years_back)
-    member.harvests.where(harvested_at: year_range(years_back)).sum(:si_weight).to_f.round
+  # The dates planted, since the start of the twelve months before the last ones.
+  def planted_on
+    @planted_on ||= member.plantings.where(planted_at: twelve_months(1).begin..).pluck(:planted_at)
   end
 
-  def monthly_totals
-    @monthly_totals ||= begin
-      totals = Hash.new { |hash, key| hash[key] = { count: 0, kilograms: 0.0 } }
-      [0, 1].each do |back|
-        harvested = member.harvests.where(harvested_at: year_range(back)).group('EXTRACT(MONTH FROM harvested_at)::int')
-        harvested.count.each { |month, count| totals[[back, month]][:count] = count }
-        harvested.sum(:si_weight).each { |month, kilos| totals[[back, month]][:kilograms] = kilos.to_f }
-      end
-      totals
-    end
-  end
-
-  def crop_ids_planted_in(years_back)
-    member.plantings.where(planted_at: year_range(years_back)).distinct.pluck(:crop_id)
-  end
-
-  def sowing_comparison(crop_id)
-    this_year = member.plantings.where(crop_id:, planted_at: year_range(0)).minimum(:planted_at)
-    last_year = member.plantings.where(crop_id:, planted_at: year_range(1)).minimum(:planted_at)
-    days = this_year.yday - last_year.yday
-    return if days.zero?
-
-    name = Crop.find(crop_id).name.capitalize
-    Comparison.new(crop: name, text: "sown #{pluralize_days(days.abs)} #{days.negative? ? 'earlier' : 'later'} than last year")
-  end
-
-  def pluralize_days(count)
-    count == 1 ? '1 day' : "#{count} days"
+  # The same for harvests, each date with its weight in kilograms, if it was weighed.
+  def harvested
+    @harvested ||= member.harvests.where(harvested_at: twelve_months(1).begin..).pluck(:harvested_at, :si_weight)
   end
 
   def dismissed_crop_ids
@@ -315,7 +238,7 @@ class MemberDashboard
     return [] unless located?
 
     Rails.cache.fetch(['sowing-candidates', band, @today.month, @today.year], expires_in: 6.hours) do
-      leaders(Planting, :planted_at, @today.month, 40)
+      most_planted(@today.month, gardens: { latitude: band })
     end
   end
 
@@ -328,33 +251,16 @@ class MemberDashboard
     @followed_ids ||= member.followed.pluck(:id)
   end
 
-  def nearby_ids
-    return [] unless located?
-
-    @nearby_ids ||= Member.located.near([member.latitude, member.longitude], NEARBY_KM, units: :km)
-      .where.not(id: member.id).reorder(nil).limit(40).pluck(:id) - followed_ids
-  end
-
   # The gardens, other than nurseries, within NEARBY_KM of the member.
   def nearby_garden_ids
     Garden.located_for_weather.near([member.latitude, member.longitude], NEARBY_KM, units: :km).reorder(nil).pluck(:id)
   end
 
-  def month_leaders(month)
-    {
-      month:,
-      planting:   leaders(Planting, :planted_at, month),
-      harvesting: leaders(Harvest, :harvested_at, month)
-    }
-  end
-
-  # month: a month number, or several.
-  def leaders(model, date_column, month, limit = 3, gardens: { latitude: band })
-    scope = model.joins(:crop)
-    scope = model == Planting ? scope.joins(:garden) : scope.joins(planting: :garden)
-    scope.where(gardens:)
-      .where("EXTRACT(MONTH FROM #{model.table_name}.#{date_column}) IN (?)", Array(month))
-      .group('crops.id', 'crops.name').order(Arel.sql('COUNT(*) DESC')).limit(limit).count
+  # The crops planted most in the gardens in a month, given as its number, or in several, in any year, most planted first.
+  def most_planted(month, gardens:)
+    Planting.joins(:crop, :garden).where(gardens:)
+      .where('EXTRACT(MONTH FROM plantings.planted_at) IN (?)', Array(month))
+      .group('crops.id', 'crops.name').order(Arel.sql('COUNT(*) DESC')).limit(40).count
       .map { |(crop_id, name), count| { crop_id:, name:, count: } }
   end
 end

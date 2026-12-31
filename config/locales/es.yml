@@ -1480,7 +1480,7 @@ es:
           drier: Más seco de lo habitual
           note: "%{percent}% de lo habitual en los últimos 12 meses"
           wetter: Más lluvioso de lo habitual
-      see: Ver tu zona
+      see: Ver las condiciones en %{place}
       title: El tiempo en tu zona
     added_to_stash: Se agregó con éxito la semilla %{crop} a tu alijo.
     blurb:
@@ -1494,71 +1494,50 @@ es:
       sign_in_mastodon: Iniciar sesión con Mastodon
       sign_up: Únete gratis
     dashboard:
-      add_bed: "+ cama"
-      add_seeds: "+ semillas"
-      all_gardens: Todos los jardines
-      all_plants: Todas las plantas
-      all_varieties:
-        one: Variedad %{count}
-        other: Todas las variedades %{count}
-      at_latitude: En tu latitud
-      at_latitude_note: Las mejores plantaciones de jardineros en %{band}
-      bed_counts: Plantaciones %{plantings} · %{ready} listo
-      beds: Camas
-      chip_growing: Creciente
-      chip_ready: Listo
-      col_bed: Cama
-      col_maturity: Madurez
-      col_plant: Planta
-      col_planted: plantado
-      col_progress: Progreso
-      compared: Comparado con el año pasado
-      compared_empty: Plante los mismos cultivos que el año pasado y los compararemos aquí.
-      compared_note: Mismas cosechas, este año y el pasado.
-      days:
-        one: "%{count} día"
-        other: "%{count} días"
+      activity:
+        counts:
+          harvest:
+            one: "%{count} cosecha"
+            other: "%{count} cosechas"
+          photo:
+            one: "%{count} foto"
+            other: "%{count} fotos"
+          planting:
+            one: "%{count} plantación"
+            other: "%{count} plantaciones"
+          seed:
+            one: "%{count} paquete de semillas"
+            other: "%{count} paquetes de semillas"
+          update:
+            one: "%{count} novedad"
+            other: "%{count} novedades"
+        empty: Nadie a quien sigues o que esté cerca de ti ha tenido actividad en los últimos 30 días.
+        see_all: Ver todo en Amigos y vecinos
+        title: Actividad de tus amigos y vecinos
       do_it: Hazlo
       done: Hecho
       easy_to_sow: Fácil de sembrar en %{month} cerca de ti
       first_plant: Introduzcamos su primera planta. Tarda aproximadamente un minuto.
       first_year: tu primer año
       following: siguiente
-      friends: mis amigos y vecinos
-      friends_empty: Sigue a algunos jardineros para ver qué están cultivando.
-      friends_note: Primero las personas a las que sigues y luego las personas cercanas a ti.
       garden_title_html: El jardín de <strong>%{name}</strong>
       get_started: empezar
-      growing_now: Creciendo ahora
-      harvest_by_month: Cosecha por mes
-      harvest_by_month_count: Cosechas
-      harvest_by_month_note_count: 'cosechas registradas: este año (verde) y el año pasado (pálido)'
-      harvest_by_month_note_weight: 'kg cosechados: este año (verde) y el año pasado (pálido). Sólo se cuentan las cosechas con un peso.'
-      harvest_by_month_unit_count: cosechas
-      harvest_by_month_unit_weight: kilos
-      harvest_by_month_weight: Peso
       harvest_soon: Cosecha pronto
-      harvesting: Cosecha
       hidden_suggestions:
         one: Has ocultado 1 cultivo sugerido.
         other: Has ocultado los cultivos sugeridos por %{count}.
-      last_year_planted: Por estas fechas el año pasado plantaste %{crops}.
-      no_seeds: Aún no se han guardado semillas.
       not_for_me: no para mi
       not_for_me_title: No volver a sugerir %{crop}
       nothing_ready: Nada está listo todavía.
-      nothing_to_show: Nada coincide.
       novice_lede:
         one: "%{count} cultivo de plantas. Buen comienzo."
         other: "%{count} plantas creciendo. Buen comienzo."
       plant_crop: Planta %{crop}
       plant_this: Planta esto
       planted_when: plantado %{when}
-      planting: Plantando
       plus_harvest: "+ Cosecha"
       plus_job: "+ Planificar un trabajo"
       plus_plant: "+ Planta"
-      ready: listo
       ready_now: listo ahora
       ready_title:
         one: La siembra %{count} está lista para cosechar.
@@ -1568,25 +1547,17 @@ es:
         ago: Hace %{time}
         today: hoy
         yesterday: ayer
-      see_all: ver todo
-      see_all_plantings:
-        one: Ver tu siembra
-        other: Ver todas las plantaciones %{count}
-      see_which: Mira cuáles ↓
       seeds_near: Semillas cerca de ti
       seeds_near_note: Vecinos ofreciendo semillas con las que puedes empezar.
-      seeds_note: Anota las semillas que compras o guárdalas tú mismo. Ambos van a tu biblioteca de semillas.
-      seeds_on_hand: Semillas a mano
-      seeds_to_start: Semillas para empezar esta primavera
       set_location: Cuéntanos dónde cultivas tu jardín
       show_hidden: Muéstralos de nuevo
       sow_body: Los jardineros de tu latitud lo están plantando este mes.
       sow_harvest: Plantada hoy, estaría lista para cosechar alrededor del %{date}.
       sow_title: Siembra %{crop} este %{month}
       started_in: Empezaste en %{month}. A continuación, tu primera cosecha y las siembras de la temporada.
-      stat_harvests: cosechas este año
-      stat_kilograms: cosechado este año
-      stat_plantings: plantaciones este año
+      stat_harvests: cosechas en los últimos 12 meses
+      stat_kilograms: cosechado en los últimos 12 meses
+      stat_plantings: plantaciones en los últimos 12 meses
       stat_varieties: variedades de semillas guardadas
       step_join: Únete a Growstuff
       step_location: Cuéntanos dónde cultivas tu jardín
@@ -1614,8 +1585,7 @@ es:
       tile_seeds_title: guardar semillas
       turn_on_suggestions: Vuelve a encenderlos
       view_all_suggestions: Ver todas las sugerencias para %{month}
-      view_seed_library: Ver su biblioteca de semillas
-      vs_last_year: vs el año pasado
+      vs_year_before: vs los 12 meses anteriores
       years_growing:
         one: "%{count} año creciendo"
         other: "%{count} años creciendo"

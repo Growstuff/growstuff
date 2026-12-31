@@ -1481,7 +1481,7 @@ de:
           drier: Trockener als üblich
           note: "%{percent}% der üblichen Menge in den letzten 12 Monaten"
           wetter: Nasser als üblich
-      see: Deinen Standort ansehen
+      see: Bedingungen in %{place} ansehen
       title: Das Wetter bei dir
     added_to_stash: "%{crop}-Seed erfolgreich zu Ihrem Vorrat hinzugefügt."
     blurb:
@@ -1495,71 +1495,50 @@ de:
       sign_in_mastodon: Mit Mastodon anmelden
       sign_up: Melden Sie sich kostenlos an
     dashboard:
-      add_bed: "+ Bett"
-      add_seeds: "+ Samen"
-      all_gardens: Alle Gärten
-      all_plants: Alle Pflanzen
-      all_varieties:
-        one: "%{count}-Sorte"
-        other: Alle %{count}-Sorten
-      at_latitude: In Ihrem Breitengrad
-      at_latitude_note: Top-Bepflanzungen von Gärtnern bei %{band}
-      bed_counts: "%{plantings} Pflanzungen · %{ready} bereit"
-      beds: Betten
-      chip_growing: Anbau
-      chip_ready: Bereit
-      col_bed: Bett
-      col_maturity: Reife
-      col_plant: Anlage
-      col_planted: Gepflanzt
-      col_progress: Fortschritt
-      compared: Im Vergleich zum letzten Jahr
-      compared_empty: Pflanzen Sie die gleichen Pflanzen wie im letzten Jahr und wir werden sie hier vergleichen.
-      compared_note: Gleiche Ernten, dieses und letztes Jahr
-      days:
-        one: "%{count} Tag"
-        other: "%{count} Tage"
+      activity:
+        counts:
+          harvest:
+            one: "%{count} Ernte"
+            other: "%{count} Ernten"
+          photo:
+            one: "%{count} Foto"
+            other: "%{count} Fotos"
+          planting:
+            one: "%{count} Pflanzung"
+            other: "%{count} Pflanzungen"
+          seed:
+            one: "%{count} Samenpackung"
+            other: "%{count} Samenpackungen"
+          update:
+            one: "%{count} Neuigkeit"
+            other: "%{count} Neuigkeiten"
+        empty: In den letzten 30 Tagen war niemand aktiv, dem du folgst oder der in deiner Nähe ist.
+        see_all: Alles unter Freunde & Nachbarn ansehen
+        title: Aktivitäten deiner Freunde und Nachbarn
       do_it: Mach es
       done: Erledigt
       easy_to_sow: Einfache Aussaat in %{month} in Ihrer Nähe
       first_plant: Lassen Sie uns Ihre erste Pflanze einpflanzen. Das dauert etwa eine Minute.
       first_year: Dein erstes Jahr
       following: folgende
-      friends: Meine Freunde und Nachbarn
-      friends_empty: Folgen Sie einigen Gärtnern, um zu sehen, was sie anbauen.
-      friends_note: Zuerst die Leute, denen du folgst, dann die Leute in deiner Nähe
       garden_title_html: "<strong>%{name}s</strong> Garten"
       get_started: Fangen Sie an
-      growing_now: Wächst jetzt
-      harvest_by_month: Monatlich ernten
-      harvest_by_month_count: Ernten
-      harvest_by_month_note_count: 'Erfasste Ernten: dieses Jahr (grün) und letztes Jahr (blass)'
-      harvest_by_month_note_weight: 'kg geerntet: dieses Jahr (grün) und letztes Jahr (blass). Es werden nur Ernten mit einem Gewicht gezählt.'
-      harvest_by_month_unit_count: Ernten
-      harvest_by_month_unit_weight: kg
-      harvest_by_month_weight: Gewicht
       harvest_soon: Ernte bald
-      harvesting: Ernte
       hidden_suggestions:
         one: Sie haben 1 vorgeschlagenen Zuschnitt ausgeblendet.
         other: Sie haben die von %{count} vorgeschlagenen Kulturen ausgeblendet.
-      last_year_planted: Ungefähr um diese Zeit haben Sie letztes Jahr %{crops} gepflanzt.
-      no_seeds: Noch keine Samen gespeichert.
       not_for_me: Nicht für mich
       not_for_me_title: Schlagen Sie %{crop} nicht noch einmal vor
       nothing_ready: Noch ist nichts fertig.
-      nothing_to_show: Nichts passt zusammen.
       novice_lede:
         one: "%{count} Pflanzenanbau. Schöner Anfang."
         other: "%{count} Pflanzen wachsen. Schöner Anfang."
       plant_crop: Werk %{crop}
       plant_this: Pflanzen Sie das
       planted_when: gepflanzt %{when}
-      planting: Pflanzen
       plus_harvest: "+ Ernte"
       plus_job: "+ Planen Sie einen Job"
       plus_plant: "+ Pflanze"
-      ready: bereit
       ready_now: Jetzt fertig
       ready_title:
         one: Die Pflanzung von %{count} ist zur Ernte bereit
@@ -1569,25 +1548,17 @@ de:
         ago: Vor %{time}
         today: Heute
         yesterday: gestern
-      see_all: alles sehen
-      see_all_plantings:
-        one: Sehen Sie sich Ihre Pflanzung an
-        other: Alle %{count}-Bepflanzungen ansehen
-      see_which: Sehen Sie, welche ↓
       seeds_near: Samen in Ihrer Nähe
       seeds_near_note: Nachbarn bieten Samen an, mit denen Sie beginnen können.
-      seeds_note: Notieren Sie die Samen, die Sie kaufen, oder speichern Sie sie selbst. Beide gehen in Ihre Samenbibliothek.
-      seeds_on_hand: Samen vorhanden
-      seeds_to_start: Mit der Aussaat soll in diesem Frühjahr begonnen werden
       set_location: Sagen Sie uns, wo Sie im Garten arbeiten
       show_hidden: Zeigen Sie sie noch einmal
       sow_body: Gärtner in Ihrem Breitengrad pflanzen es diesen Monat.
       sow_harvest: Wenn sie heute gepflanzt würde, wäre sie um %{date} erntereif.
       sow_title: Säe %{crop} dieses %{month}
       started_in: Sie haben in %{month} begonnen. Als nächstes folgt Ihre erste Ernte und die Aussaat für die Saison.
-      stat_harvests: Ernten in diesem Jahr
-      stat_kilograms: dieses Jahr geerntet
-      stat_plantings: Pflanzungen in diesem Jahr
+      stat_harvests: Ernten in den letzten 12 Monaten
+      stat_kilograms: in den letzten 12 Monaten geerntet
+      stat_plantings: Pflanzungen in den letzten 12 Monaten
       stat_varieties: Saatgutsorten gespeichert
       step_join: Treten Sie Growstuff bei
       step_location: Sagen Sie uns, wo Sie im Garten arbeiten
@@ -1615,8 +1586,7 @@ de:
       tile_seeds_title: Samen aufbewahren
       turn_on_suggestions: Schalten Sie sie wieder ein
       view_all_suggestions: Alle Vorschläge für %{month} anzeigen
-      view_seed_library: Sehen Sie sich Ihre Samenbibliothek an
-      vs_last_year: im Vergleich zum letzten Jahr
+      vs_year_before: im Vergleich zu den 12 Monaten davor
       years_growing:
         one: "%{count} Jahr wachsend"
         other: "%{count} Jahre wachsend"

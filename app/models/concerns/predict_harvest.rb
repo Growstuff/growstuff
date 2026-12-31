@@ -4,6 +4,8 @@ module PredictHarvest
   extend ActiveSupport::Concern
 
   included do
+    attr_writer :weather_days
+
     # dates
     def first_harvest_date
       return @first_harvest_date if defined?(@first_harvest_date)
@@ -21,11 +23,6 @@ module PredictHarvest
       return @first_harvest_predicted_at if defined?(@first_harvest_predicted_at)
 
       @first_harvest_predicted_at = heat_predicted_first_harvest_at || days_predicted_first_harvest_at
-    end
-
-    # Days from planting to when the first harvest is expected, if it is.
-    def predicted_days_to_first_harvest
-      (first_harvest_predicted_at.to_date - planted_at.to_date).to_i if first_harvest_predicted_at
     end
 
     def last_harvest_predicted_at
@@ -137,12 +134,24 @@ module PredictHarvest
 
       Rails.cache.fetch("#{cache_key_with_version}/heat_predicted_first_harvest_at", expires_in: 8.hours) do
         degree_days = GrowingDegreeDays.new(base: heat.tmin)
-        observed = weather_cell_readings.select(*WeatherReading::CHARTED).between(planted_at, Time.zone.today).order(:date).to_a
-        # Without a reading yet, ask from the day before planting: the default would ask when the planting is due, which
-        # depends on this date.
-        to_come = projected_weather_readings(after: observed.last&.date || (planted_at - 1), through: planted_at + heat.gmax)
+        observed = weather_days.between(weather_cell, planted_at, Time.zone.today)
+        to_come = projected_weather_days(after: observed.last&.date || (planted_at - 1), through: planted_at + heat.gmax)
         degree_days.date_reaching(heat.first_harvest_degree_days, observed) ||
           degree_days.date_reaching(heat.first_harvest_degree_days, observed + to_come)
+      end
+    end
+
+    # The highs and lows it is predicted from. A list of plantings shares one: see PlantingPreloader.
+    def weather_days
+      @weather_days ||= WeatherDays.new([self])
+    end
+
+    # The days after `after` through `through`, as the same days were a year earlier.
+    def projected_weather_days(after:, through:)
+      return [] if finished? || failed?
+
+      weather_days.between(weather_cell, (after + 1).prev_year, through.prev_year).map do |day|
+        WeatherDays::Day.new(day.date.next_year, day.temp_max_c, day.temp_min_c)
       end
     end
   end

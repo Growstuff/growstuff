@@ -5,7 +5,8 @@ require 'rails_helper'
 describe HomeController, '#index' do
   let(:member) { create(:member) }
   let(:variety) { 'Brandywine' }
-  let(:planting) { create(:planting, owner: member, planted_at: 1.week.ago.to_date, variety:) }
+  let(:crop) { create(:crop, median_days_to_first_harvest: 20) }
+  let(:planting) { create(:planting, owner: member, crop:, planted_at: 25.days.ago.to_date, variety:) }
   let(:page) { Capybara.string(response.body) }
   let(:card_selector) { ".home-crops .home-planting[href='#{planting_path(planting)}']" }
 
@@ -15,7 +16,7 @@ describe HomeController, '#index' do
     get root_path
   end
 
-  it 'shows the variety beneath the crop name on the first-year dashboard card' do
+  it 'shows the variety beneath the crop name on the first-year card of a planting that is ready' do
     expect(page).to have_css("#{card_selector} .home-crop-name + .home-planting-variety", text: variety)
   end
 

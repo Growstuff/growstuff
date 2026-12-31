@@ -1726,51 +1726,35 @@ en:
       sign_in_mastodon: Sign in with Mastodon
       sign_up: Join free
     dashboard:
-      add_bed: "+ bed"
-      add_seeds: "+ seeds"
-      all_gardens: All gardens
-      all_plants: All plants
-      all_varieties:
-        one: "%{count} variety"
-        other: All %{count} varieties
-      at_latitude: At your latitude
-      at_latitude_note: Top plantings by gardeners at %{band}
-      bed_counts: "%{plantings} plantings · %{ready} ready"
-      beds: Beds
-      chip_growing: Growing
-      chip_ready: Ready
-      col_bed: Bed
-      col_maturity: Maturity
-      col_plant: Plant
-      col_planted: Planted
-      col_progress: Progress
-      compared: Compared with last year
-      compared_empty: Plant the same crops as last year and we will compare them here.
-      compared_note: Same crops, this year and last
-      days:
-        one: "%{count} day"
-        other: "%{count} days"
+      activity:
+        counts:
+          harvest:
+            one: "%{count} harvest"
+            other: "%{count} harvests"
+          photo:
+            one: "%{count} photo"
+            other: "%{count} photos"
+          planting:
+            one: "%{count} planting"
+            other: "%{count} plantings"
+          seed:
+            one: "%{count} seed packet"
+            other: "%{count} seed packets"
+          update:
+            one: "%{count} update"
+            other: "%{count} updates"
+        empty: Nobody you follow or near you has been active in the last 30 days.
+        see_all: See everything on Friends & neighbours
+        title: Activity by your friends and neighbours
       do_it: Do it
       done: Done
       easy_to_sow: Easy to sow in %{month} near you
       first_plant: Let's get your first plant in. Pick a crop from the suggestions, or log what is already in your garden. It takes about a minute.
       first_year: Your first year
       following: following
-      friends: My friends & neighbours
-      friends_empty: Follow some gardeners to see what they are growing.
-      friends_note: People you follow first, then people near you
       garden_title_html: "<strong>%{name}'s</strong> garden"
       get_started: Get started
-      growing_now: Growing now
-      harvest_by_month: Harvest by month
-      harvest_by_month_count: Harvests
-      harvest_by_month_note_count: 'harvests recorded: this year (green) and last year (pale)'
-      harvest_by_month_note_weight: 'kg harvested: this year (green) and last year (pale). Only harvests with a weight are counted.'
-      harvest_by_month_unit_count: harvests
-      harvest_by_month_unit_weight: kg
-      harvest_by_month_weight: Weight
       harvest_soon: Harvest soon
-      harvesting: Harvesting
       hidden_suggestions:
         one: You've hidden 1 suggested crop.
         other: You've hidden %{count} suggested crops.
@@ -1778,23 +1762,18 @@ en:
         one: 1 job soon
         other: "%{count} jobs soon"
       jobs_today_go: My jobs →
-      last_year_planted: Around this time last year you planted %{crops}.
-      no_seeds: No seeds saved yet.
       not_for_me: Not for me
       not_for_me_title: Don't suggest %{crop} again
       nothing_ready: Nothing is ready yet.
-      nothing_to_show: Nothing matches.
       novice_lede:
         one: "%{count} plant growing. Nice start."
         other: "%{count} plants growing. Nice start."
       plant_crop: Plant %{crop}
       plant_this: Plant this
       planted_when: planted %{when}
-      planting: Planting
       plus_harvest: "+ Harvest"
       plus_job: "+ Plan a job"
       plus_plant: "+ Plant"
-      ready: ready
       ready_now: ready now
       ready_title:
         one: "%{count} planting is ready to harvest"
@@ -1804,25 +1783,17 @@ en:
         ago: "%{time} ago"
         today: today
         yesterday: yesterday
-      see_all: see all
-      see_all_plantings:
-        one: See your planting
-        other: See all %{count} plantings
-      see_which: See which ones ↓
       seeds_near: Seeds near you
       seeds_near_note: Neighbours offering seeds you can start with.
-      seeds_note: Record the seeds you buy or save yourself. Both go into your seed library.
-      seeds_on_hand: Seeds on hand
-      seeds_to_start: Seeds to start this spring
       set_location: Tell us where you garden
       show_hidden: Show them again
       sow_body: Gardeners at your latitude are planting it this month.
       sow_harvest: Planted today, it would be ready to harvest around %{date}.
       sow_title: Sow %{crop} this %{month}
       started_in: You started in %{month}. Next, your first harvest and the sowings for the season.
-      stat_harvests: harvests this year
-      stat_kilograms: harvested this year
-      stat_plantings: plantings this year
+      stat_harvests: harvests in the last 12 months
+      stat_kilograms: harvested in the last 12 months
+      stat_plantings: plantings in the last 12 months
       stat_varieties: seed varieties saved
       step_join: Join Growstuff
       step_location: Tell us where you garden
@@ -1865,8 +1836,7 @@ en:
       todo_name_save: Save name
       turn_on_suggestions: Turn them back on
       view_all_suggestions: View all suggestions for %{month}
-      view_seed_library: View your seed library
-      vs_last_year: vs last year
+      vs_year_before: vs the 12 months before
       years_growing:
         one: "%{count} year growing"
         other: "%{count} years growing"
@@ -1951,7 +1921,7 @@ en:
           note_below: "%{difference} °C below the usual over the last 30 days"
           note_close: "%{difference} °C from the usual over the last 30 days"
           warmer: Warmer than usual lately
-      see: See your place
+      see: See the conditions at %{place}
       title: Weather at your place
     why_join:
       neighbours:

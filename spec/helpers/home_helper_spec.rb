@@ -27,6 +27,12 @@ describe HomeHelper do
     end
   end
 
+  describe '#activity_summary' do
+    it 'lists the kinds in the same order whichever came first' do
+      expect(helper.activity_summary('update' => 2, 'harvest' => 1, 'planting' => 3)).to eq '3 plantings, 1 harvest and 2 updates'
+    end
+  end
+
   describe '#planting_picker_props' do
     subject(:props) { helper.planting_picker_props(dashboard) }
 
@@ -41,26 +47,6 @@ describe HomeHelper do
 
     it 'gives the address of the placeholder for a planting without a photo' do
       expect(props.first[:thumbnail]).to eq helper.image_path('placeholder_600.png')
-    end
-  end
-
-  describe '#growing_table_props' do
-    subject(:rows) { helper.growing_table_props(dashboard)[:rows] }
-
-    let(:planting) { create(:planting, variety:) }
-    let(:variety) { 'Brandywine' }
-    let(:dashboard) { instance_double(MemberDashboard, growing: [planting], ready: [], gardens: [planting.garden]) }
-
-    it 'includes the planting variety' do
-      expect(rows.first[:variety]).to eq variety
-    end
-
-    context 'without a variety' do
-      let(:variety) { nil }
-
-      it 'leaves the variety empty' do
-        expect(rows.first[:variety]).to be_nil
-      end
     end
   end
 end

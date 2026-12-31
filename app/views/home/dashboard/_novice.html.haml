@@ -1,4 +1,4 @@
--# First year of data: their plantings, what to pick, and what to start next.
+-# First year of data: where they are in the year, and what to pick.
 = render 'home/dashboard/header', dashboard:, title: t('home.dashboard.garden_title_html', name: current_member.login_name).html_safe
 %p.home-lede= t('home.dashboard.novice_lede', count: dashboard.growing.size, ready: dashboard.ready.first&.crop_name)
 = render 'home/dashboard/this_week', dashboard:
@@ -6,28 +6,18 @@
 = render 'home/dashboard/tiles', dashboard:
 
 = home_section(t('home.dashboard.first_year')) do
-  - started = dashboard.first_planted_on
+  - months = dashboard.first_year_months
   .home-year
-    - (1..12).each do |month|
-      - state = if month == Time.zone.today.month then 'now' elsif month == started.month then 'start' end
-      %span{ class: state }= month_name(month, abbreviated: true)
-  %p.home-section-note= t('home.dashboard.started_in', month: month_name(started.month))
+    - months.each do |month|
+      - state = if month == Time.zone.today.beginning_of_month then 'now' elsif month == months.first then 'start' end
+      %span{ class: state }= month_name(month.month, abbreviated: true)
+  %p.home-section-note= t('home.dashboard.started_in', month: month_name(dashboard.first_planted_on.month))
 
-= home_section(t('home.dashboard.growing_now'), action: plant_picker(dashboard, label: t('home.index.plant'), button_class: 'home-section-add')) do
+= home_section(t('home.dashboard.harvest_soon'), action: react_component('PlantingPicker', { action: 'harvest', label: t('home.index.harvest'), buttonClass: 'home-section-add', plantings: planting_picker_props(dashboard) })) do
+  - if dashboard.ready.empty?
+    %p= t('home.dashboard.nothing_ready')
   .home-crops
-    - dashboard.growing.first(8).each do |planting|
+    - dashboard.ready.first(3).each do |planting|
       = render 'home/dashboard/planting', planting:
-
-.row
-  .col-12.col-lg-6
-    = home_section(t('home.dashboard.harvest_soon'), action: react_component('PlantingPicker', { action: 'harvest', label: t('home.index.harvest'), buttonClass: 'home-section-add', plantings: planting_picker_props(dashboard) })) do
-      - if dashboard.ready.empty?
-        %p= t('home.dashboard.nothing_ready')
-      .home-crops
-        - dashboard.ready.first(3).each do |planting|
-          = render 'home/dashboard/planting', planting:
-  .col-12.col-lg-6= render 'home/dashboard/stash', dashboard:, title: t('home.dashboard.seeds_to_start')
-.row
-  .col-12.col-lg-6= render 'home/dashboard/friends', dashboard:
-  .col-12.col-lg-6= render 'home/dashboard/latitude', dashboard:
+= render 'home/dashboard/activity', dashboard:
 = render 'home/recent_posts', boxed: true

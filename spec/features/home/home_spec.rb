@@ -85,7 +85,7 @@ describe "home page" do
       end
 
       it { expect(page).to have_content "#{member.login_name}'s garden" }
-      it { expect(page).to have_content 'Harvest by month' }
+      it { expect(page).to have_content 'plantings in the last 12 months' }
     end
 
     describe 'ready banner' do
@@ -96,16 +96,12 @@ describe "home page" do
         visit root_path
       end
 
-      it 'links to the growing now section' do
-        expect(page).to have_link 'See which ones', href: '#growing-now'
-      end
-
-      it 'has a growing now section to link to' do
-        expect(page).to have_css 'section#growing-now'
+      it 'names the crops that are ready' do
+        expect(page).to have_css '.home-this-week', text: crop.name
       end
 
       it 'does not link the plantings stat' do
-        expect(page).to have_no_link 'plantings this year'
+        expect(page).to have_no_link 'plantings in the last 12 months'
       end
     end
 
@@ -133,6 +129,20 @@ describe "home page" do
 
       it { is_expected.to have_link 'Slugs in spring' }
       it { is_expected.to have_css '.home-post-card .home-post-photo img' }
+    end
+
+    describe 'activity by friends and neighbours' do
+      let(:friend) { create(:member) }
+
+      before do
+        member.follows.create!(followed: friend)
+        create(:planting, owner: friend, garden: friend.gardens.first, planted_at: Time.zone.yesterday)
+        visit root_path
+      end
+
+      it { is_expected.to have_css '.home-activity li', text: friend.login_name }
+      it { is_expected.to have_link href: neighbours_path }
+      it_behaves_like 'is accessible'
     end
 
     describe 'a member in their first year' do

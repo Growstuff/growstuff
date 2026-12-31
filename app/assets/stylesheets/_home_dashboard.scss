@@ -212,7 +212,7 @@ $dash-line: rgba(65, 63, 59, 0.15);
   .now { color: #212121; font-weight: 700; background: $orange; }
 }
 
-// Years of data: numbers, chart, table, beds
+// Years of data: the numbers
 .home-stats-tiles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -229,50 +229,6 @@ $dash-line: rgba(65, 63, 59, 0.15);
   span { font-size: 0.8rem; color: $dash-muted; }
 
   i { display: block; font-size: 0.75rem; font-style: normal; color: $dash-muted; }
-}
-
-.home-chart { display: flex; gap: 4px; height: 150px; align-items: flex-end; }
-
-.home-chart-month {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  min-width: 0;
-  height: 100%;
-
-  span { font-size: 0.7rem; color: $dash-muted; }
-
-  .now { color: #212121; font-weight: 700; }
-}
-
-.home-chart-toggle { margin-bottom: 0.75rem; }
-
-.home-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 0.75rem;
-
-  .home-chips { margin: 0; }
-
-  select { width: auto; }
-}
-
-.home-chart-bars {
-  display: flex;
-  gap: 2px;
-  align-items: flex-end;
-  width: 100%;
-  max-width: 30px;
-  height: 120px;
-
-  span { display: block; flex: 1; min-width: 0; min-height: 1px; }
-
-  .this-year { background: $green; }
-
-  .last-year { background: #a4c98c; }
 }
 
 .home-chips {
@@ -301,69 +257,34 @@ $dash-line: rgba(65, 63, 59, 0.15);
   th { padding: 8px; font-weight: 600; color: #413f3b; text-align: left; border-bottom: 1px solid rgba(65, 63, 59, 0.25); }
 
   td { padding: 8px; vertical-align: middle; border-top: 1px solid $dash-line; }
-
-  img { width: 30px; height: 30px; margin-right: 10px; object-fit: cover; border-radius: 3px; vertical-align: middle; }
 }
 
 .home-bar {
-  display: inline-block;
-  width: 90px;
+  display: block;
   height: 6px;
+  margin: 4px 10px 12px;
   overflow: hidden;
-  vertical-align: middle;
   background: #e0e0e0;
   border-radius: 3px;
 
   i { display: block; height: 100%; background: $green; }
 }
 
-.home-beds { display: flex; flex-wrap: wrap; gap: 12px; }
+// Who has been active lately
+.home-activity {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
 
-.home-bed {
-  flex: 1 1 160px;
-  padding: 12px;
-  color: #212121;
-  background: $beige;
-  border: 1px solid $dash-line;
-  border-radius: 4px;
+  li { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid $dash-line; }
 
-  b { display: block; }
+  li:first-child { padding-top: 0; border-top: 0; }
 
-  span { font-size: 0.8rem; color: $dash-muted; }
+  small { display: block; }
 }
 
-// Friends and neighbours, and the latitude table
-.home-feed {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  padding: 10px 0;
-  border-top: 1px solid $dash-line;
-
-  &:first-of-type { border-top: 0; }
-}
-
-.home-feed-avatar { width: 36px; height: 36px; object-fit: cover; border-radius: 50%; }
-
+// Someone the member follows, on the friends and neighbours page
 .home-following { color: $green; }
-
-.home-months {
-  width: 100%;
-  font-size: 0.9rem;
-  border-collapse: collapse;
-
-  td, th { padding: 9px 8px; text-align: left; vertical-align: top; border-top: 1px solid $dash-line; }
-
-  th { font-weight: 600; color: #413f3b; border-top: 0; }
-
-  .home-current-month { background: rgba(255, 165, 0, 0.12); }
-}
-
-.home-planting {
-  .home-bar { width: auto; margin: 4px 10px 12px; display: block; }
-
-  .home-bar i { display: block; height: 100%; background: $green; }
-}
 
 .home-planting-variety { display: block; padding: 0 10px 6px; font-size: 0.9rem; color: $dash-muted; }
 
@@ -396,8 +317,7 @@ $dash-line: rgba(65, 63, 59, 0.15);
 // Anything on the page that is a card you can press lifts and darkens its
 // edge on hover and keyboard focus, so it reads as a button.
 .home-tile,
-.home-crop,
-.home-bed {
+.home-crop {
   transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
   cursor: pointer;
 
@@ -419,13 +339,11 @@ $dash-line: rgba(65, 63, 59, 0.15);
 
 @media (prefers-reduced-motion: reduce) {
   .home-tile,
-  .home-crop,
-  .home-bed { transition: none; }
+  .home-crop { transition: none; }
 
   .home-tile:hover,
   .home-crop:hover,
   .home-crop:focus-within,
-  .home-bed:hover,
   .home-tile:focus-visible { transform: none; }
 }
 

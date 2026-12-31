@@ -1478,7 +1478,7 @@ zh:
           drier: 比常年干燥
           note: 过去 12 个月为常年降雨量的%{percent}%
           wetter: 比常年多雨
-      see: 查看您的地区
+      see: 查看%{place}的状况
       title: 您所在地区的天气
     added_to_stash: 已成功将 %{crop} 种子添加到您的储藏室中。
     blurb:
@@ -1492,71 +1492,50 @@ zh:
       sign_in_mastodon: 使用 Mastodon 登入
       sign_up: 免费加入
     dashboard:
-      add_bed: "+ 床"
-      add_seeds: "+ 种子"
-      all_gardens: 所有花园
-      all_plants: 所有植物
-      all_varieties:
-        one: "%{count}品种"
-        other: 所有 %{count} 品种
-      at_latitude: 在你的纬度
-      at_latitude_note: "%{band} 园丁的顶级种植"
-      bed_counts: "%{plantings} 种植 · %{ready} 准备就绪"
-      beds: 床位
-      chip_growing: 生长
-      chip_ready: 准备好
-      col_bed: 床
-      col_maturity: 到期
-      col_plant: 植物
-      col_planted: 种植
-      col_progress: 进步
-      compared: 与去年相比
-      compared_empty: 种植与去年相同的作物，我们将在这里进行比较。
-      compared_note: 今年和去年的作物相同
-      days:
-        one: "%{count} 天"
-        other: "%{count} 天"
+      activity:
+        counts:
+          harvest:
+            one: "%{count}次收获"
+            other: "%{count}次收获"
+          photo:
+            one: "%{count}张照片"
+            other: "%{count}张照片"
+          planting:
+            one: "%{count}次种植"
+            other: "%{count}次种植"
+          seed:
+            one: "%{count}包种子"
+            other: "%{count}包种子"
+          update:
+            one: "%{count}条更新"
+            other: "%{count}条更新"
+        empty: 过去30天内，您关注的人和附近的人都没有动态。
+        see_all: 在“朋友和邻居”中查看全部
+        title: 朋友和邻居的动态
       do_it: 做吧
       done: 完毕
       easy_to_sow: 在您附近的 %{month} 轻松播种
       first_plant: 让我们把你的第一株植物放进去。大约需要一分钟。
       first_year: 你的第一年
       following: 下列的
-      friends: 我的朋友和邻居
-      friends_empty: 跟随一些园丁看看他们正在种植什么。
-      friends_note: 首先关注您的人，然后是您附近的人
       garden_title_html: "<strong>%{name}</strong>花园"
       get_started: 开始使用
-      growing_now: 现在正在成长
-      harvest_by_month: 按月收获
-      harvest_by_month_count: 收获
-      harvest_by_month_note_count: 记录的收成：今年（绿色）和去年（浅色）
-      harvest_by_month_note_weight: 收获公斤数：今年（绿色）和去年（浅色）。仅计算有重量的收获。
-      harvest_by_month_unit_count: 收获
-      harvest_by_month_unit_weight: 千克
-      harvest_by_month_weight: 重量
       harvest_soon: 即将收获
-      harvesting: 收获
       hidden_suggestions:
         one: 您隐藏了 1 种建议裁剪。
         other: 您隐藏了 %{count} 建议的作物。
-      last_year_planted: 去年这个时候，您种植了 %{crops}。
-      no_seeds: 尚未保存种子。
       not_for_me: 不适合我
       not_for_me_title: 不再建议 %{crop}
       nothing_ready: 一切还没有准备好。
-      nothing_to_show: 没有任何匹配。
       novice_lede:
         one: "%{count} 植物生长。很好的开始。"
         other: "%{count} 植物正在生长。很好的开始。"
       plant_crop: 植物 %{crop}
       plant_this: 种这个
       planted_when: 种植 %{when}
-      planting: 种植
       plus_harvest: "+ 收获"
       plus_job: "+ 规划工作"
       plus_plant: "+ 植物"
-      ready: 准备好
       ready_now: 现在准备好了
       ready_title:
         one: "%{count} 播种准备收获"
@@ -1566,25 +1545,17 @@ zh:
         ago: "%{time} 前"
         today: 今天
         yesterday: 昨天
-      see_all: 查看全部
-      see_all_plantings:
-        one: 查看您的种植情况
-        other: 查看所有 %{count} 种植园
-      see_which: 看看有哪些↓
       seeds_near: 您附近的种子
       seeds_near_note: 邻居提供种子，您可以开始使用。
-      seeds_note: 记录你购买或自己保存的种子。两者都会进入您的种子库。
-      seeds_on_hand: 手头有种子
-      seeds_to_start: 今年春天开始播种
       set_location: 告诉我们你在哪里园艺
       show_hidden: 再次向他们展示
       sow_body: 你所在纬度的园丁本月正在种植它。
       sow_harvest: 今天播种，%{date} 左右即可收获。
       sow_title: 播种 %{crop} 这个 %{month}
       started_in: 您从 %{month} 开始。接下来，您的第一次收获和当季的播种。
-      stat_harvests: 今年的收获
-      stat_kilograms: 今年收获的
-      stat_plantings: 今年种植面积
+      stat_harvests: 过去 12 个月的收获
+      stat_kilograms: 过去 12 个月的收获量
+      stat_plantings: 过去 12 个月的种植
       stat_varieties: 保存的种子品种
       step_join: 加入Growstuff
       step_location: 告诉我们你在哪里园艺
@@ -1612,8 +1583,7 @@ zh:
       tile_seeds_title: 保存种子
       turn_on_suggestions: 重新打开它们
       view_all_suggestions: 查看 %{month} 的所有建议
-      view_seed_library: 查看您的种子库
-      vs_last_year: 与去年相比
+      vs_year_before: 与之前 12 个月相比
       years_growing:
         one: "%{count} 年增长"
         other: "%{count} 年成长"

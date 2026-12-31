@@ -2,4 +2,4 @@
   %b= value
   %span= label
   - if local_assigns[:change]&.nonzero?
-    %i= "#{change.positive? ? '+' : ''}#{change}#{local_assigns[:unit]} #{t('home.dashboard.vs_last_year')}"
+    %i= "#{change.positive? ? '+' : ''}#{change}#{local_assigns[:unit]} #{t('home.dashboard.vs_year_before')}"

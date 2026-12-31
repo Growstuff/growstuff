@@ -1619,7 +1619,7 @@ ja:
           drier: 平年より雨が少ない
           note: 過去12か月は平年の降水量の%{percent}%
           wetter: 平年より雨が多い
-      see: あなたの地域を見る
+      see: "%{place}の状況を見る"
       title: あなたの地域の天気
     blurb:
       intro: "%{site_name}はガーデナーのコミュニティです。"
@@ -1633,51 +1633,35 @@ ja:
       sign_up: 無料で参加
     added_to_stash: "%{crop} 個のシードを隠し場所に追加しました。"
     dashboard:
-      add_bed: "+ベッド"
-      add_seeds: "+ 種子"
-      all_gardens: すべての庭園
-      all_plants: すべての植物
-      all_varieties:
-        one: "%{count} 種類"
-        other: 全%{count}種類
-      at_latitude: あなたの緯度で
-      at_latitude_note: "%{band} の庭師によるトップの植栽"
-      bed_counts: "%{plantings} 件の植栽 · %{ready} 件の準備完了"
-      beds: ベッド
-      chip_growing: 成長する
-      chip_ready: 準備ができて
-      col_bed: ベッド
-      col_maturity: 成熟
-      col_plant: 植物
-      col_planted: 植えた
-      col_progress: 進捗
-      compared: 昨年との比較
-      compared_empty: 昨年と同じ作物を植えて、ここで比較してみます。
-      compared_note: 今年も昨年も同じ作物
-      days:
-        one: "%{count}日"
-        other: "%{count}日"
+      activity:
+        counts:
+          harvest:
+            one: "収穫%{count}件"
+            other: "収穫%{count}件"
+          photo:
+            one: "写真%{count}枚"
+            other: "写真%{count}枚"
+          planting:
+            one: "植え付け%{count}件"
+            other: "植え付け%{count}件"
+          seed:
+            one: "種の袋%{count}個"
+            other: "種の袋%{count}個"
+          update:
+            one: "更新%{count}件"
+            other: "更新%{count}件"
+        empty: 過去30日間、フォローしている人や近くの人の活動はありません。
+        see_all: 「友人と隣人」ですべて見る
+        title: 友人と隣人の活動
       do_it: やってみろよ
       done: 終わり
       easy_to_sow: 近くの%{month}で簡単に播種できます
       first_plant: 最初の植物を植えましょう。所要時間は 1 分ほどです。
       first_year: あなたの最初の年
       following: 続く
-      friends: 私の友人と隣人
-      friends_empty: 何人かの庭師をフォローして、何を育てているか見てみましょう。
-      friends_note: 最初にフォローしている人、次に近くの人
       garden_title_html: "<strong>%{name}の</strong>の庭"
       get_started: 始めましょう
-      growing_now: 今成長中
-      harvest_by_month: 月ごとの収穫
-      harvest_by_month_count: 収穫
-      harvest_by_month_note_count: '記録された収穫: 今年 (緑色) と昨年 (淡い色)'
-      harvest_by_month_note_weight: 収穫kg：今年（緑色）と昨年（淡い色）。重量のある収穫物のみがカウントされます。
-      harvest_by_month_unit_count: 収穫物
-      harvest_by_month_unit_weight: kg
-      harvest_by_month_weight: 重さ
       harvest_soon: もうすぐ収穫
-      harvesting: 収穫
       hidden_suggestions:
         one: 推奨作物 1 件を非表示にしました。
         other: "%{count} 件のおすすめ作物を非表示にしました。"
@@ -1685,23 +1669,18 @@ ja:
         one: もうすぐ 1 件の仕事
         other: もうすぐ%{count}件の求人
       jobs_today_go: 私の仕事 →
-      last_year_planted: 去年の今頃、あなたは%{crops}を植えました。
-      no_seeds: まだシードは保存されていません。
       not_for_me: 私のためではありません
       not_for_me_title: "%{crop} を再度提案しないでください"
       nothing_ready: まだ何も準備ができていません。
-      nothing_to_show: 何も一致しません。
       novice_lede:
         one: "%{count} 植物の成長。いいスタートだ。"
         other: "%{count} 個の植物が成長しています。いいスタートだ。"
       plant_crop: 植物 %{crop}
       plant_this: これを植えます
       planted_when: 植えられました %{when}
-      planting: 植付
       plus_harvest: "+ 収穫"
       plus_job: "+ 仕事を計画する"
       plus_plant: "+ 植物"
-      ready: 準備ができて
       ready_now: 今すぐ準備完了
       ready_title:
         one: "%{count} 個の苗が収穫の準備ができました"
@@ -1711,25 +1690,17 @@ ja:
         ago: "%{time}前"
         today: 今日
         yesterday: 昨日
-      see_all: すべて見る
-      see_all_plantings:
-        one: あなたの植栽を見てください
-        other: "%{count} 件の植栽をすべて見る"
-      see_which: どれかを見てください↓
       seeds_near: あなたの近くの種子
       seeds_near_note: 近所の人が、始められる種を提供してくれる。
-      seeds_note: 購入した種子や自分で保存した種子を記録します。どちらもシード ライブラリに入ります。
-      seeds_on_hand: 手持ちの種子
-      seeds_to_start: 今春から種まき開始予定
       set_location: どこでガーデニングをしているか教えてください
       show_hidden: もう一度見せてください
       sow_body: あなたの緯度の庭師が今月それを植えています。
       sow_harvest: 今日植えたら%{date}くらい収穫できると思います。
       sow_title: 種まき%{crop}これ%{month}
       started_in: "%{month}からスタートしました。次に、最初の収穫と今シーズンの種まきです。"
-      stat_harvests: 今年の収穫物
-      stat_kilograms: 今年収穫された
-      stat_plantings: 今年の植栽
+      stat_harvests: 過去12か月の収穫
+      stat_kilograms: 過去12か月の収穫量
+      stat_plantings: 過去12か月の植え付け
       stat_varieties: 保存された種子品種
       step_join: グロースタッフに参加する
       step_location: どこでガーデニングをしているか教えてください
@@ -1770,8 +1741,7 @@ ja:
       todo_name_save: 名前を保存する
       turn_on_suggestions: それらを再びオンにします
       view_all_suggestions: "%{month} のすべての提案を表示"
-      view_seed_library: シード ライブラリを表示する
-      vs_last_year: 去年との比較
+      vs_year_before: その前の12か月との比較
       years_growing:
         one: "%{count} 年成長"
         other: "%{count}年成長"

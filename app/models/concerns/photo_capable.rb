@@ -9,7 +9,12 @@ module PhotoCapable
 
     scope :has_photos, -> { includes(:photos).where.not(photos: { id: nil }) }
 
+    # Set when it has been found already, for a list of records at once.
+    attr_writer :default_photo
+
     def default_photo
+      return @default_photo if defined?(@default_photo)
+
       most_liked_photo
     end
 
