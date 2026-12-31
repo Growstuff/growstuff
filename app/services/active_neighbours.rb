@@ -20,7 +20,7 @@ class ActiveNeighbours
   def people
     @people ||= begin
       rows = Rails.cache.fetch(@neighbours.cache_key('active'), expires_in: 10.minutes) { find_people }
-      members = Member.where(id: rows.pluck(:id)).index_by(&:id)
+      members = Member.kept.where(id: rows.pluck(:id)).index_by(&:id)
       rows.filter_map { |row| Person.new(member: members[row[:id]], **row.except(:id)) if members[row[:id]] }
     end
   end
@@ -43,16 +43,12 @@ class ActiveNeighbours
   # count only for the people they follow.
   def event_counts
     followed = @neighbours.followed_ids
-    ids = Member.confirmed.where(id: followed | nearby_ids).ids
+    ids = Member.confirmed.kept.where(id: followed | @neighbours.ids_within_reach).ids
     return [] if ids.empty?
 
     TimelineService.by(ids, kinds: @neighbours.feed_kinds - %i(day_update), commenter_ids: followed)
       .where('event_at BETWEEN ? AND ?', DAYS.days.ago.beginning_of_day, Time.zone.now.end_of_day)
       .reorder(nil).group(:owner_id, :event_type)
       .pluck(:owner_id, *%w(event_type COUNT(*) MAX(event_at)).map { |sql| Arel.sql(sql) })
-  end
-
-  def nearby_ids
-    @neighbours.rings.reject { |ring| ring.key == :anywhere }.flat_map { |ring| ring.people.map(&:id) }
   end
 end

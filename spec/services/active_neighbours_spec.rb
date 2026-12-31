@@ -49,6 +49,27 @@ describe ActiveNeighbours do
     expect(people).to be_empty
   end
 
+  it 'finds someone further out when those close by have done nothing' do
+    Neighbours::MIN_NEARBY.times { create_located_member('Lower Hutt, NZ', -41.3, 174.8) }
+    further_out = create_located_member('Kapiti, NZ', -40.93, 175.0)
+    plant(further_out, yesterday)
+    expect(people.map(&:member)).to eq [further_out]
+  end
+
+  it 'leaves out someone banned, whose comments are still there' do
+    member.follows.create!(followed: friend)
+    create(:comment, author: friend, commentable: create(:post))
+    friend.discard
+    expect(people).to be_empty
+  end
+
+  it 'leaves out someone banned since it was last worked out' do
+    plant(near, yesterday)
+    described_class.new(member).people
+    near.discard
+    expect(people).to be_empty
+  end
+
   it 'has no more than a few' do
     (described_class::SHOWN + 1).times { plant(create_located_member('Lower Hutt, NZ', -41.3, 174.8), yesterday) }
     expect(people.size).to eq described_class::SHOWN

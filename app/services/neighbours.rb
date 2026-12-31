@@ -132,6 +132,9 @@ class Neighbours
     @rings ||= shows_nearby? && located? ? hydrate_rings(cached('rings', 6.hours) { build_rings }) : []
   end
 
+  # Everyone within the wider of RADII_KM, however many of them are close by, as ids.
+  def ids_within_reach = located? ? within(RADII_KM.max).reorder(nil).pluck(:id) : []
+
   # Whether nearby had to look beyond the first ring to find enough people.
   def widened?
     rings.many?(&:searched)

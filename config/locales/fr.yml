@@ -1516,8 +1516,6 @@ fr:
         see_all: Tout voir dans Amis et voisins
         title: Activité de vos amis et voisins
       vs_year_before: par rapport aux 12 mois précédents
-
-        '
       do_it: À faire
       done: Effectué
       easy_to_sow: Facile à semer dans %{month} près de chez vous
