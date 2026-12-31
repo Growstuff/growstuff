@@ -31,12 +31,13 @@ class NotificationsController < ApplicationController
 
   private
 
-  # CropBot's suggestions are the list of them. A comment is the comment, and the rest are the thing they were
-  # about.
+  # CropBot's suggestions are the list of them, and a year in the garden is its page. A comment is the comment, and
+  # the rest are the thing they were about.
   def notification_target(group)
     case group.kind
     when 'follow' then followers_target(group)
     when 'seed_suggestions' then suggestions_seeds_path
+    when 'year_summary' then member_year_summary_path(group.recipient, group.topic.edition_param)
     else group.topic ? polymorphic_path(group.topic, anchor: notification_anchor(group)) : notifications_path
     end
   end

@@ -2764,6 +2764,7 @@ en:
         other: "%{actors} are now following you"
       mention: "%{actors} mentioned you in %{topic}"
       seed_suggestions: "%{actors} read your seed packets, and has suggestions for you"
+      year_summary: "%{actors} has your %{topic} garden"
     time_ago: "%{time} ago"
     unread: Unread
   notifier_mailer:
@@ -5444,3 +5445,172 @@ en:
       all: Not authorized to %{action} %{subject}.
     read:
       notification: You must be signed in to view notifications.
+  year_summaries:
+    editions:
+      matariki: Matariki %{year}
+    show:
+      breadcrumb: "%{year} in the garden"
+      title: "%{name}'s %{year} in the garden"
+      whose: "%{name}'s %{year} · %{site}"
+      cover:
+        heading: "%{year} in the garden"
+      numbers:
+        heading: The year in numbers
+        plantings: plantings
+        harvests: harvests
+        crops: crops
+        harvest_kg: kg harvested
+        photos:
+          one: 1 photo
+          other: "%{count} photos"
+        seed_swaps:
+          one: 1 seed swap
+          other: "%{count} seed swaps"
+        jobs_done:
+          one: 1 job done
+          other: "%{count} jobs done"
+        observations:
+          one: 1 observation
+          other: "%{count} observations"
+        new_followers:
+          one: 1 new follower
+          other: "%{count} new followers"
+      top_crop:
+        heading: Top crop
+        plantings:
+          one: 1 planting
+          other: "%{count} plantings"
+        harvests:
+          one: 1 harvest
+          other: "%{count} harvests"
+        varieties:
+          one: 1 variety
+          other: "%{count} varieties"
+        first_flowered: First flowered on %{date}
+        first_harvest: First harvest on %{date}
+        observations:
+          one: 1 observation
+          other: "%{count} observations"
+      new_crops:
+        heading: New this year
+        intro:
+          one: 1 crop never grown before
+          other: "%{count} crops never grown before"
+        fastest:
+          one: "Fastest to harvest: %{crop}, picked 1 day after planting"
+          other: "Fastest to harvest: %{crop}, picked %{count} days after planting"
+      months:
+        heading: Month by month
+        busiest:
+          one: "Busiest month: %{month}, with 1 harvest"
+          other: "Busiest month: %{month}, with %{count} harvests"
+        chart_label: Plantings and harvests in each month
+        month_title: "%{month}: %{plantings} plantings, %{harvests} harvests"
+        plantings: Plantings
+        harvests: Harvests
+      photos:
+        heading: In pictures
+        count:
+          one: 1 photo.
+          other: "%{count} photos."
+        most_photographed: Most photographed, %{crop}.
+        more:
+          one: "+1"
+          other: "+%{count}"
+      posts:
+        heading: Posts
+        count:
+          one: 1 post, about %{words} words
+          other: "%{count} posts, about %{words} words"
+        most_commented: "Most talked about:"
+        comments:
+          one: 1 comment
+          other: "%{count} comments"
+        commenters:
+          one: from 1 person
+          other: from %{count} people
+      conversations:
+        heading: Conversations
+        given: comments written
+        received: comments received
+        top_people: "Talked most with:"
+        gardeners:
+          one: Commented on 1 gardener's posts
+          other: Commented on %{count} gardeners' posts
+      type:
+        heading: What kind of gardener
+        runner_up: "Close behind: %{type}."
+        still_growing:
+          one: 1 planting still in the ground
+          other: "%{count} plantings still in the ground"
+    splash:
+      kicker: CropBot has your %{year} garden
+      heading: Your %{year} in the garden is ready
+      intro: What you planted, picked and noticed, the crop you grew most, and what kind of gardener you were.
+      dismiss: Not now
+      see: See my year
+    types:
+      experimenter:
+        name: The Experimenter
+        tagline: Always trying something new.
+        evidence:
+          one: 1 crop you'd never grown before
+          other: "%{count} crops you'd never grown before"
+      devotee:
+        name: The Devotee
+        tagline: You know what you love, and you grow it.
+        evidence: "%{percent}% of your plantings were one crop"
+      harvester:
+        name: The Harvester
+        tagline: Plenty to pick, and you picked it.
+        evidence: "%{count} harvests, %{per_planting} for each planting"
+      succession_sower:
+        name: The Succession Sower
+        tagline: A little and often, all season long.
+        evidence: "%{count} sowings of one crop, a few weeks apart"
+      seed_saver:
+        name: The Seed Saver
+        tagline: Next year's garden starts with you.
+        evidence:
+          one: 1 packet of seed saved or passed on
+          other: "%{count} packets of seed saved or passed on"
+      perennial_planner:
+        name: The Perennial Planner
+        tagline: Planting for the years ahead.
+        evidence: "%{percent}% of your plantings were perennials"
+      year_rounder:
+        name: The Year-Rounder
+        tagline: Something on the go every season.
+        evidence: Busy in %{count} months of the year
+      season_sprinter:
+        name: The Season Sprinter
+        tagline: When it's time, you're ready.
+        evidence: "%{percent}% of your plantings in 90 busy days"
+      neighbourly_one:
+        name: The Neighbourly One
+        tagline: The garden is better shared.
+        evidence: "%{count} comments, posts, follows and seed swaps"
+      record_keeper:
+        name: The Record Keeper
+        tagline: Every planting noted, every harvest weighed.
+        evidence: "Your records were %{percent}% complete"
+      organiser:
+        name: The Organiser
+        tagline: You make a plan, and then you do it.
+        evidence: "%{count} of the %{planned} jobs you planned, done"
+      observer:
+        name: The Observer
+        tagline: You notice what the garden is telling you.
+        evidence: "%{count} observations across %{plantings} plantings"
+      new_shoot:
+        name: The New Shoot
+        tagline: Your first year with us, and off to a good start.
+        evidence:
+          one: 1 planting in your first year
+          other: "%{count} plantings in your first year"
+      steady_gardener:
+        name: The Steady Gardener
+        tagline: Season after season, the garden grows.
+        evidence:
+          one: 1 planting or harvest this year
+          other: "%{count} plantings and harvests this year"

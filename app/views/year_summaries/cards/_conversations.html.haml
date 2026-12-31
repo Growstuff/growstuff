@@ -1,0 +1,17 @@
+-# Only for a member who wrote or was sent at least three comments.
+- talk = stats['conversations'].to_h
+- if talk['given'].to_i + talk['received'].to_i >= 3
+  - heading = t('year_summaries.show.conversations.heading')
+  = render 'year_summaries/card', **card, id: 'conversations', heading: do
+    %dl.wrapped-numbers
+      - %w(given received).each do |key|
+        .wrapped-number
+          %dd= talk[key]
+          %dt= t("year_summaries.show.conversations.#{key}")
+    - if talk['top_people'].present?
+      %p= t('year_summaries.show.conversations.top_people')
+      %ul.wrapped-tags
+        - talk['top_people'].each do |person|
+          %li= link_to person['login_name'], member_path(person['slug'])
+    - if talk['gardeners_commented_on'].to_i.positive?
+      %p.wrapped-supporting= t('year_summaries.show.conversations.gardeners', count: talk['gardeners_commented_on'])

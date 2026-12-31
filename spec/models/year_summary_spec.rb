@@ -27,4 +27,43 @@ describe YearSummary do
       expect(summary).not_to be_valid
     end
   end
+
+  describe '#subject' do
+    it 'is the year for a calendar edition' do
+      expect(build(:year_summary, edition: 'calendar-2026').subject).to eq '2026'
+    end
+
+    it 'names a Matariki edition' do
+      expect(build(:year_summary, edition: 'matariki-2027').subject).to eq 'Matariki 2027'
+    end
+  end
+
+  describe '.edition_from_param' do
+    it 'takes a bare year as a calendar edition' do
+      expect(described_class.edition_from_param('2026')).to eq 'calendar-2026'
+    end
+
+    it 'keeps any other edition as it is' do
+      expect(described_class.edition_from_param('matariki-2027')).to eq 'matariki-2027'
+    end
+  end
+
+  describe '.waiting_for' do
+    let(:member) { create(:member) }
+    let!(:summary) { create(:year_summary, member:, notified_at: Time.current) }
+
+    it 'is the summary they were told about' do
+      expect(described_class.waiting_for(member)).to eq summary
+    end
+
+    it 'is nil once they have dismissed it' do
+      summary.dismiss!
+      expect(described_class.waiting_for(member.reload)).to be_nil
+    end
+
+    it 'is nil before they are told' do
+      summary.update!(notified_at: nil)
+      expect(described_class.waiting_for(member)).to be_nil
+    end
+  end
 end

@@ -42,7 +42,7 @@ class YearStats
 
   # What each gardener type is judged on. See GardenerTypes.
   def type_metrics
-    {
+    @type_metrics ||= {
       joined_in_period:       period.cover?(member.created_at&.to_date),
       planted_before:         planted_before_period?,
       plantings:              plantings.size,

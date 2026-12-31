@@ -61,6 +61,22 @@ describe YearSummaryBuilder do
     end
   end
 
+  describe '#notify_all' do
+    before do
+      create(:cropbot)
+      builder.build_all
+    end
+
+    it 'tells each member their summary is ready' do
+      expect { builder.notify_all }.to change { gardener.notifications.count }.by(1)
+    end
+
+    it 'tells them only once' do
+      builder.notify_all
+      expect { builder.notify_all }.not_to(change { gardener.notifications.count })
+    end
+  end
+
   context 'with an edition we do not know' do
     it 'refuses it' do
       expect { described_class.new('solstice-2025') }.to raise_error(ArgumentError)

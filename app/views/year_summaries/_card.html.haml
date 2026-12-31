@@ -1,0 +1,6 @@
+-# One card of the story. Every card says whose year it is, so a screenshot of one still does.
+- whose = t('year_summaries.show.whose', name: member.login_name, year: summary.subject, site: request.host)
+%section.wrapped-card{ class: local_assigns[:css_class], 'aria-labelledby': "wrapped-#{id}" }
+  %h2.wrapped-card-heading{ id: "wrapped-#{id}" }= heading
+  .wrapped-card-body= yield
+  %p.wrapped-card-name= whose

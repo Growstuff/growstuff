@@ -1,0 +1,15 @@
+- top = stats['top_crop']
+- if top
+  = render 'year_summaries/card', **card, id: 'top-crop', heading: t('year_summaries.show.top_crop.heading') do
+    %p.wrapped-big-name= link_to top['name'], crop_path(top['crop_id'])
+    %ul.wrapped-facts
+      %li= t('year_summaries.show.top_crop.plantings', count: top['plantings'])
+      %li= t('year_summaries.show.top_crop.harvests', count: top['harvests'])
+      - if top['varieties'].to_i.positive?
+        %li= t('year_summaries.show.top_crop.varieties', count: top['varieties'])
+      - if top['first_flowered_on']
+        %li= t('year_summaries.show.top_crop.first_flowered', date: l(top['first_flowered_on'].to_date, format: :long))
+      - if top['first_harvest_on']
+        %li= t('year_summaries.show.top_crop.first_harvest', date: l(top['first_harvest_on'].to_date, format: :long))
+      - if top['observations'].to_i.positive?
+        %li= t('year_summaries.show.top_crop.observations', count: top['observations'])

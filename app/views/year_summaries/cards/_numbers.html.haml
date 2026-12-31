@@ -1,0 +1,10 @@
+- big = stats['big_numbers'].to_h
+= render 'year_summaries/card', **card, id: 'numbers', heading: t('year_summaries.show.numbers.heading') do
+  %dl.wrapped-numbers
+    - %w(plantings harvests crops harvest_kg).each do |key|
+      .wrapped-number
+        %dd= number_with_precision(big[key], precision: 1, strip_insignificant_zeros: true, delimiter: ',')
+        %dt= t("year_summaries.show.numbers.#{key}")
+  - supporting = year_summary_supporting(big)
+  - if supporting.present?
+    %p.wrapped-supporting= supporting

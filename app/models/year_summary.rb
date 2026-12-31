@@ -24,8 +24,42 @@ class YearSummary < ApplicationRecord
     EDITION_KINDS[kind]&.call(year.to_i)
   end
 
+  # The edition as its address says it: 2026 for calendar-2026, as most are calendar years.
+  def self.edition_from_param(param)
+    param.to_s.match?(/\A\d{4}\z/) ? "calendar-#{param}" : param.to_s
+  end
+
+  # The newest summary a member has been told about and hasn't seen or dismissed, to show them once.
+  def self.waiting_for(member)
+    member.year_summaries.where.not(notified_at: nil).order(period_end: :desc).first.then do |summary|
+      summary unless summary.nil? || summary.dismissed?
+    end
+  end
+
   def period
     period_start..period_end
+  end
+
+  # What goes in its address: 2026, or matariki-2027.
+  def edition_param
+    edition.delete_prefix('calendar-')
+  end
+
+  # The year it is of, as people say it: 2026, or Matariki 2027.
+  def subject
+    kind, year = EDITION_FORMAT.match(edition)&.captures
+    kind == 'calendar' ? year : I18n.t("year_summaries.editions.#{kind}", year:, default: edition)
+  end
+
+  # Seen or put aside by its member, so it no longer waits for them. Kept in their settings.
+  def dismissed?
+    member.settings.fetch('year_summaries_dismissed', []).include?(edition)
+  end
+
+  def dismiss!
+    dismissed = (member.settings.fetch('year_summaries_dismissed', []) + [edition]).uniq
+    settings = member.settings.merge('year_summaries_dismissed' => dismissed)
+    member.update_column(:settings, settings) # rubocop:disable Rails/SkipsModelValidations
   end
 
   private

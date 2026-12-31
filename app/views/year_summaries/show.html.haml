@@ -1,0 +1,18 @@
+:ruby
+  stats = @summary.stats
+  card = { member: @member, summary: @summary }
+  title = t('year_summaries.show.title', name: @member.login_name, year: @summary.subject)
+- content_for :title, title
+- content_for :opengraph do
+  = tag.meta(property: 'og:title', content: title)
+  = tag.meta(property: 'og:image', content: avatar_uri(@member, 200))
+  = tag.meta(property: 'og:url', content: request.original_url)
+
+- content_for :breadcrumbs do
+  %li.breadcrumb-item= link_to @member.login_name, member_path(@member)
+  %li.breadcrumb-item.active= t('year_summaries.show.breadcrumb', year: @summary.subject)
+
+-# The cards in the story's order. Each leaves itself out when it has nothing to show.
+.wrapped
+  - %w(cover numbers top_crop new_crops months photos posts conversations type).each do |name|
+    = render "year_summaries/cards/#{name}", card:, stats:

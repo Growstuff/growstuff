@@ -30,6 +30,8 @@
 
         = render "shared/flash_messages", flash: flash
         = render 'shared/first_steps' if first_steps_bar?
+        - waiting = waiting_year_summary
+        = render 'year_summaries/splash', summary: waiting if waiting
         %main= yield
 
     -# Every "add photo" link opens its dialog over the page (see PhotoDialog), and

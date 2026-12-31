@@ -22,10 +22,18 @@ class YearSummaryBuilder
     types = GardenerTypes.new(stats.transform_values(&:type_metrics))
     now = Time.current
     stats.each do |member_id, member_stats|
-      save(member_id, member_stats.to_h.merge(types: types.for(member_id)), now)
+      save(member_id, member_stats.to_h.merge(types: types.for(member_id).merge(metrics: member_stats.type_metrics)), now)
     end
     YearSummary.where(edition:).where.not(member_id: stats.keys).delete_all
     stats.size
+  end
+
+  # Tells each member whose summary is built, and who hasn't been told, that it is ready. Returns how many were told.
+  def notify_all
+    YearSummary.where(edition:, notified_at: nil).includes(:member).find_each.count do |summary|
+      YearSummaryNotifier.with(record: summary).deliver(summary.member)
+      summary.update!(notified_at: Time.current)
+    end
   end
 
   # Members who signed in since the period began and have a planting in it.

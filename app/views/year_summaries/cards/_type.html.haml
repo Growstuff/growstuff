@@ -1,0 +1,18 @@
+:ruby
+  summary = card[:summary]
+  type = summary.gardener_type
+  runner_up = summary.runner_up_type
+  heading = t('year_summaries.show.type.heading')
+- if type
+  = render 'year_summaries/card', **card, id: 'type', css_class: 'wrapped-type', heading: do
+    %p.wrapped-big-name= t("year_summaries.types.#{type}.name")
+    %p= t("year_summaries.types.#{type}.tagline")
+    - evidence = year_summary_evidence(summary, type)
+    - if evidence
+      %p.wrapped-supporting= evidence
+    - if runner_up
+      %p
+        = t('year_summaries.show.type.runner_up', type: t("year_summaries.types.#{runner_up}.name"))
+        %small.text-muted= year_summary_evidence(summary, runner_up)
+    - if stats['still_growing'].to_i.positive?
+      %p.wrapped-supporting= t('year_summaries.show.type.still_growing', count: stats['still_growing'])

@@ -1,0 +1,20 @@
+-# Covers the page, until they look or put it aside, to tell a member their year in the garden is ready.
+:ruby
+  member = summary.member
+  big = summary.stats['big_numbers'].to_h
+.wrapped-splash{ role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'wrapped-splash-heading' }
+  .wrapped-splash-panel
+    = render 'jobs/snail', css_class: 'wrapped-splash-snail'
+    %p.wrapped-splash-kicker= t('year_summaries.splash.kicker', year: summary.subject)
+    %h2#wrapped-splash-heading= t('year_summaries.splash.heading', year: summary.subject)
+    %dl.wrapped-numbers.wrapped-splash-numbers
+      - %w(plantings harvests crops).each do |key|
+        .wrapped-number
+          %dd= number_with_delimiter(big[key].to_i)
+          %dt= t("year_summaries.show.numbers.#{key}")
+    %p= t('year_summaries.splash.intro', year: summary.subject)
+    .wrapped-splash-actions
+      = button_to t('year_summaries.splash.dismiss'),
+                  member_year_summary_dismissal_path(member, summary.edition_param), class: 'btn btn-link'
+      = link_to t('year_summaries.splash.see'), member_year_summary_path(member, summary.edition_param),
+                class: 'btn btn-primary btn-lg', autofocus: true

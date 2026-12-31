@@ -1,0 +1,16 @@
+-# Only for a member who added at least four photos: the top crop's newest first, then one a month.
+- photos = stats['photos'].to_h
+- if photos['count'].to_i >= 4
+  - montage = year_summary_photos(stats).first(5)
+  - extra = photos['count'].to_i - montage.size
+  = render 'year_summaries/card', **card, id: 'photos', heading: t('year_summaries.show.photos.heading') do
+    .wrapped-montage
+      - montage.each do |photo|
+        = link_to photo_path(photo) do
+          = image_tag(photo.thumbnail_url, alt: photo.title, loading: 'lazy')
+      - if extra.positive?
+        %span.wrapped-montage-more= t('year_summaries.show.photos.more', count: extra)
+    %p.wrapped-supporting
+      = t('year_summaries.show.photos.count', count: photos['count'])
+      - if (crop = photos['most_photographed'])
+        = t('year_summaries.show.photos.most_photographed', crop: crop['name'])

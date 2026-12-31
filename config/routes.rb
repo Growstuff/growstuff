@@ -197,6 +197,9 @@ Rails.application.routes.draw do
     get 'feed', to: 'member_feeds#show'
     resource :stall, only: :show
     resources :domesticated_animals, only: :index
+    # Their year in the garden: /members/kate/wrapped/2026, or /members/kate/wrapped/matariki-2027.
+    get 'wrapped/:edition', to: 'year_summaries#show', as: :year_summary
+    post 'wrapped/:edition/dismissal', to: 'year_summaries#dismiss', as: :year_summary_dismissal
     # Before the gardens resource, so "inactive" isn't taken for a garden's slug.
     get 'gardens/inactive' => 'gardens#inactive', as: :inactive_gardens
     # param: :slug to match the top-level gardens resource, so the controller's

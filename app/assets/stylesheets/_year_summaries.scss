@@ -1,0 +1,195 @@
+// A member's year in the garden: a column of cards, each one a screen of the story.
+.wrapped {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin: 0 auto 2rem;
+  max-width: 40rem;
+}
+
+.wrapped-card {
+  background: $white;
+  border: 2px solid $brown;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 0;
+  min-height: 18rem;
+  padding: 1.5rem;
+}
+
+// Cards are sections, so this undoes the green bar every section's heading gets.
+.wrapped-card-heading {
+  background-color: transparent;
+  box-shadow: none;
+  color: darken($green, 5%);
+  padding: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.wrapped-card-body { flex: 1; }
+
+.wrapped-card-name {
+  border-top: 1px solid rgba($brown, 0.2);
+  color: $ink-muted;
+  font-size: 0.85rem;
+  margin: 0;
+  padding-top: 0.5rem;
+}
+
+.wrapped-cover {
+  background: lighten($green, 50%);
+  text-align: center;
+
+  .wrapped-card-heading { font-size: 1.75rem; letter-spacing: 0; text-transform: none; }
+}
+
+.wrapped-avatar { border: 3px solid $brown; margin-bottom: 1rem; }
+
+.wrapped-big-name { font-size: 2rem; font-weight: 700; line-height: 1.2; margin-bottom: 0.5rem; }
+
+.wrapped-numbers {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  margin: 0 0 1rem;
+
+  dd { font-size: 2.5rem; font-weight: 700; line-height: 1; margin: 0; }
+  dt { color: $ink-muted; font-weight: 400; }
+}
+
+.wrapped-supporting { color: $ink-muted; margin: 0; }
+
+.wrapped-facts { list-style: none; margin: 0; padding: 0; }
+
+.wrapped-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+
+  li { background: $beige; border-radius: 999px; padding: 0.2rem 0.75rem; }
+}
+
+// Plantings rise above the month names and harvests hang below them.
+.wrapped-months {
+  align-items: stretch;
+  display: grid;
+  gap: 2px;
+  grid-template-columns: repeat(12, 1fr);
+  margin: 1rem 0 0.5rem;
+}
+
+.wrapped-month { display: flex; flex-direction: column; }
+
+.wrapped-month-up,
+.wrapped-month-down { display: flex; height: 5rem; }
+.wrapped-month-up { align-items: flex-end; }
+.wrapped-month-down { align-items: flex-start; }
+
+.wrapped-month-label { color: $ink-muted; font-size: 0.7rem; padding: 2px 0; text-align: center; }
+
+.wrapped-month-busiest .wrapped-month-label { color: $body-color; font-weight: 700; }
+
+.wrapped-bar { border-radius: 2px; min-height: 0; width: 100%; }
+
+@for $step from 0 through 20 {
+  .wrapped-bar-#{$step * 5} { height: $step * 5%; }
+}
+.wrapped-bar-planted { background: $green; }
+.wrapped-bar-harvested { background: $orange; }
+
+.wrapped-legend { color: $ink-muted; font-size: 0.85rem; margin: 0; }
+
+.wrapped-key {
+  border-radius: 2px;
+  display: inline-block;
+  height: 0.75rem;
+  margin: 0 0.25rem 0 0.75rem;
+  width: 0.75rem;
+
+  &:first-child { margin-left: 0; }
+}
+
+.wrapped-montage {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 1rem;
+
+  img { aspect-ratio: 1; border-radius: 4px; object-fit: cover; width: 100%; }
+
+  a:first-child { grid-column: span 2; grid-row: span 2; }
+}
+
+.wrapped-montage-more {
+  align-items: center;
+  aspect-ratio: 1;
+  background: $beige;
+  border-radius: 4px;
+  display: flex;
+  font-size: 1.5rem;
+  font-weight: 700;
+  justify-content: center;
+}
+
+.wrapped-type {
+  background: lighten($orange, 40%);
+
+  .wrapped-big-name { font-size: 2.25rem; }
+}
+
+// The splash that tells a member their year is ready: it covers the page until they look or put it aside.
+body:has(.wrapped-splash) { overflow: hidden; }
+
+.wrapped-splash {
+  align-items: center;
+  background: rgba($brown, 0.85);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 1rem;
+  position: fixed;
+  z-index: 2000;
+}
+
+.wrapped-splash-panel {
+  background: lighten($green, 50%);
+  border: 3px solid $brown;
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  max-width: 34rem;
+  padding: 2rem 2rem 1.5rem;
+  text-align: center;
+  width: 100%;
+
+  h2 { font-size: 2.25rem; font-weight: 700; line-height: 1.15; margin: 0 0 1.5rem; }
+}
+
+.wrapped-splash-snail { height: 80px; margin-bottom: 0.5rem; transform: scaleX(-1); width: 120px; }
+
+.wrapped-splash-kicker {
+  color: darken($green, 5%);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin: 0 0 0.25rem;
+  text-transform: uppercase;
+}
+
+.wrapped-splash-numbers { grid-template-columns: repeat(3, 1fr); }
+
+.wrapped-splash-actions {
+  align-items: center;
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  margin-top: 1.5rem;
+}
