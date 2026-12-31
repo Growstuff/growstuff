@@ -189,6 +189,7 @@ en:
   activerecord:
     errors:
       messages:
+        after_period_start: must be after the start of the period
         before_birth: cannot be before the date of birth
         in_the_future: cannot be in the future
         bed_position_incomplete: must have both a column and a row, or neither

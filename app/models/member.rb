@@ -41,6 +41,8 @@ class Member < ApplicationRecord
   has_many :conversations, through: :conversation_participants
   has_many :authentications, dependent: :destroy
   has_many :account_deletion_confirmations, dependent: :delete_all
+  # Their year in the garden, one for each edition.
+  has_many :year_summaries, dependent: :delete_all
   has_one :api_token, -> { where(provider: 'api') }, class_name: 'Authentication', dependent: :destroy
 
   def api_token?
@@ -185,7 +187,7 @@ class Member < ApplicationRecord
     update_column(:settings, settings.merge('animals_prompt_dismissed' => true)) # rubocop:disable Rails/SkipsModelValidations
   end
 
-  AVAILABLE_LOCALES = %w[en de es fr ja zh].freeze
+  AVAILABLE_LOCALES = %w(en de es fr ja zh).freeze
 
   store_accessor :settings, :label_width_mm, :label_height_mm
 
@@ -456,7 +458,7 @@ class Member < ApplicationRecord
     blocks.find_by(blocked_id: member.id) if already_blocking?(member)
   end
 
-  alias_method :banned?, :discarded?
+  alias banned? discarded?
 
   def ban!
     discard

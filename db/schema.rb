@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1553,6 +1553,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_000000) do
     t.index ["latitude", "longitude", "date"], name: "index_weather_readings_on_latitude_and_longitude_and_date", unique: true
   end
 
+  create_table "year_summaries", comment: "A member's gardening over one edition's period, for their year in the garden.", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "edition", null: false, comment: "Which summary it is, such as calendar-2026 or matariki-2027."
+    t.string "gardener_type", comment: "The gardener type they were given, such as experimenter."
+    t.datetime "generated_at", null: false, comment: "When the figures were worked out."
+    t.bigint "member_id", null: false
+    t.datetime "notified_at", comment: "When the member was told it was ready, so they are told once."
+    t.date "period_end", null: false, comment: "The last day the summary covers."
+    t.date "period_start", null: false, comment: "The first day the summary covers."
+    t.string "runner_up_type", comment: "A second type they scored well in, when there is one."
+    t.jsonb "stats", default: {}, null: false, comment: "The figures for each card of the story, worked out by YearStats."
+    t.datetime "updated_at", null: false
+    t.index ["edition"], name: "index_year_summaries_on_edition"
+    t.index ["member_id", "edition"], name: "index_year_summaries_on_member_id_and_edition", unique: true
+  end
+
   add_foreign_key "account_deletion_confirmations", "members"
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
@@ -1600,4 +1616,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_000000) do
   add_foreign_key "stall_seeds", "seeds"
   add_foreign_key "stall_seeds", "stalls"
   add_foreign_key "stalls", "members"
+  add_foreign_key "year_summaries", "members"
 end
