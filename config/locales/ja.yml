@@ -1633,6 +1633,26 @@ ja:
       sign_up: 無料で参加
     added_to_stash: "%{crop} 個のシードを隠し場所に追加しました。"
     dashboard:
+      activity:
+        counts:
+          harvest:
+            one: "収穫%{count}件"
+            other: "収穫%{count}件"
+          photo:
+            one: "写真%{count}枚"
+            other: "写真%{count}枚"
+          planting:
+            one: "植え付け%{count}件"
+            other: "植え付け%{count}件"
+          seed:
+            one: "種の袋%{count}個"
+            other: "種の袋%{count}個"
+          update:
+            one: "更新%{count}件"
+            other: "更新%{count}件"
+        empty: 過去30日間、フォローしている人や近くの人の活動はありません。
+        see_all: 「友人と隣人」ですべて見る
+        title: 友人と隣人の活動
       do_it: やってみろよ
       done: 終わり
       easy_to_sow: 近くの%{month}で簡単に播種できます

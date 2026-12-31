@@ -212,14 +212,26 @@ class Neighbours
      Digest::SHA1.hexdigest([followed_ids, blocked_ids, dismissed_ids].map { |ids| ids.sort.join(',') }.join('|')), *parts]
   end
 
+  def followed_ids
+    @followed_ids ||= member.follows.pluck(:followed_id)
+  end
+
+  # Animals are only for people who can see them, as their pages are not found for anyone else.
+  def feed_kinds
+    Feature.enabled?(:domesticated_animals, viewer) ? FEED_KINDS : FEED_KINDS - ANIMAL_KINDS
+  end
+
+  # How the member is connected to someone: :following, :near for those in the first ring, or nil.
+  def tag_for(owner_id)
+    return :following if followed_ids.include?(owner_id)
+
+    :near if rings.first&.people&.any? { |person| person.id == owner_id }
+  end
+
   private
 
   def cached(name, expires_in, &)
     Rails.cache.fetch(cache_key(name), expires_in:, &)
-  end
-
-  def followed_ids
-    @followed_ids ||= member.follows.pluck(:followed_id)
   end
 
   def blocked_ids
@@ -314,14 +326,7 @@ class Neighbours
   def feed_rows
     return [] if feed_owner_ids.empty?
 
-    TimelineService.query(feed_kinds).where(owner_id: feed_owner_ids)
-      .where("event_type <> 'comment' OR owner_id IN (?)", commenter_ids)
-      .offset(offset).limit(limit + 1).to_a
-  end
-
-  # Animals are only for people who can see them, as their pages are not found for anyone else.
-  def feed_kinds
-    Feature.enabled?(:domesticated_animals, viewer) ? FEED_KINDS : FEED_KINDS - ANIMAL_KINDS
+    TimelineService.by(feed_owner_ids, kinds: feed_kinds, commenter_ids:).offset(offset).limit(limit + 1).to_a
   end
 
   # Whose comments the feed shows: the people they follow, and themselves when it is only them. Not
@@ -432,11 +437,5 @@ class Neighbours
     return time.to_date unless time.respond_to?(:hour)
 
     midnight?(time) ? time.to_date : time.in_time_zone.to_date
-  end
-
-  def tag_for(owner_id)
-    return :following if followed_ids.include?(owner_id)
-
-    :near if rings.first&.people&.any? { |person| person.id == owner_id }
   end
 end

@@ -1494,6 +1494,26 @@ es:
       sign_in_mastodon: Iniciar sesión con Mastodon
       sign_up: Únete gratis
     dashboard:
+      activity:
+        counts:
+          harvest:
+            one: "%{count} cosecha"
+            other: "%{count} cosechas"
+          photo:
+            one: "%{count} foto"
+            other: "%{count} fotos"
+          planting:
+            one: "%{count} plantación"
+            other: "%{count} plantaciones"
+          seed:
+            one: "%{count} paquete de semillas"
+            other: "%{count} paquetes de semillas"
+          update:
+            one: "%{count} novedad"
+            other: "%{count} novedades"
+        empty: Nadie a quien sigues o que esté cerca de ti ha tenido actividad en los últimos 30 días.
+        see_all: Ver todo en Amigos y vecinos
+        title: Actividad de tus amigos y vecinos
       do_it: Hazlo
       done: Hecho
       easy_to_sow: Fácil de sembrar en %{month} cerca de ti

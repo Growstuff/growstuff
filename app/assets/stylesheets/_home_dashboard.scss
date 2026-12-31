@@ -270,6 +270,19 @@ $dash-line: rgba(65, 63, 59, 0.15);
   i { display: block; height: 100%; background: $green; }
 }
 
+// Who has been active lately
+.home-activity {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+
+  li { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid $dash-line; }
+
+  li:first-child { padding-top: 0; border-top: 0; }
+
+  small { display: block; }
+}
+
 // Someone the member follows, on the friends and neighbours page
 .home-following { color: $green; }
 

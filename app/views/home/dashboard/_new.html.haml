@@ -39,4 +39,5 @@
   .index-cards
     - Seed.homepage_records(2).each do |seed|
       = render 'seeds/card', seed: seed
+= render 'home/dashboard/activity', dashboard:
 = render 'home/recent_posts', boxed: true

@@ -19,4 +19,5 @@
   .home-crops
     - dashboard.ready.first(3).each do |planting|
       = render 'home/dashboard/planting', planting:
+= render 'home/dashboard/activity', dashboard:
 = render 'home/recent_posts', boxed: true

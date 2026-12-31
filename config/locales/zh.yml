@@ -1492,6 +1492,26 @@ zh:
       sign_in_mastodon: 使用 Mastodon 登入
       sign_up: 免费加入
     dashboard:
+      activity:
+        counts:
+          harvest:
+            one: "%{count}次收获"
+            other: "%{count}次收获"
+          photo:
+            one: "%{count}张照片"
+            other: "%{count}张照片"
+          planting:
+            one: "%{count}次种植"
+            other: "%{count}次种植"
+          seed:
+            one: "%{count}包种子"
+            other: "%{count}包种子"
+          update:
+            one: "%{count}条更新"
+            other: "%{count}条更新"
+        empty: 过去30天内，您关注的人和附近的人都没有动态。
+        see_all: 在“朋友和邻居”中查看全部
+        title: 朋友和邻居的动态
       do_it: 做吧
       done: 完毕
       easy_to_sow: 在您附近的 %{month} 轻松播种

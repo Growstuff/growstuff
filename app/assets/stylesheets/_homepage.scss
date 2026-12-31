@@ -204,17 +204,19 @@ $home-muted: rgba(65, 63, 59, 0.75);
 
 .home-posts { padding-top: 44px; }
 
+// Twelve posts, which fill rows of four, three or two.
 .home-posts-cards {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
 }
 
 .home-post-card {
   display: flex;
-  flex: 1 1 300px;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
   padding: 18px 20px;
   background: #fff;
   border: 1px solid rgba(65, 63, 59, 0.15);

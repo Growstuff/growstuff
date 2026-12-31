@@ -183,6 +183,11 @@ class MemberDashboard
     end
   end
 
+  # The people they follow, and those near them, who have been active lately.
+  def active_neighbours
+    ActiveNeighbours.new(member).people
+  end
+
   def dismissed_count
     dismissed_crop_ids.size
   end
