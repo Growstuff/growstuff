@@ -99,6 +99,11 @@ describe YearStats do
       create(:observation, planting: member.plantings.first, kind: 'flowering', observed_at: Time.zone.local(2025, 6, 2))
       expect(stats.top_crop[:first_flowered_on]).to eq Date.new(2025, 6, 2)
     end
+
+    it 'has the date one planted before the period flowered' do
+      create(:observation, planting: plant(tomato, Date.new(2024, 3, 1)), kind: 'flowering', observed_at: Time.zone.local(2025, 5, 2))
+      expect(stats.top_crop[:first_flowered_on]).to eq Date.new(2025, 5, 2)
+    end
   end
 
   describe '#new_crops' do
@@ -200,10 +205,10 @@ describe YearStats do
 
   describe '#posts' do
     let(:friend) { create(:member) }
+    let!(:quiet) { create(:post, author: member, subject: 'Quiet', body: 'four five', published_at: in_period + 1.day) }
     let!(:chatty) { create(:post, author: member, subject: 'Chatty', body: 'one two three', published_at: in_period) }
 
     before do
-      create(:post, author: member, subject: 'Quiet', body: 'four five', published_at: in_period + 1.day)
       create(:post, author: member, subject: 'Old', published_at: Time.zone.local(2024, 6, 1))
       create_list(:comment, 2, commentable: chatty, author: friend)
       create(:comment, commentable: chatty, author: member)
@@ -218,11 +223,11 @@ describe YearStats do
     end
 
     it 'picks the post with the most comments from others' do
-      expect(stats.posts[:most_commented]).to include(subject: 'Chatty', comments: 2, commenters: 1)
+      expect(stats.posts[:most_commented]).to include(post_id: chatty.id, comments: 2, commenters: 1)
     end
 
-    it 'lists the other titles' do
-      expect(stats.posts[:other_titles].pluck(:subject)).to eq ['Quiet']
+    it 'lists the others' do
+      expect(stats.posts[:others].pluck(:post_id)).to eq [quiet.id]
     end
 
     it 'names the crop mentioned in the most posts' do
@@ -277,6 +282,11 @@ describe YearStats do
 
     it 'counts the plantings in the ground at the end of the period' do
       expect(stats.still_growing).to eq 2
+    end
+
+    it 'leaves out one with a finish date in the period, though not ticked as finished' do
+      member.plantings.first.update_columns(finished: false, finished_at: Date.new(2025, 11, 1)) # rubocop:disable Rails/SkipsModelValidations
+      expect(stats.still_growing).to eq 1
     end
   end
 

@@ -16,7 +16,7 @@ class YearStats
   SUCCESSION_GAP_DAYS = (14..42)
   # The length of the busiest stretch of planting a sprinter is measured over.
   SPRINT_DAYS = 90
-  OTHER_POST_TITLES = 3
+  OTHER_POSTS = 3
 
   attr_reader :member, :period
 
@@ -95,7 +95,7 @@ class YearStats
       harvests:          crop_harvests.size,
       varieties:         crop_plantings.filter_map { |planting| variety_of(planting) }.uniq.size,
       first_harvest_on:  crop_harvests.map { |harvest| record_date(harvest) }.min,
-      **tending.for_plantings(crop_plantings.map(&:id))
+      **tending.for_plantings(planting_ids_of(crop_id))
     }
   end
 
@@ -155,7 +155,7 @@ class YearStats
         comments:   comments[most_commented.id].size,
         commenters: comments[most_commented.id].map(&:last).uniq.size
       ),
-      other_titles:   (posts_in_period - [most_commented]).max_by(OTHER_POST_TITLES, &:published_at).map { |post| post_summary(post) },
+      others:         (posts_in_period - [most_commented]).max_by(OTHER_POSTS, &:published_at).map { |post| post_summary(post) },
       top_crop:       most_mentioned_crop
     }
   end
@@ -164,11 +164,12 @@ class YearStats
     year_conversations.to_h
   end
 
-  # Plantings still in the ground at the end of the period.
+  # Plantings still in the ground at the end of the period. As Planting#finished? has it, one with a finish date is
+  # finished from that day, whether or not it was ticked as finished.
   def still_growing
     Planting.where(owner_id: member.id, source_planting_id: nil, failed: false)
       .where(planted_at: ..period.end)
-      .where('plantings.finished = FALSE OR plantings.finished_at > ?', period.end)
+      .where('plantings.finished_at > ? OR (plantings.finished_at IS NULL AND plantings.finished = FALSE)', period.end)
       .count
   end
 
@@ -270,6 +271,11 @@ class YearStats
       .exists?(['COALESCE(plantings.planted_at, CAST(plantings.created_at AS date)) < ?', period.begin])
   end
 
+  # All their plantings of a crop and its varieties, whenever planted, as a perennial is tended for years.
+  def planting_ids_of(crop_id)
+    Planting.where(owner_id: member.id).pluck(:id, :crop_id).filter_map { |id, planted_id| id if root_crop_id(planted_id) == crop_id }
+  end
+
   # A planting's variety, or the name of the variety crop it was planted as.
   def variety_of(planting)
     planting.variety.presence || (planting.crop.name if root_crop_id(planting.crop_id) != planting.crop_id)
@@ -358,8 +364,9 @@ class YearStats
     crop_id && { crop_id:, name: crop_names[crop_id], posts: count }
   end
 
+  # Without its title, which is looked up when it is shown, so that the title of a deleted post goes with it.
   def post_summary(post)
-    { post_id: post.id, subject: post.subject, month: month_key(post.published_at.to_date) }
+    { post_id: post.id, month: month_key(post.published_at.to_date) }
   end
 
   def tending

@@ -13,6 +13,8 @@ class YearSummary < ApplicationRecord
   EDITION_FORMAT = /\A(#{EDITION_KINDS.keys.join('|')})-(\d{4})\z/
 
   belongs_to :member
+  # The notification that it is ready.
+  has_many :noticed_events, as: :record, class_name: 'Noticed::Event', dependent: :destroy
 
   validates :edition, presence: true, uniqueness: { scope: :member_id }
   validates :period_start, :period_end, :generated_at, presence: true

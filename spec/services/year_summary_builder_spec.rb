@@ -75,6 +75,12 @@ describe YearSummaryBuilder do
       builder.notify_all
       expect { builder.notify_all }.not_to(change { gardener.notifications.count })
     end
+
+    it 'takes it back if their summary is removed' do
+      builder.notify_all
+      gardener.plantings.destroy_all
+      expect { builder.build_all }.to change { gardener.notifications.count }.by(-1)
+    end
   end
 
   context 'with an edition we do not know' do

@@ -55,6 +55,17 @@ describe YearSummariesHelper do
     end
   end
 
+  describe '#year_summary_posts' do
+    subject(:posts) { helper.year_summary_posts([kept, deleted].map { |post| { 'post_id' => post.id } }).map(&:first) }
+
+    let(:kept) { create(:post) }
+    let(:deleted) { create(:post).tap(&:destroy) }
+
+    it 'leaves out a post deleted since' do
+      expect(posts).to eq [kept]
+    end
+  end
+
   describe '#year_summary_type_icon' do
     it 'has an icon for every gardener type' do
       types = GardenerTypes::TYPES.keys + [GardenerTypes::NEW_SHOOT, GardenerTypes::STEADY]

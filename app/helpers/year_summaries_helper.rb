@@ -105,6 +105,13 @@ module YearSummariesHelper
     end
   end
 
+  # The posts of some entries in the stats, each with its entry, leaving out any deleted since.
+  def year_summary_posts(entries)
+    entries = entries.to_a.compact
+    posts = Post.where(id: entries.pluck('post_id')).index_by(&:id)
+    entries.filter_map { |entry| [posts[entry['post_id']], entry] if posts.key?(entry['post_id']) }
+  end
+
   # The photos for the montage: the top crop's first, then one a month.
   def year_summary_photos(stats)
     ids = [stats.dig('photos', 'top_crop_photo_id'), *stats.dig('photos', 'monthly_photo_ids')].compact.uniq

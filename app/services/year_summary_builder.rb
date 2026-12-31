@@ -24,7 +24,7 @@ class YearSummaryBuilder
     stats.each do |member_id, member_stats|
       save(member_id, member_stats.to_h.merge(types: types.for(member_id).merge(metrics: member_stats.type_metrics)), now)
     end
-    YearSummary.where(edition:).where.not(member_id: stats.keys).delete_all
+    YearSummary.where(edition:).where.not(member_id: stats.keys).destroy_all
     stats.size
   end
 

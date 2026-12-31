@@ -112,6 +112,26 @@ describe 'Notifications' do
       end
     end
 
+    describe 'GET show for a year in the garden' do
+      let(:summary) { create(:year_summary, member:) }
+
+      before do
+        create(:cropbot)
+        YearSummaryNotifier.with(record: summary).deliver(member)
+      end
+
+      it 'goes to the year' do
+        get notification_path(notification)
+        expect(response).to redirect_to member_year_summary_path(member, '2026')
+      end
+
+      it 'goes to the notifications when the year is gone' do
+        summary.delete
+        get notification_path(notification)
+        expect(response).to redirect_to notifications_path
+      end
+    end
+
     describe 'POST read_all' do
       before do
         create(:comment, commentable: my_post)

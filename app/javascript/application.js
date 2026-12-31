@@ -29,6 +29,7 @@ import './site/planting_alternate_name';
 import './site/seed_source_fields';
 import './site/shareon';
 import './site/tab_navigation';
+import './site/year_splash';
 import './site/year_story';
 import { initFlashMessages } from './site/flash_messages';
 

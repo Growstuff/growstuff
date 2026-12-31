@@ -42,7 +42,7 @@ class Member < ApplicationRecord
   has_many :authentications, dependent: :destroy
   has_many :account_deletion_confirmations, dependent: :delete_all
   # Their year in the garden, one for each edition.
-  has_many :year_summaries, dependent: :delete_all
+  has_many :year_summaries, dependent: :destroy
   has_one :api_token, -> { where(provider: 'api') }, class_name: 'Authentication', dependent: :destroy
 
   def api_token?
