@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # The member's plantings as the record harvest and save seeds dialogs list
-# them, for the links that are not on the home page.
+# them. The page asks for them when one is first opened (see RecordDialog.jsx).
 class PlantingPickersController < ApplicationController
   before_action :authenticate_member!
 

@@ -23,7 +23,7 @@ module HomeHelper
     words.to_sentence(last_word_connector: t('support.array.two_words_connector'))
   end
 
-  # What the planting dialogs on the home page need to know about each planting
+  # What the record harvest and save seeds dialogs need to know about each planting
   # the member could pick: where to find it, when it was planted, whether it is
   # ready, and the crop's name and the ids of the crops it is a kind of, so it can be found from its parent crop.
   def planting_picker_props(dashboard)

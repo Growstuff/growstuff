@@ -2,10 +2,13 @@
 .home-tiles
   - garden = dashboard.gardens.first
   - garden_props = garden && { id: garden.id, name: garden.name }
-  - picker_props = planting_picker_props(dashboard)
   = plant_picker(dashboard, label: t('home.index.plant'), sublabel: t('home.dashboard.tile_plant'), button_class: 'home-tile', wrapper_class: 'home-tile-wrap')
-  = react_component('PlantingPicker', { action: 'harvest', label: t('home.index.harvest'), sublabel: t('home.dashboard.tile_harvest'), buttonClass: 'home-tile', plantings: picker_props }, class: 'home-tile-wrap')
-  = react_component('PlantingPicker', { action: 'seeds', label: t('home.dashboard.tile_seeds_title'), sublabel: t('home.dashboard.tile_seeds'), buttonClass: 'home-tile', plantings: picker_props }, class: 'home-tile-wrap')
+  = link_to new_harvest_path, class: 'home-tile', data: { record_dialog: 'harvest' } do
+    %b= t('home.index.harvest')
+    = t('home.dashboard.tile_harvest')
+  = link_to new_seed_path, class: 'home-tile', data: { record_dialog: 'seeds' } do
+    %b= t('home.dashboard.tile_seeds_title')
+    = t('home.dashboard.tile_seeds')
   - if garden
     = react_component('PhotoPicker', { label: t('home.dashboard.tile_photo_title'), sublabel: t('home.dashboard.tile_photo'), buttonClass: 'home-tile', garden: garden_props, newUrl: new_photo_path(type: 'garden', id: garden.id) }, class: 'home-tile-wrap')
   - else
