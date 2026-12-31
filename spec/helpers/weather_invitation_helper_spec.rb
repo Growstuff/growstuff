@@ -50,7 +50,7 @@ describe WeatherInvitationHelper do
     let(:climate) { instance_double(PlaceClimate, rain_comparison: :wetter, rain_share: 1.17, air_recent_comparison: nil) }
 
     it 'headlines the rain' do
-      expect(cards.second.slice(:title, :note)).to eq(title: 'Wetter than usual this year', note: '117% of the usual by this date')
+      expect(cards.second.slice(:title, :note)).to eq(title: 'Wetter than usual', note: '117% of the usual over the last 12 months')
     end
   end
 

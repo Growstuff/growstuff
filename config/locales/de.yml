@@ -1198,10 +1198,10 @@ de:
       garden_type: Gartentyp
       growing_now: Wächst jetzt
       harvested: Geerntet
-      harvests_this_year: Mal dieses Jahr
       plantings:
         one: Pflanzen
         other: Pflanzungen
+      recent_harvests: Mal in den letzten 12 Monaten
       type: Typ
       unknown: unbekannt
     form:
@@ -1459,7 +1459,7 @@ de:
           title: Wann die Frostgefahr beginnt und endet
         rain:
           note: im Vergleich zum Üblichen
-          title: Wie nass dieses Jahr bisher war
+          title: Wie nass es bisher war
       ready:
         air:
           a_little_cooler: Etwas kühler als üblich
@@ -1477,10 +1477,10 @@ de:
           passed: "Die nächste Frostgefahr beginnt am %{date}"
           rare: Frost ist hier selten
         rain:
-          close: Dieses Jahr nahe am Üblichen
-          drier: Dieses Jahr trockener als üblich
-          note: "%{percent}% der bis zu diesem Datum üblichen Menge"
-          wetter: Dieses Jahr nasser als üblich
+          close: Regen nahe am Üblichen
+          drier: Trockener als üblich
+          note: "%{percent}% der üblichen Menge in den letzten 12 Monaten"
+          wetter: Nasser als üblich
       see: Deinen Standort ansehen
       title: Das Wetter bei dir
     added_to_stash: "%{crop}-Seed erfolgreich zu Ihrem Vorrat hinzugefügt."
@@ -4264,65 +4264,66 @@ de:
   climate:
     about_estimates: Diese Zahlen stammen aus 25-km-Wettermodelldaten und nicht aus Messwerten einer Station in Ihrem Garten. Daher können Ihr eigener Niederschlag und Ihre Temperaturen abweichen. Überprüfen Sie Ihren nationalen Wetterdienst, bevor Sie sich darauf verlassen.
     air:
-      body_above: Die durchschnittliche Lufttemperatur seit dem 1. Januar beträgt %{air} °C und liegt damit um %{difference} °C über den für dieses Datum üblichen %{usual} °C.
-      body_below: Die durchschnittliche Lufttemperatur seit dem 1. Januar beträgt %{air} °C und liegt damit um %{difference} °C unter der für dieses Datum üblichen %{usual} °C.
-      body_close: Die durchschnittliche Lufttemperatur seit dem 1. Januar beträgt %{air} °C und liegt damit nahe an den für dieses Datum üblichen %{usual} °C.
+      body_above: Die durchschnittliche Lufttemperatur seit dem %{from} beträgt %{air} °C und liegt damit um %{difference} °C über den üblichen %{usual} °C.
+      body_below: Die durchschnittliche Lufttemperatur seit dem %{from} beträgt %{air} °C und liegt damit um %{difference} °C unter den üblichen %{usual} °C.
+      body_close: Die durchschnittliche Lufttemperatur seit dem %{from} beträgt %{air} °C und liegt damit nahe an den üblichen %{usual} °C.
       cards:
         coldest: Kältester Monat
-        soil: Boden diesen Monat
-        soil_note: meinen diesen Monat, oben 7 cm
+        soil: Letzte Bodentemperatur
+        soil_note: Mittelwert für %{month}, obere 7 cm
         warmest: Wärmster Monat
-      chart: Lufttemperatur jeden Monat, dieses Jahr und normalerweise
+      chart: Lufttemperatur jeden Monat, tatsächlich und üblich
       records: Aufzeichnungen in den letzten %{count} Jahren
-      soil_chart: Bodentemperatur jeden Monat, dieses Jahr und normalerweise
+      soil_chart: Bodentemperatur jeden Monat, tatsächlich und üblich
       title: Temperatur
       verdicts:
-        a_little_cooler: Dieses Jahr ist es etwas kühler als sonst
-        a_little_warmer: Dieses Jahr ist es etwas wärmer als gewöhnlich
-        close: Dieses Jahr verläuft nahezu normal
-        cooler: Dieses Jahr ist es kühler als sonst
-        warmer: Dieses Jahr ist es wärmer als gewöhnlich
+        a_little_cooler: Es war etwas kühler als üblich
+        a_little_warmer: Es war etwas wärmer als üblich
+        close: Es war nahezu wie üblich
+        cooler: Es war kühler als üblich
+        warmer: Es war wärmer als üblich
     chart:
       bar: "%{month}, %{kind}: %{value}"
-      description: 'Säulendiagramm des monatlichen Durchschnitts %{measure}. Üblich: %{usual}. Dieses Jahr bisher: %{year}.'
+      description: 'Säulendiagramm der Monatswerte: %{measure}. Üblich: %{usual}. Tatsächlich bisher: %{actual}.'
       legend:
+        actual: Tatsächlich
         usual: Üblich für den Monat
-        year: Dieses Jahr
       measures:
         air: Lufttemperatur in Grad Celsius
         rain: Niederschlag in Millimetern
         soil: Bodentemperatur, oberste 7 cm, in Grad Celsius
+    from_format: "%-d. %B %Y"
     month_year: "%{month} %{year}"
     on_average: "%{value} im Durchschnitt"
     rain:
-      body: "%{rain} ist seit dem 1. Januar gesunken. Das sind %{percent} % der zu diesem Zeitpunkt üblichen %{usual}."
+      body: Seit dem %{from} sind %{rain} gefallen. Das sind %{percent} % der üblichen %{usual}.
       cards:
         driest: Trockenster Monat seit Beginn der Aufzeichnungen
         wettest: Regenreichster Monat seit Beginn der Aufzeichnungen
         year: Übliches Jahr
-      chart: Regen jeden Monat, dieses Jahr und normalerweise
+      chart: Regen jeden Monat, tatsächlich und üblich
       records_note:
         one: Die feuchtesten und trockensten Monate sind die höchsten und niedrigsten Werte in dem von uns erfassten Datenjahr, nicht unbedingt die höchsten oder niedrigsten Werte aller Zeiten.
         other: Die feuchtesten und trockensten Monate sind die höchsten und niedrigsten Werte in den %{count} Jahren, über die wir verfügen, nicht unbedingt die höchsten oder niedrigsten Werte aller Zeiten.
       title: Niederschlagsmenge
       verdicts:
-        close: Die Niederschlagsmenge ist in diesem Jahr nahezu normal
-        drier: Die Niederschläge fallen in diesem Jahr trockener aus als sonst
-        wetter: Die Niederschläge sind dieses Jahr feuchter als gewöhnlich
+        close: Es hat etwa so viel geregnet wie üblich
+        drier: Es war trockener als üblich
+        wetter: Es war nasser als üblich
     records:
       coldest_night: Kälteste Nacht
       coldest_soil: Kältester Boden
       hottest_day: Heißester Tag
-      this_year: 'Dieses Jahr: %{value}'
+      latest: 'Seit dem %{from}: %{value}'
       warmest_soil: Wärmster Boden
     table:
+      actual: tatsächlich
       air: Luft
       details: Zeigen Sie die monatlichen Zahlen an
       month: Monat
       none: "–"
       rain: Regen
       soil: Boden
-      this_year: dieses Jahr
       usual: üblich
     units:
       celsius: "%{value} °C"
