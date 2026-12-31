@@ -71,6 +71,17 @@ class EcocropData < ApplicationRecord
     where('lower(scientificname) = lower(?)', cleaned).first
   end
 
+  # Looks up the records named like the crops' scientific names in one query, for the crops not linked to a record, as each
+  # would for itself.
+  def self.preload_for(crops)
+    names = crops.reject(&:ecocrop_record).index_with do |crop|
+      crop.scientific_names.filter_map { |scientific_name| scientific_name.name.to_s.strip.downcase.presence }
+    end
+    records = where('lower(scientificname) IN (?)', names.values.flatten.uniq).order(id: :desc)
+      .index_by { |record| record.scientificname.downcase }
+    names.each { |crop, own| crop.ecocrop_record_by_name = records.values_at(*own).compact.first }
+  end
+
   # Whether there is enough here to estimate the heat a crop needs. EcoCrop records some crops'
   # growing cycles as 0 days, which is a gap in the data and not a crop that is ready at once.
   def heat_data?

@@ -51,7 +51,7 @@ class MemberDashboard
   end
 
   def growing
-    @growing ||= member.plantings.current.includes({ crop: :parent }, :garden, :photos).order(planted_at: :desc).to_a
+    @growing ||= PlantingPreloader.load(member.plantings.current.order(planted_at: :desc))
   end
 
   # Plantings we expect to have something to pick by now.
