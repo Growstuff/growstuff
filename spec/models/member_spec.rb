@@ -575,4 +575,50 @@ describe Member do
       expect { member.destroy }.to change(DayUpdate, :count).by(-1)
     end
   end
+
+  context 'when the account is deleted' do
+    let(:member) { create(:member) }
+
+    before { member.discard }
+
+    it 'is left out' do
+      expect(described_class.all).to be_empty
+    end
+
+    it 'is there when asked for' do
+      expect(described_class.with_discarded).to eq [member]
+    end
+
+    context 'when a signup reuses its username' do
+      subject(:signup) { build(:member, login_name: member.login_name) }
+
+      it 'rejects the save without a database exception' do
+        expect(signup.save).to be false
+      end
+
+      it 'reports that the username is taken' do
+        signup.valid?
+
+        expect(signup.errors.of_kind?(:login_name, :taken)).to be true
+      end
+
+      context 'with different capitalization' do
+        subject(:signup) { build(:member, login_name: member.login_name.upcase) }
+
+        it 'reports that the username is taken' do
+          signup.valid?
+
+          expect(signup.errors.of_kind?(:login_name, :taken)).to be true
+        end
+      end
+    end
+
+    context 'when another member reuses its username' do
+      let(:other_member) { create(:member) }
+
+      it 'rejects the rename' do
+        expect(other_member.update(login_name: member.login_name)).to be false
+      end
+    end
+  end
 end

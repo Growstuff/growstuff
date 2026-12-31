@@ -15,7 +15,15 @@ module HomeHelper
     end
   end
 
-  # What the planting dialogs on the home page need to know about each planting
+  # "3 plantings, 1 harvest and 2 updates", from ActiveNeighbours::Person#counts, in the same order every time.
+  def activity_summary(counts)
+    words = [*ActiveNeighbours::COUNTED_APART, 'update'].filter_map do |kind|
+      t("home.dashboard.activity.counts.#{kind}", count: counts[kind]) if counts[kind]
+    end
+    words.to_sentence(last_word_connector: t('support.array.two_words_connector'))
+  end
+
+  # What the record harvest and save seeds dialogs need to know about each planting
   # the member could pick: where to find it, when it was planted, whether it is
   # ready, and the crop's name and the ids of the crops it is a kind of, so it can be found from its parent crop.
   def planting_picker_props(dashboard)
@@ -24,7 +32,7 @@ module HomeHelper
       { id: planting.id, url: planting_path(slug: planting.slug), planted_at: planting.planted_at&.iso8601,
         ready: dashboard.ready.include?(planting),
         crop: { id: planting.crop_id, name: planting.crop_name, ancestor_ids: ancestors[planting.crop] },
-        garden: planting.garden&.name, thumbnail: planting.thumbnail_url || placeholder_image }
+        garden: planting.garden&.name, thumbnail: planting.thumbnail_url || image_path(placeholder_image) }
     end
   end
 

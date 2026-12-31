@@ -66,6 +66,44 @@ describe('RecordDialog', () => {
     await waitFor(() => expect(location.href).toBe('/seeds/new'));
   });
 
+  it('does not ask for the plantings until a link is clicked', () => {
+    links();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('asks for the plantings once, however many links are clicked', async () => {
+    links();
+    await userEvent.click(screen.getByRole('link', {name: 'Add seeds'}));
+    await userEvent.click(await screen.findByRole('button', {name: 'Cancel'}));
+    await userEvent.click(screen.getByRole('link', {name: 'Harvest kale'}));
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  describe('while the plantings load', () => {
+    let reply;
+
+    beforeEach(async () => {
+      fetch.mockImplementation(() => new Promise((resolve) => { reply = () => resolve({ok: true, json: async () => plantings}); }));
+      links();
+      await userEvent.click(screen.getByRole('link', {name: 'Add seeds'}));
+    });
+
+    it('marks the link busy', () => {
+      expect(screen.getByRole('link', {name: 'Add seeds'})).toHaveAttribute('aria-busy', 'true');
+    });
+
+    it('does not ask again when clicked again', async () => {
+      await userEvent.click(screen.getByRole('link', {name: 'Add seeds'}));
+      expect(fetch).toHaveBeenCalledTimes(1);
+    });
+
+    it('is no longer busy once they are here', async () => {
+      reply();
+      await screen.findByRole('dialog');
+      expect(screen.getByText('Add seeds')).not.toHaveAttribute('aria-busy');
+    });
+  });
+
   it('closes an open offcanvas when a link is clicked', async () => {
     const hide = vi.fn();
     window.bootstrap = {

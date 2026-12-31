@@ -3,8 +3,8 @@
 require 'rails_helper'
 
 describe ClimateVerdictHelper do
-  let(:today) { Date.new(2026, 3, 20) }
-  # Two past years of 100 mm of rain and 17 degrees in the air a month, and this year's January and February.
+  let(:today) { Date.new(2026, 12, 31) }
+  # Two past years of 100 mm of rain and 17 degrees in the air a month, and the latest November and December.
   let(:past) do
     [2024, 2025].flat_map do |year|
       (1..12).map do |month|
@@ -12,15 +12,15 @@ describe ClimateVerdictHelper do
       end
     end
   end
-  let(:this_year) do
-    [[1, 31], [2, 28]].map do |month, days|
+  let(:latest) do
+    [[11, 30], [12, 31]].map do |month, days|
       build(:climate_month, year: 2026, month:, days:, rain_mm: rain, temp_mean_c: air, soil_temp_c: 16.0)
     end
   end
   let(:rain) { 100.0 }
   let(:air) { 17.0 }
   let(:recent) { nil }
-  let(:climate) { PlaceClimate.new(past + this_year, today:, recent:) }
+  let(:climate) { PlaceClimate.new(past + latest, today:, recent:) }
 
   describe '#climate_rain_verdict' do
     subject(:verdict) { helper.climate_rain_verdict(climate) }
@@ -30,17 +30,17 @@ describe ClimateVerdictHelper do
     end
 
     it 'gives the rain, the usual and the share in the sentence' do
-      expect(verdict[:body]).to eq '200 mm has fallen since 1 January. That is 100% of the usual 200 mm by this date.'
+      expect(verdict[:body]).to eq '200 mm has fallen since 1 November 2026. That is 100% of the usual 200 mm.'
     end
 
-    context 'with a dry start to the year' do
+    context 'with dry months' do
       let(:rain) { 40.0 }
 
       it { expect(verdict[:title]).to eq I18n.t('climate.rain.verdicts.drier') }
     end
 
-    context 'with no weather for this year' do
-      let(:this_year) { [] }
+    context 'with no weather for the last twelve months' do
+      let(:latest) { [] }
 
       it { is_expected.to be_nil }
     end

@@ -1198,10 +1198,10 @@ fr:
       garden_type: type de jardin
       growing_now: Grandir maintenant
       harvested: Prélèvement
-      harvests_this_year: fois cette année
       plantings:
         one: plantées
         other: Plantations
+      recent_harvests: fois ces 12 derniers mois
       type: Type
       unknown: inconnu
     form:
@@ -1459,7 +1459,7 @@ fr:
           title: Quand le risque de gel commence et se termine
         rain:
           note: par rapport à l’habitude
-          title: Les précipitations de cette année
+          title: Combien il a plu
       ready:
         air:
           a_little_cooler: Un peu plus frais que d’habitude
@@ -1477,10 +1477,10 @@ fr:
           passed: "Le prochain risque de gel commence le %{date}"
           rare: Le gel est rare ici
         rain:
-          close: Proche de l’habitude cette année
-          drier: Plus sec que d’habitude cette année
-          note: "%{percent}% des précipitations habituelles à cette date"
-          wetter: Plus pluvieux que d’habitude cette année
+          close: Pluie proche de l’habitude
+          drier: Plus sec que d’habitude
+          note: "%{percent}% des précipitations habituelles sur les 12 derniers mois"
+          wetter: Plus pluvieux que d’habitude
       see: Voir votre région
       title: La météo chez vous
     added_to_stash: Ajouté avec succès %{crop} Seed à votre réserve.
@@ -1495,6 +1495,26 @@ fr:
       sign_in_mastodon: Se connecter avec Mastodon
       sign_up: S'inscrire gratuitement
     dashboard:
+      activity:
+        counts:
+          harvest:
+            one: "%{count} récolte"
+            other: "%{count} récoltes"
+          photo:
+            one: "%{count} photo"
+            other: "%{count} photos"
+          planting:
+            one: "%{count} plantation"
+            other: "%{count} plantations"
+          seed:
+            one: "%{count} sachet de graines"
+            other: "%{count} sachets de graines"
+          update:
+            one: "%{count} nouveauté"
+            other: "%{count} nouveautés"
+        empty: Aucune activité ces 30 derniers jours chez les personnes que vous suivez ou près de chez vous.
+        see_all: Tout voir dans Amis et voisins
+        title: Activité de vos amis et voisins
       add_bed: Base
       add_seeds: SEMENCES
       all_gardens: Tous les jardins
@@ -1527,9 +1547,6 @@ fr:
       first_plant: Faisons entrer votre première plante. Cela prend environ une minute.
       first_year: " de remise la première année"
       following: suivre
-      friends: Mes amis et voisins
-      friends_empty: Suivez quelques jardiniers pour voir ce qu'ils cultivent.
-      friends_note: Les gens que vous suivez en premier, puis les gens près de chez vous
       garden_title_html: "<strong>Le jardin de</strong> %{name}"
       get_started: Pour commencer
       growing_now: Grandir maintenant
@@ -1571,7 +1588,6 @@ fr:
         ago: Il y a %{time}
         today: aujourd'hui
         yesterday: hier
-      see_all: tous les formulaires
       see_all_plantings:
         one: Voir votre plantation
         other: Voir toutes les plantations %{count}
@@ -4267,65 +4283,66 @@ fr:
   climate:
     about_estimates: Ces chiffres proviennent de données de modèles météorologiques sur 25 km, et non de relevés d'une station située dans votre jardin, de sorte que votre propre pluie et vos températures peuvent différer. Vérifiez votre service météorologique national avant de compter sur lui.
     air:
-      body_above: La température moyenne de l'air depuis le 1er janvier est de %{air} °C, soit %{difference} °C au-dessus de la température habituelle de %{usual} °C pour cette date.
-      body_below: La température moyenne de l'air depuis le 1er janvier est de %{air} °C, soit %{difference} °C de moins que la température habituelle de %{usual} °C pour cette date.
-      body_close: La température moyenne de l'air depuis le 1er janvier est de %{air} °C, proche de la température habituelle de %{usual} °C pour cette date.
+      body_above: La température moyenne de l'air depuis le %{from} est de %{air} °C, soit %{difference} °C au-dessus de la température habituelle de %{usual} °C.
+      body_below: La température moyenne de l'air depuis le %{from} est de %{air} °C, soit %{difference} °C au-dessous de la température habituelle de %{usual} °C.
+      body_close: La température moyenne de l'air depuis le %{from} est de %{air} °C, proche de la température habituelle de %{usual} °C.
       cards:
         coldest: Mois le plus froid
-        soil: Sol ce mois-ci
-        soil_note: moyenne de ce mois, dans les 7 premiers cm
+        soil: Dernière température du sol
+        soil_note: moyenne du mois (%{month}), 7 premiers cm
         warmest: Mois le plus chaud
-      chart: Température de l'air chaque mois, cette année et habituellement
+      chart: Température de l'air chaque mois, réelle et habituelle
       records: Records au cours des %{count} dernières années
-      soil_chart: Température du sol chaque mois, cette année et habituellement
+      soil_chart: Température du sol chaque mois, réelle et habituelle
       title: Température
       verdicts:
-        a_little_cooler: Cette année, c'est un peu plus frais que d'habitude
-        a_little_warmer: Cette année il fait un peu plus chaud que d'habitude
-        close: Cette année est proche de l'habitude
-        cooler: Cette année est plus fraîche que d'habitude
-        warmer: Cette année il fait plus chaud que d'habitude
+        a_little_cooler: Il a fait un peu plus frais que d'habitude
+        a_little_warmer: Il a fait un peu plus chaud que d'habitude
+        close: Les températures ont été proches de l'habitude
+        cooler: Il a fait plus frais que d'habitude
+        warmer: Il a fait plus chaud que d'habitude
     chart:
       bar: "%{month}, %{kind} : %{value}"
-      description: Graphique à colonnes de la moyenne mensuelle %{measure}. Habituel : %{usual}. Cette année jusqu'à présent : %{year}.
+      description: 'Graphique à colonnes de la moyenne mensuelle : %{measure}. Habituel : %{usual}. Réel jusqu''à présent : %{actual}.'
       legend:
+        actual: Réel
         usual: Habituel pour le mois
-        year: Cette année
       measures:
         air: température de l'air en degrés Celsius
         rain: précipitations en millimètres
         soil: température du sol, 7 cm supérieurs, en degrés Celsius
+    from_format: "%-der %B %Y"
     month_year: "%{month} %{year}"
     on_average: "%{value} en moyenne"
     rain:
-      body: "%{rain} est en baisse depuis le 1er janvier. Cela représente %{percent} % des %{usual} habituels à cette date."
+      body: Il est tombé %{rain} depuis le %{from}. Cela représente %{percent} % des %{usual} habituels.
       cards:
         driest: Mois le plus sec jamais enregistré
         wettest: Mois le plus humide jamais enregistré
         year: Année habituelle
-      chart: Il pleut chaque mois, cette année et habituellement
+      chart: Pluie chaque mois, réelle et habituelle
       records_note:
         one: Les mois les plus humides et les plus secs sont les plus élevés et les plus bas au cours de l'année de données que nous détenons, pas nécessairement les plus élevés ou les plus bas jamais enregistrés.
         other: Les mois les plus humides et les plus secs sont les plus élevés et les plus bas des %{count} années de données que nous détenons, pas nécessairement les plus élevés ou les plus bas jamais enregistrés.
       title: Précipitations
       verdicts:
-        close: Les précipitations cette année sont proches de la normale
-        drier: Les précipitations cette année sont plus sèches que d'habitude
-        wetter: Les précipitations cette année sont plus humides que d'habitude
+        close: Il a plu presque autant que d'habitude
+        drier: Il a moins plu que d'habitude
+        wetter: Il a plus plu que d'habitude
     records:
       coldest_night: Nuit la plus froide
       coldest_soil: Sol le plus froid
       hottest_day: Journée la plus chaude
-      this_year: Cette année : %{value}
+      latest: 'Depuis le %{from} : %{value}'
       warmest_soil: Sol le plus chaud
     table:
+      actual: réel
       air: Air
       details: Afficher les chiffres mensuels
       month: Mois
       none: "–"
       rain: Pluie
       soil: Sol
-      this_year: cette année
       usual: habituel
     units:
       celsius: "%{value} °C"

@@ -176,8 +176,10 @@ $dash-line: rgba(65, 63, 59, 0.15);
 .home-tile-wrap { flex: 1 1 200px; display: flex; }
 
 .home-tile {
-  display: block;
+  display: flex;
   flex: 1 1 200px;
+  flex-direction: column;
+  justify-content: center;
   width: 100%;
   min-height: 56px;
   padding: 16px 10px;
@@ -332,7 +334,7 @@ $dash-line: rgba(65, 63, 59, 0.15);
   span { font-size: 0.8rem; color: $dash-muted; }
 }
 
-// Friends and neighbours, and the latitude table
+// This year against last, and the latitude table
 .home-feed {
   display: flex;
   gap: 12px;
@@ -343,8 +345,20 @@ $dash-line: rgba(65, 63, 59, 0.15);
   &:first-of-type { border-top: 0; }
 }
 
-.home-feed-avatar { width: 36px; height: 36px; object-fit: cover; border-radius: 50%; }
+// Who has been active lately
+.home-activity {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
 
+  li { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid $dash-line; }
+
+  li:first-child { padding-top: 0; border-top: 0; }
+
+  small { display: block; }
+}
+
+// Someone the member follows, on the friends and neighbours page
 .home-following { color: $green; }
 
 .home-months {
@@ -515,6 +529,9 @@ $dash-line: rgba(65, 63, 59, 0.15);
 .home-action-bar-spacer { height: calc(70px + env(safe-area-inset-bottom, 0px)); }
 
 .home-welcome-actions .home-quick-action { display: inline-block; }
+
+// A link whose dialog is on its way
+[data-record-dialog][aria-busy="true"] { cursor: progress; opacity: 0.7; }
 
 // Which planting you mean, in the harvest and save seeds dialogs: a tile for
 // each, big ones for a few plantings and small ones for many

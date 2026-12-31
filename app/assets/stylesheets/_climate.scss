@@ -1,13 +1,13 @@
 // The rainfall and temperature sections of a place's page: a banner, columns for each month, a few figures and a table.
-// The colours of each measure: the usual figure's fill and edge, and this year's. Rain is blue and green, the air is peach and
+// The colours of each measure: the usual figure's fill and edge, and what it was. Rain is blue and green, the air is peach and
 // burnt orange, and the soil is sand and brown.
 $climate-rain-usual: #c9d0de;
 $climate-air-usual: #f9dcc0;
 $climate-air-edge: #b45309;
-$climate-air-year: #c2410c;
+$climate-air-actual: #c2410c;
 $climate-soil-usual: #e8dcc8;
 $climate-soil-edge: #6b4423;
-$climate-soil-year: #6b4423;
+$climate-soil-actual: #6b4423;
 
 .climate-section {
   .climate-section-badge {
@@ -50,7 +50,7 @@ $climate-soil-year: #6b4423;
     @include figure-banner-body;
   }
 
-  // The chart: columns for each month on lines every few units, the usual figure behind this year's.
+  // The chart: columns for each month on lines every few units, the usual figure behind what it was.
   .climate-chart {
     padding: 1.25rem 0 0 3.25rem;
     position: relative;
@@ -104,19 +104,19 @@ $climate-soil-year: #6b4423;
   .climate-figure {
     --climate-usual: #{$climate-rain-usual};
     --climate-edge: #{$blue};
-    --climate-year: #{$green};
+    --climate-actual: #{$green};
   }
 
   .climate-figure--air {
     --climate-usual: #{$climate-air-usual};
     --climate-edge: #{$climate-air-edge};
-    --climate-year: #{$climate-air-year};
+    --climate-actual: #{$climate-air-actual};
   }
 
   .climate-figure--soil {
     --climate-usual: #{$climate-soil-usual};
     --climate-edge: #{$climate-soil-edge};
-    --climate-year: #{$climate-soil-year};
+    --climate-actual: #{$climate-soil-actual};
   }
 
   .climate-bar--usual {
@@ -126,14 +126,20 @@ $climate-soil-year: #6b4423;
     width: 72%;
   }
 
-  .climate-bar--year {
-    background: var(--climate-year);
+  .climate-bar--actual {
+    background: var(--climate-actual);
     left: 32%;
     width: 36%;
   }
 
+  .climate-seasons,
   .climate-months {
     display: flex;
+  }
+
+  .climate-season {
+    flex: 1;
+    min-width: 0;
   }
 
   .climate-month {
@@ -142,6 +148,36 @@ $climate-soil-year: #6b4423;
     font-size: 0.8rem;
     padding-top: 0.35rem;
     text-align: center;
+  }
+
+  .climate-month--now {
+    background: $orange;
+    border-radius: 2px;
+    color: #212121;
+    font-weight: 700;
+  }
+
+  // Each season is named under its three months, with a line in its colour.
+  .climate-season-name {
+    border-top: 3px solid $gray-600;
+    color: $brown;
+    font-size: 0.8rem;
+    line-height: 1.3;
+    margin: 0.35rem 2px 0;
+    padding-top: 0.25rem;
+    text-align: center;
+
+    @media (max-width: 640px) {
+      b {
+        display: block;
+      }
+    }
+  }
+
+  @each $season, $tint in $season-tints {
+    .climate-season-name--#{$season} {
+      border-top-color: nth($tint, 1);
+    }
   }
 
   .climate-month-short {
@@ -171,8 +207,8 @@ $climate-soil-year: #6b4423;
     border: 1px solid var(--climate-edge);
   }
 
-  .climate-key--year {
-    background: var(--climate-year);
+  .climate-key--actual {
+    background: var(--climate-actual);
   }
 
   .climate-cards {

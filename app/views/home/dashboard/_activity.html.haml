@@ -1,0 +1,18 @@
+-# Who has been active lately among the people they follow and those near them, in a line each. The friends and neighbours
+-# page has the whole of it.
+- people = dashboard.active_neighbours
+= home_section(t('.title')) do
+  - if people.empty?
+    %p= t('.empty')
+  - else
+    %ul.home-activity
+      - people.each do |active|
+        %li
+          = image_tag avatar_uri(active.member, 48), alt: '', width: 36, height: 36, class: 'neighbours-avatar'
+          %div
+            = link_to active.member.login_name, member_path(active.member), class: 'fw-bold'
+            - if active.tag
+              %span.neighbours-tag{ class: active.tag }= t("neighbours.entry.#{active.tag}")
+            = activity_summary(active.counts)
+            %small.home-section-note= [ago_in_words(active.last_day), active.member.location.presence].compact.join(' · ')
+  = link_to t('.see_all'), neighbours_path

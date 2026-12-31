@@ -5,7 +5,7 @@ require 'rails_helper'
 describe PlaceClimate do
   subject(:climate) { described_class.new(months, today:) }
 
-  let(:today) { Date.new(2026, 3, 20) }
+  let(:today) { Date.new(2026, 12, 20) }
   # Two past years of every month: 100 mm of rain, 17 degrees in the air and 15 in the soil, with July the coldest.
   let(:past) do
     [2024, 2025].flat_map do |year|
@@ -17,21 +17,21 @@ describe PlaceClimate do
       end
     end
   end
-  # This year so far: January and February whole, and 15 days of March.
-  let(:this_year) do
-    [[1, 31, 100.0, 18.0], [2, 28, 80.0, 18.0], [3, 15, 60.0, 16.0]].map do |month, days, rain, air|
+  # The latest weather: October and November whole, and 15 days of December.
+  let(:latest) do
+    [[10, 31, 100.0, 18.0], [11, 30, 80.0, 18.0], [12, 15, 60.0, 16.0]].map do |month, days, rain, air|
       build(:climate_month, year: 2026, month:, days:, rain_mm: rain, temp_mean_c: air, soil_temp_c: 15.0,
                             temp_max_c: 20.0, temp_max_on: Date.new(2026, month, 3))
     end
   end
-  let(:months) { past + this_year }
+  let(:months) { past + latest }
 
   it 'counts the complete years it goes by' do
     expect(climate.years_held).to eq 2
   end
 
-  it 'has this year' do
-    expect(climate).to be_this_year
+  it 'has the latest weather from the start of the last twelve months' do
+    expect(climate.latest_from).to eq Date.new(2026, 10, 1)
   end
 
   describe '#usual' do
@@ -44,9 +44,29 @@ describe PlaceClimate do
     end
   end
 
-  describe '#this_year' do
+  describe '#latest' do
     it 'has the months so far' do
-      expect(climate.this_year(:rain)).to eq(1 => 100.0, 2 => 80.0, 3 => 60.0)
+      expect(climate.latest(:rain)).to eq(Date.new(2026, 10, 1) => 100.0, Date.new(2026, 11, 1) => 80.0, Date.new(2026, 12, 1) => 60.0)
+    end
+
+    context 'when the new year starts' do
+      let(:today) { Date.new(2027, 1, 1) }
+
+      it 'still has the months of last year' do
+        expect(climate.latest(:rain).keys.last).to eq Date.new(2026, 12, 1)
+      end
+
+      it 'still has a comparison' do
+        expect(climate.rain_comparison).to eq :close
+      end
+    end
+
+    context 'when a year has gone by' do
+      let(:today) { Date.new(2027, 10, 1) }
+
+      it 'leaves out the month twelve months ago' do
+        expect(climate.latest_from).to eq Date.new(2026, 11, 1)
+      end
     end
   end
 
@@ -55,26 +75,26 @@ describe PlaceClimate do
       expect(climate.usual_rain_for_year).to eq 1250.0
     end
 
-    it 'adds up this year so far' do
-      expect(climate.rain_this_year).to eq 240.0
+    it 'adds up the latest months' do
+      expect(climate.latest_rain).to eq 240.0
     end
 
-    it 'adds up what usually falls by now, scaling the month the data stops in' do
-      expect(climate.usual_rain_to_date).to be_within(0.1).of(248.4)
+    it 'adds up what usually falls in them, scaling the month the data stops in' do
+      expect(climate.usual_rain).to be_within(0.1).of(248.4)
     end
 
-    it 'is close to usual when this year is about as wet' do
+    it 'is close to usual when they are about as wet' do
       expect(climate.rain_comparison).to eq :close
     end
 
     context 'with a dry year' do
-      let(:this_year) { [build(:climate_month, year: 2026, month: 1, days: 31, rain_mm: 40.0)] }
+      let(:latest) { [build(:climate_month, year: 2026, month: 1, days: 31, rain_mm: 40.0)] }
 
       it { expect(climate.rain_comparison).to eq :drier }
     end
 
     context 'with a wet year' do
-      let(:this_year) { [build(:climate_month, year: 2026, month: 1, days: 31, rain_mm: 200.0)] }
+      let(:latest) { [build(:climate_month, year: 2026, month: 1, days: 31, rain_mm: 200.0)] }
 
       it { expect(climate.rain_comparison).to eq :wetter }
     end
@@ -120,12 +140,12 @@ describe PlaceClimate do
   end
 
   describe 'the air temperature' do
-    it 'averages this year so far, weighted by the days' do
-      expect(climate.air_this_year).to eq 17.6
+    it 'averages the latest months, weighted by the days' do
+      expect(climate.latest_air).to eq 17.6
     end
 
-    it 'finds what it usually is by now' do
-      expect(climate.air_usual_to_date).to eq 17.0
+    it 'finds what it usually is in them' do
+      expect(climate.usual_air).to eq 17.0
     end
 
     it 'finds the difference' do
@@ -137,13 +157,13 @@ describe PlaceClimate do
     end
 
     context 'with a year over a degree colder' do
-      let(:this_year) { [build(:climate_month, year: 2026, month: 1, days: 31, temp_mean_c: 15.0)] }
+      let(:latest) { [build(:climate_month, year: 2026, month: 1, days: 31, temp_mean_c: 15.0)] }
 
       it { expect(climate.air_comparison).to eq :cooler }
     end
 
     context 'with a year as warm as usual' do
-      let(:this_year) { [build(:climate_month, year: 2026, month: 1, days: 31, temp_mean_c: 17.1)] }
+      let(:latest) { [build(:climate_month, year: 2026, month: 1, days: 31, temp_mean_c: 17.1)] }
 
       it { expect(climate.air_comparison).to eq :close }
     end
@@ -160,7 +180,7 @@ describe PlaceClimate do
   end
 
   describe '#record_month' do
-    let(:this_year) { [build(:climate_month, year: 2026, month: 1, days: 31, rain_mm: 400.0)] }
+    let(:latest) { [build(:climate_month, year: 2026, month: 1, days: 31, rain_mm: 400.0)] }
 
     it 'finds the wettest month on record, and its year' do
       expect(climate.record_month(:rain, :most).to_a).to eq [1, 2026, 400.0]
@@ -171,7 +191,7 @@ describe PlaceClimate do
     end
 
     context 'with a part month this year' do
-      let(:this_year) { [build(:climate_month, year: 2026, month: 3, days: 15, rain_mm: 5.0)] }
+      let(:latest) { [build(:climate_month, year: 2026, month: 3, days: 15, rain_mm: 5.0)] }
 
       it 'leaves the part month out' do
         expect(climate.record_month(:rain, :least).to_a).to eq [1, 2024, 100.0]
@@ -188,13 +208,13 @@ describe PlaceClimate do
       expect(climate.record(:coldest_night).to_a).to eq [-2.0, Date.new(2024, 12, 9)]
     end
 
-    it 'finds this year\'s own hottest day' do
-      expect(climate.record_this_year(:hottest_day).value).to eq 20.0
+    it 'finds the hottest day of the last twelve months' do
+      expect(climate.latest_record(:hottest_day).value).to eq 20.0
     end
   end
 
-  context 'with no months this year' do
-    let(:this_year) { [] }
+  context 'with none of the last twelve months' do
+    let(:latest) { [] }
 
     it 'has no comparison' do
       expect(climate.rain_comparison).to be_nil

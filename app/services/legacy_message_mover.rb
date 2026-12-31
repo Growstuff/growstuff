@@ -65,7 +65,8 @@ class LegacyMessageMover
     receipts = fetch("SELECT notification_id, receiver_id, is_read, trashed, deleted, updated_at FROM mailboxer_receipts " \
                      "WHERE receiver_type = 'Member' AND notification_id IN (#{messages.values.flatten.pluck('id').push(0).join(',')})")
       .group_by { |receipt| receipt['notification_id'] }
-    @members = Member.where(id: messages.values.flatten.pluck('sender_id') + receipts.values.flatten.pluck('receiver_id')).pluck(:id).to_set
+    member_ids = messages.values.flatten.pluck('sender_id') + receipts.values.flatten.pluck('receiver_id')
+    @members = Member.with_discarded.where(id: member_ids).pluck(:id).to_set
     rows.each { |row| move_one(row, messages[row['id']].to_a, receipts) }
   end
 

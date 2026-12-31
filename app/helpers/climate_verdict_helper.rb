@@ -8,8 +8,8 @@ module ClimateVerdictHelper
     comparison = climate.rain_comparison
     return unless comparison
 
-    values = { rain: climate_figure(:rain, climate.rain_this_year), usual: climate_figure(:rain, climate.usual_rain_to_date),
-               percent: (climate.rain_share * 100).round }
+    values = { rain: climate_figure(:rain, climate.latest_rain), usual: climate_figure(:rain, climate.usual_rain),
+               percent: (climate.rain_share * 100).round, from: climate_from(climate) }
     { title: t("climate.rain.verdicts.#{comparison}"), body: t('climate.rain.body', **values) }
   end
 
@@ -18,7 +18,8 @@ module ClimateVerdictHelper
     comparison = climate.air_comparison
     return unless comparison
 
-    body = climate_air_sentence('body', comparison, climate.air_difference, air: climate.air_this_year, usual: climate.air_usual_to_date)
+    body = climate_air_sentence('body', comparison, climate.air_difference, air: climate.latest_air, usual: climate.usual_air,
+                                                                            from: climate_from(climate))
     { title: t("climate.air.verdicts.#{comparison}"), body:, recent: climate_air_recent(climate) }
   end
 

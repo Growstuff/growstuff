@@ -5,7 +5,7 @@
     %link= post_url(@post)
     - @post.comments.includes(:author).limit(50).each do |comment|
       %item
-        %title= t('.comment_title', author: comment.author.login_name, date: l(comment.created_at, format: :long))
+        %title= t('.comment_title', author: member_name(comment.author), date: l(comment.created_at, format: :long))
         %description
 
           :escaped_markdown

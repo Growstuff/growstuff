@@ -20,7 +20,7 @@
 
 .row
   .col-12.col-lg-6
-    = home_section(t('home.dashboard.harvest_soon'), action: react_component('PlantingPicker', { action: 'harvest', label: t('home.index.harvest'), buttonClass: 'home-section-add', plantings: planting_picker_props(dashboard) })) do
+    = home_section(t('home.dashboard.harvest_soon'), action: link_to(t('home.index.harvest'), new_harvest_path, class: 'home-section-add', data: { record_dialog: 'harvest' })) do
       - if dashboard.ready.empty?
         %p= t('home.dashboard.nothing_ready')
       .home-crops
@@ -28,6 +28,6 @@
           = render 'home/dashboard/planting', planting:
   .col-12.col-lg-6= render 'home/dashboard/stash', dashboard:, title: t('home.dashboard.seeds_to_start')
 .row
-  .col-12.col-lg-6= render 'home/dashboard/friends', dashboard:
+  .col-12.col-lg-6= render 'home/dashboard/activity', dashboard:
   .col-12.col-lg-6= render 'home/dashboard/latitude', dashboard:
 = render 'home/recent_posts', boxed: true

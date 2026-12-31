@@ -6,7 +6,7 @@ class Message < ApplicationRecord
   BODY_MAX = 32_000
 
   belongs_to :conversation, inverse_of: :messages
-  belongs_to :sender, class_name: 'Member'
+  belongs_to :sender, -> { with_discarded }, class_name: 'Member', inverse_of: false
 
   validates :body, presence: true, length: { maximum: BODY_MAX }
   validate :sender_is_in_the_conversation

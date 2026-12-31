@@ -27,6 +27,12 @@ describe HomeHelper do
     end
   end
 
+  describe '#activity_summary' do
+    it 'lists the kinds in the same order whichever came first' do
+      expect(helper.activity_summary('update' => 2, 'harvest' => 1, 'planting' => 3)).to eq '3 plantings, 1 harvest and 2 updates'
+    end
+  end
+
   describe '#planting_picker_props' do
     subject(:props) { helper.planting_picker_props(dashboard) }
 
@@ -37,6 +43,10 @@ describe HomeHelper do
 
     it 'says which crops the planting is a kind of, nearest first' do
       expect(props.first[:crop][:ancestor_ids]).to eq [heirloom.id, tomato.id]
+    end
+
+    it 'gives the address of the placeholder for a planting without a photo' do
+      expect(props.first[:thumbnail]).to eq helper.image_path('placeholder_600.png')
     end
   end
 

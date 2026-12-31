@@ -3,7 +3,8 @@
   %channel
     %title= t('.feed_title', site: ENV['GROWSTUFF_SITE_NAME'])
     %link= comments_url
-    - @comments.each do |comment|
+    -# What was commented on is not there if its owner has deleted their account.
+    - @comments.select(&:commentable).each do |comment|
       %item
         %title= t('.item_title', author: comment.author.discarded? ? t('comments.single.deleted_member') : comment.author.login_name, subject: comment.commentable.subject)
         %description

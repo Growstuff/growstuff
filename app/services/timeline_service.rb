@@ -42,6 +42,11 @@ class TimelineService
       .order(event_at: :desc)
   end
 
+  # The events of the given kinds by the owners, leaving out the comments of any who aren't among the commenters.
+  def self.by(owner_ids, kinds:, commenter_ids:)
+    query(kinds).where(owner_id: owner_ids).where("event_type <> 'comment' OR owner_id IN (?)", commenter_ids)
+  end
+
   # Animals as the day they were added.
   def self.animals_added_query
     DomesticatedAnimal

@@ -31,7 +31,6 @@ import PhotoDialog from './components/PhotoDialog';
 import PhotoPicker from './components/PhotoPicker';
 import PlantPicker from './components/PlantPicker';
 import RecordDialog from './components/RecordDialog';
-import PlantingPicker from './components/PlantingPicker';
 import PlantingActions from './components/PlantingActions';
 import PlantingOrigin from './components/PlantingOrigin';
 import PlantingOriginFields from './components/PlantingOriginFields';

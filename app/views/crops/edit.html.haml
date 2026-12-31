@@ -1,25 +1,24 @@
 - content_for :title, t('.title', name: @crop.name)
 
+- requester = @crop.requester
+- creator = @crop.creator
+- time_ago = distance_of_time_in_words(@crop.created_at, Time.zone.now)
+
+-# A crop can have no creator, such as one imported from another Growstuff.
 - if @crop.approval_status == "approved"
-  - if @crop.requester
-    %p
-      = t('.requested_by_html', requester_link: link_to(@crop.requester, @crop.requester), time_ago: distance_of_time_in_words(@crop.created_at, Time.zone.now))
-    %p
-      = t('.approved_by_html', approver_link: link_to(@crop.creator, @crop.creator))
-  - else
-    %p
-      = t('.added_by_html', creator_link: link_to(@crop.creator, @crop.creator), time_ago: distance_of_time_in_words(@crop.created_at, Time.zone.now))
-- elsif @crop.approval_status == "pending"
+  - if requester
+    %p= t('.requested_by_html', requester_link: member_link(requester), time_ago:)
+    - if creator
+      %p= t('.approved_by_html', approver_link: member_link(creator))
+  - elsif creator
+    %p= t('.added_by_html', creator_link: member_link(creator), time_ago:)
+- else
   .alert.alert-danger
-    %p
-      = t('.requested_by_html', requester_link: link_to(@crop.requester, @crop.requester), time_ago: distance_of_time_in_words(@crop.created_at, Time.zone.now))
-    %p
-      = t('.status_html', status: @crop.approval_status)
-- elsif @crop.approval_status == "rejected"
-  .alert.alert-danger
-    %p
-      = t('.requested_by_html', requester_link: link_to(@crop.requester, @crop.requester), time_ago: distance_of_time_in_words(@crop.created_at, Time.zone.now))
-    %p
-      = t('.status_by_html', status: @crop.approval_status, creator_link: link_to(@crop.creator, @crop.creator))
+    - if requester
+      %p= t('.requested_by_html', requester_link: member_link(requester), time_ago:)
+    - if @crop.approval_status == "rejected" && creator
+      %p= t('.status_by_html', status: @crop.approval_status, creator_link: member_link(creator))
+    - else
+      %p= t('.status_html', status: @crop.approval_status)
 
 = render 'form'

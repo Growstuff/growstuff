@@ -3,6 +3,10 @@
 class Member < ApplicationRecord
   include Discard::Model
 
+  # A deleted or banned member is left out unless they are asked for, with with_discarded. What others still see of
+  # them, such as a comment, asks for them in its belongs_to, and shows who it was with MembersHelper.
+  default_scope { kept }
+
   include Flipper::Identifier
 
   include Geocodable
@@ -273,9 +277,10 @@ class Member < ApplicationRecord
   def self.find_first_by_auth_conditions(warden_conditions)
     conditions = warden_conditions.dup
     login = conditions.delete(:login)
-    return  where(conditions).login_name_or_email(login).first if login
+    # Those who can't sign in any more are found too, so that Devise can say why.
+    return with_discarded.where(conditions).login_name_or_email(login).first if login
 
-    find_by(conditions)
+    with_discarded.find_by(conditions)
   end
 
   def to_s

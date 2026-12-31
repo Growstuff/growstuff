@@ -314,6 +314,18 @@ at a hemisphere.
 Whenever months or badges are highlighted to mean something, a legend says what
 the highlighting means.
 
+## Charts of a year
+
+A chart of the year shows **four whole seasons**: the last two, this one and the
+one to come (`FourSeasons`). It never starts at January, which would empty it at
+new year and cut a southern summer in half.
+
+- Behind each month is a paler ghost of what to expect: the long-run average.
+  The months to come show only the ghost. It is never a forecast.
+- The month we are in is marked on the axis in orange, and each season is named
+  under its months with its years.
+- Totals and comparisons cover the last twelve months, not the year so far.
+
 ## Small things
 
 The like button sits on the title line, beside the name it belongs to, at its
