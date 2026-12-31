@@ -6,5 +6,5 @@
 Rails.application.config.filter_parameters += %i(passw email secret token _key crypt salt certificate otp verifier)
 
 # These are common parts of other names, so they only match the whole of one: what a provider sends back when someone
-# signs in with it, and private messages and the signed message in an unsubscribe link.
-Rails.application.config.filter_parameters += [/\Acode\z/, /\Astate\z/, /\Amessage\z/]
+# signs in with it, the signed message in an unsubscribe link, and the subject and body of a private message.
+Rails.application.config.filter_parameters += [/\Acode\z/, /\Astate\z/, /\Amessage\z/, /\Asubject\z/, /\Abody\z/]

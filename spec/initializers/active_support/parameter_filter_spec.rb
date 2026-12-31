@@ -14,10 +14,10 @@ describe ActiveSupport::ParameterFilter do
   end
 
   context 'with a private message' do
-    let(:params) { { 'message' => { 'body' => 'Hello' } } }
+    let(:params) { { 'recipient_id' => '1', 'subject' => 'Seeds', 'body' => 'Hello' } }
 
-    it 'leaves it out' do
-      expect(logged).to eq('message' => '[FILTERED]')
+    it 'leaves out what it says' do
+      expect(logged).to eq('recipient_id' => '1', 'subject' => '[FILTERED]', 'body' => '[FILTERED]')
     end
   end
 
