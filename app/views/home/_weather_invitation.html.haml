@@ -22,7 +22,7 @@
       .weather-invitation-actions
         - case state
         - when :ready
-          = link_to t('home.weather_invitation.see'), place_path(current_member.location), class: 'btn btn-success'
+          = link_to t('home.weather_invitation.see', place: invitation.place_name), place_path(current_member.location)
         - when :no_location
           = render 'home/dashboard/location_picker', label: t('home.weather_invitation.add_location'), button_class: 'btn btn-success'
         - else

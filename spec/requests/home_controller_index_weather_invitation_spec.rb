@@ -25,7 +25,7 @@ describe HomeController, '#index weather invitation', flipper: :planting_weather
       get root_path
     end
 
-    it { is_expected.to have_link(href: place_path('Greenwich, UK')) }
+    it { is_expected.to have_link('Greenwich', href: place_path('Greenwich, UK')) }
     it { is_expected.to have_css('.weather-invitation-icon--frost') }
   end
 

@@ -23,11 +23,6 @@ module PredictHarvest
       @first_harvest_predicted_at = heat_predicted_first_harvest_at || days_predicted_first_harvest_at
     end
 
-    # Days from planting to when the first harvest is expected, if it is.
-    def predicted_days_to_first_harvest
-      (first_harvest_predicted_at.to_date - planted_at.to_date).to_i if first_harvest_predicted_at
-    end
-
     def last_harvest_predicted_at
       return @last_harvest_predicted_at if defined?(@last_harvest_predicted_at)
 

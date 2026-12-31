@@ -1481,7 +1481,7 @@ fr:
           drier: Plus sec que d’habitude
           note: "%{percent}% des précipitations habituelles sur les 12 derniers mois"
           wetter: Plus pluvieux que d’habitude
-      see: Voir votre région
+      see: Voir les conditions à %{place}
       title: La météo chez vous
     added_to_stash: Ajouté avec succès %{crop} Seed à votre réserve.
     blurb:
@@ -1495,73 +1495,33 @@ fr:
       sign_in_mastodon: Se connecter avec Mastodon
       sign_up: S'inscrire gratuitement
     dashboard:
-      add_bed: Base
-      add_seeds: SEMENCES
-      all_gardens: Tous les jardins
-      all_plants: Toutes installations
-      all_varieties:
-        one: Variété %{count}
-        other: Toutes les variétés %{count}
-      at_latitude: À votre latitude
-      at_latitude_note: Les meilleures plantations par les jardiniers à %{band}
-      bed_counts: "%{plantings} plantations · %{ready} prêt"
-      beds: Lits
-      chip_growing: En progrès
-      chip_ready: Terminé
-      col_bed: Lit
-      col_maturity: Maturité
-      col_plant: Installation
-      col_planted: Viabilité
-      col_progress: 'Progrès
+      vs_year_before: par rapport aux 12 mois précédents
 
         '
-      compared: Par rapport à l'année dernière
-      compared_empty: Plantez les mêmes cultures que l'année dernière et nous les comparerons ici.
-      compared_note: Mêmes cultures, cette année et la dernière
-      days:
-        one: Jour %{count}
-        other: "%{count} jours"
       do_it: À faire
       done: Effectué
       easy_to_sow: Facile à semer dans %{month} près de chez vous
       first_plant: Faisons entrer votre première plante. Cela prend environ une minute.
       first_year: " de remise la première année"
       following: suivre
-      friends: Mes amis et voisins
-      friends_empty: Suivez quelques jardiniers pour voir ce qu'ils cultivent.
-      friends_note: Les gens que vous suivez en premier, puis les gens près de chez vous
       garden_title_html: "<strong>Le jardin de</strong> %{name}"
       get_started: Pour commencer
-      growing_now: Grandir maintenant
-      harvest_by_month: Récolte par mois
-      harvest_by_month_count: Récolte
-      harvest_by_month_note_count: 'récoltes enregistrées : cette année (vert) et l''année dernière (pâle)'
-      harvest_by_month_note_weight: 'kg récoltés : cette année (vert) et l''année dernière (pâle). Seules les récoltes avec un poids sont comptées.'
-      harvest_by_month_unit_count: Récolte
-      harvest_by_month_unit_weight: kg
-      harvest_by_month_weight: Poids
       harvest_soon: Récolte prochaine
-      harvesting: Récolte des olives
       hidden_suggestions:
         one: Vous avez masqué 1 culture suggérée.
         other: Vous avez masqué les cultures suggérées par %{count}.
-      last_year_planted: À peu près à la même époque l'année dernière, vous avez planté %{crops}.
-      no_seeds: Aucune graine sauvegardée pour le moment.
       not_for_me: 'Pas pour moi '
       not_for_me_title: Ne plus suggérer %{crop}
       nothing_ready: Rien n'est encore prêt.
-      nothing_to_show: Aucune chose ne va avec elle.
       novice_lede:
         one: "%{count} plante EN croissance. Bon départ."
         other: "%{count} plantes EN croissance. Bon début."
       plant_crop: Usine %{crop}
       plant_this: Planter ceci
       planted_when: planted %{when}
-      planting: Planting
       plus_harvest: récolte/récolter/cru/moisson/fruit/vendanger /faire la moisson
       plus_job: "+ Planifier une mission"
       plus_plant: Installation
-      ready: prêt
       ready_now: Prêt maintenant
       ready_title:
         one: La plantation %{count} est prête à la récolte
@@ -1571,25 +1531,17 @@ fr:
         ago: Il y a %{time}
         today: aujourd'hui
         yesterday: hier
-      see_all: tous les formulaires
-      see_all_plantings:
-        one: Voir votre plantation
-        other: Voir toutes les plantations %{count}
-      see_which: Tu vois lesquelles ?
       seeds_near: Graines près de chez vous
       seeds_near_note: Voisins offrant des graines avec lesquelles vous pouvez commencer.
-      seeds_note: Enregistrez les graines que vous achetez ou économisez vous-même. Les deux vont dans votre bibliothèque de semences.
-      seeds_on_hand: Graines à portée de main
-      seeds_to_start: Les semences commenceront ce printemps
       set_location: Dites-nous où vous jardinez
       show_hidden: Les montrer à nouveau
       sow_body: Les jardiniers à votre latitude le plantent ce mois-ci.
       sow_harvest: Plantée aujourd'hui, elle serait prête à récolter autour de %{date}.
       sow_title: Sow %{crop} this %{month}
       started_in: Vous avez commencé dans %{month}. Ensuite, votre première récolte et les semis de la saison.
-      stat_harvests: récoltes cette année
-      stat_kilograms: récolté cette année
-      stat_plantings: plantations cette année
+      stat_harvests: récoltes ces 12 derniers mois
+      stat_kilograms: récolté ces 12 derniers mois
+      stat_plantings: plantations ces 12 derniers mois
       stat_varieties: variétés de semences sauvegardées
       step_join: Rejoignez Growstuff
       step_location: Dites-nous où vous jardinez
@@ -1617,8 +1569,6 @@ fr:
       tile_seeds_title: Gérer les semences
       turn_on_suggestions: Réactiver le partage
       view_all_suggestions: Voir toutes les suggestions pour %{month}
-      view_seed_library: Afficher votre bibliothèque Seed
-      vs_last_year: l'an dernier
       years_growing:
         one: "%{count} année DE croissance"
         other: "%{count} années croissantes"

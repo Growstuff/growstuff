@@ -56,19 +56,11 @@ describe "Harvest prediction logic" do
         expect(predicted_at).to eq planted_at + 20
       end
 
-      it "counts the days from planting" do
-        expect(planting.predicted_days_to_first_harvest).to eq 20
-      end
-
       context "when the crop has no median days either" do
         let(:crop) { create(:crop, median_days_to_first_harvest: nil) }
 
         it "has no day to predict" do
           expect(predicted_at).to be_nil
-        end
-
-        it "has no days to count" do
-          expect(planting.predicted_days_to_first_harvest).to be_nil
         end
       end
     end
@@ -97,10 +89,6 @@ describe "Harvest prediction logic" do
 
         it "is the day the heat adds up" do
           expect(predicted_at).to eq planted_at + 4
-        end
-
-        it "counts the days from planting to then" do
-          expect(planting.predicted_days_to_first_harvest).to eq 4
         end
       end
 

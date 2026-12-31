@@ -85,7 +85,7 @@ describe "home page" do
       end
 
       it { expect(page).to have_content "#{member.login_name}'s garden" }
-      it { expect(page).to have_content 'Harvest by month' }
+      it { expect(page).to have_content 'plantings in the last 12 months' }
     end
 
     describe 'ready banner' do
@@ -96,16 +96,12 @@ describe "home page" do
         visit root_path
       end
 
-      it 'links to the growing now section' do
-        expect(page).to have_link 'See which ones', href: '#growing-now'
-      end
-
-      it 'has a growing now section to link to' do
-        expect(page).to have_css 'section#growing-now'
+      it 'names the crops that are ready' do
+        expect(page).to have_css '.home-this-week', text: crop.name
       end
 
       it 'does not link the plantings stat' do
-        expect(page).to have_no_link 'plantings this year'
+        expect(page).to have_no_link 'plantings in the last 12 months'
       end
     end
 
