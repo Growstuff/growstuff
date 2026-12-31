@@ -21,8 +21,30 @@ module YearSummariesHelper
     'steady_gardener'   => ->(m) { { count: m[:plantings] + m[:harvests] } }
   }.freeze
 
+  # The Font Awesome icon drawn for each gardener type.
+  TYPE_ICONS = {
+    'experimenter'      => 'flask',
+    'devotee'           => 'heart',
+    'harvester'         => 'basket-shopping',
+    'succession_sower'  => 'repeat',
+    'seed_saver'        => 'jar',
+    'perennial_planner' => 'tree',
+    'year_rounder'      => 'calendar-days',
+    'season_sprinter'   => 'bolt',
+    'neighbourly_one'   => 'people-group',
+    'record_keeper'     => 'book-open',
+    'organiser'         => 'list-check',
+    'observer'          => 'binoculars',
+    'new_shoot'         => 'seedling',
+    'steady_gardener'   => 'leaf'
+  }.freeze
+
   def self.year_summary_percent(part, whole)
     (GardenerTypes.share(part, whole) * 100).round
+  end
+
+  def year_summary_type_icon(type, css_class = nil)
+    icon('fas', TYPE_ICONS.fetch(type, 'seedling'), class: css_class)
   end
 
   # The line under a gardener type saying why they got it, such as "8 crops you'd never grown before".

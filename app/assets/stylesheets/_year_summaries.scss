@@ -22,10 +22,10 @@ $wrapped-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.14), 0 3px 4px 0 rgba(0, 0, 0, 0.12),
   box-shadow: $wrapped-shadow;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1em;
   margin: 0;
   overflow: hidden;
-  padding: 1.75rem 1.75rem 2rem;
+  padding: 1.75em 1.75em 2em;
   width: 100%;
 
   a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
@@ -38,14 +38,14 @@ $wrapped-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.14), 0 3px 4px 0 rgba(0, 0, 0, 0.12),
 .wrapped-theme-cream { background: $wrapped-cream; color: $body-color; }
 .wrapped-theme-blue { background: $blue; color: $white; }
 
-.wrapped-card-name { font-size: 0.75rem; font-weight: 700; margin: 0; }
+.wrapped-card-name { font-size: 0.75em; font-weight: 700; margin: 0; }
 
 // Cards are sections, so this undoes the green bar every section's heading gets.
 .wrapped-kicker {
   background-color: transparent;
   box-shadow: none;
   color: inherit;
-  font-size: 0.875rem;
+  font-size: 0.875em;
   font-weight: 700;
   letter-spacing: 0.1em;
   margin: 0;
@@ -59,49 +59,49 @@ $wrapped-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.14), 0 3px 4px 0 rgba(0, 0, 0, 0.12),
 .wrapped-theme-cream .wrapped-kicker { color: $wrapped-amber-ink; }
 .wrapped-theme-blue .wrapped-kicker { color: $wrapped-gold; }
 
-.wrapped-card-body { display: flex; flex: 1; flex-direction: column; gap: 1rem; justify-content: center; min-height: 0; }
+.wrapped-card-body { display: flex; flex: 1; flex-direction: column; gap: 1em; justify-content: center; min-height: 0; }
 
-.wrapped-headline { font-size: 1.85rem; font-weight: 800; line-height: 1.15; margin: 0; }
-.wrapped-headline-xl { font-size: 2.6rem; font-weight: 800; line-height: 1.05; margin: 0; overflow-wrap: anywhere; }
+.wrapped-headline { font-size: 1.85em; font-weight: 800; line-height: 1.15; margin: 0; }
+.wrapped-headline-xl { font-size: 2.6em; font-weight: 800; line-height: 1.05; margin: 0; overflow-wrap: anywhere; }
 
-.wrapped-footnote { font-size: 0.95rem; line-height: 1.45; margin: auto 0 0; }
+.wrapped-footnote { font-size: 0.95em; line-height: 1.45; margin: auto 0 0; }
 
 // The cover: the wordmark, the year big, and whose it is.
-.wrapped-wordmark { font-family: Modak, cursive; font-size: 2.5rem; line-height: 1; margin: 0; }
+.wrapped-wordmark { font-family: Modak, cursive; font-size: 2.5em; line-height: 1; margin: 0; }
 
-.wrapped-cover .wrapped-card-body { gap: 0.5rem; }
+.wrapped-cover .wrapped-card-body { gap: 0.5em; }
 
 .wrapped-cover-heading {
   background-color: transparent;
   box-shadow: none;
   color: inherit;
-  font-size: 1.1rem;
+  font-size: 1.1em;
   font-weight: 600;
   margin: 0;
   padding: 0;
 }
 
-.wrapped-year { font-family: Modak, cursive; font-size: 7rem; letter-spacing: -2px; line-height: 0.85; margin: 0; }
+.wrapped-year { font-family: Modak, cursive; font-size: 7em; letter-spacing: -2px; line-height: 0.85; margin: 0; }
 
 .wrapped-cover-who {
   align-items: center;
   display: flex;
-  gap: 0.75rem;
+  gap: 0.75em;
 
   p { margin: 0; }
 }
 
 .wrapped-avatar { background: $wrapped-leaf; flex: none; }
-.wrapped-cover-name { font-size: 1.1rem; font-weight: 700; }
-.wrapped-cover-place { font-size: 0.875rem; }
+.wrapped-cover-name { font-size: 1.1em; font-weight: 700; }
+.wrapped-cover-place { font-size: 0.875em; }
 
-.wrapped-tap-hint { display: none; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; margin: 0; opacity: 0.9; text-transform: uppercase; }
+.wrapped-tap-hint { display: none; font-size: 0.8em; font-weight: 600; letter-spacing: 0.06em; margin: 0; opacity: 0.9; text-transform: uppercase; }
 .wrapped-story .wrapped-tap-hint { display: block; }
 
 // Big numbers in pale tiles, two by two.
 .wrapped-tiles {
   display: grid;
-  gap: 1rem;
+  gap: 1em;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin: 0;
 }
@@ -112,11 +112,11 @@ $wrapped-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.14), 0 3px 4px 0 rgba(0, 0, 0, 0.12),
   display: flex;
   flex-direction: column-reverse;
   justify-content: flex-end;
-  padding: 1rem;
+  padding: 1em;
 
-  dd { color: $green; font-size: 2.6rem; font-weight: 800; line-height: 1; margin: 0 0 0.25rem; }
-  dd small { font-size: 1.3rem; }
-  dt { font-size: 0.875rem; font-weight: 600; }
+  dd { color: $green; font-size: 2.6em; font-weight: 800; line-height: 1; margin: 0 0 0.25em; }
+  dd small { font-size: 0.5em; }
+  dt { font-size: 0.875em; font-weight: 600; }
 }
 
 .wrapped-tile-harvests { border-top: 4px solid $orange; }
@@ -135,24 +135,24 @@ $wrapped-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.14), 0 3px 4px 0 rgba(0, 0, 0, 0.12),
   justify-content: center;
 
   img,
-  svg { height: 9rem; width: 9rem; }
+  svg { height: 9em; width: 9em; }
 }
 
 .wrapped-row-numbers {
   display: flex;
-  gap: 1.5rem;
+  gap: 1.5em;
   margin: 0;
 
   div { display: flex; flex-direction: column-reverse; }
-  dd { font-size: 2rem; font-weight: 800; line-height: 1.1; margin: 0; }
-  dt { font-size: 0.875rem; font-weight: 400; }
+  dd { font-size: 2em; font-weight: 800; line-height: 1.1; margin: 0; }
+  dt { font-size: 0.875em; font-weight: 400; }
 }
 
 // White pills and boxes, for crops, posts and what's still growing.
 .wrapped-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: 0.6em;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -161,9 +161,9 @@ $wrapped-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.14), 0 3px 4px 0 rgba(0, 0, 0, 0.12),
     background: $white;
     border-radius: 999px;
     box-shadow: 1px 3px 3px 1px #cac1b3;
-    font-size: 1.05rem;
+    font-size: 1.05em;
     font-weight: 700;
-    padding: 0.5rem 1rem;
+    padding: 0.5em 1em;
   }
 }
 
@@ -171,7 +171,7 @@ $wrapped-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.14), 0 3px 4px 0 rgba(0, 0, 0, 0.12),
   background: $white;
   border-radius: 4px;
   color: $body-color;
-  padding: 0.9rem 1rem;
+  padding: 0.9em 1em;
 
   p { margin: 0; }
 }
@@ -180,31 +180,31 @@ $wrapped-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.14), 0 3px 4px 0 rgba(0, 0, 0, 0.12),
 
 .wrapped-box-label {
   color: $ink-muted;
-  font-size: 0.8rem;
+  font-size: 0.8em;
   font-weight: 700;
   letter-spacing: 0.06em;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.25em;
   text-transform: uppercase;
 }
 
-.wrapped-box-text { font-size: 1.05rem; font-weight: 700; line-height: 1.3; }
-.wrapped-box-note { font-size: 0.8rem; margin-top: 0.25rem; }
+.wrapped-box-text { font-size: 1.05em; font-weight: 700; line-height: 1.3; }
+.wrapped-box-note { font-size: 0.8em; margin-top: 0.25em; }
 
 .wrapped-box-row {
   display: flex;
-  font-size: 0.875rem;
-  gap: 0.75rem;
+  font-size: 0.875em;
+  gap: 0.75em;
   justify-content: space-between;
-  padding: 0.75rem 1rem;
+  padding: 0.75em 1em;
 
   a { font-weight: 600; }
   span { color: $ink-muted; flex: none; }
 }
 
 // Month by month: plantings rise above the month letters and harvests hang below.
-.wrapped-chart { display: flex; flex-direction: column; gap: 0.35rem; }
+.wrapped-chart { display: flex; flex-direction: column; gap: 0.35em; }
 
-.wrapped-chart-label { font-size: 0.75rem; font-weight: 700; margin: 0; }
+.wrapped-chart-label { font-size: 0.75em; font-weight: 700; margin: 0; }
 .wrapped-chart-label-planted { color: darken($green, 12%); }
 .wrapped-chart-label-harvested { color: $wrapped-amber-ink; }
 
@@ -213,12 +213,12 @@ $wrapped-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.14), 0 3px 4px 0 rgba(0, 0, 0, 0.12),
 
 .wrapped-month-up,
 .wrapped-month-down { display: flex; }
-.wrapped-month-up { align-items: flex-end; height: 5.5rem; }
-.wrapped-month-down { align-items: flex-start; height: 7rem; }
+.wrapped-month-up { align-items: flex-end; height: 5.5em; }
+.wrapped-month-down { align-items: flex-start; height: 7em; }
 
 .wrapped-month-label {
   border-top: 1px solid $brown;
-  font-size: 0.7rem;
+  font-size: 0.7em;
   font-weight: 700;
   padding: 4px 0;
   text-align: center;
@@ -252,7 +252,7 @@ $wrapped-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.14), 0 3px 4px 0 rgba(0, 0, 0, 0.12),
   background: rgba($white, 0.12);
   border-radius: 4px;
   display: flex;
-  font-size: 1rem;
+  font-size: 1em;
   font-weight: 800;
   justify-content: center;
 }
@@ -261,32 +261,47 @@ $wrapped-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.14), 0 3px 4px 0 rgba(0, 0, 0, 0.12),
 .wrapped-count-line {
   align-items: baseline;
   display: flex;
-  font-size: 1.35rem;
+  font-size: 1.35em;
   font-weight: 700;
-  gap: 0.75rem;
+  gap: 0.75em;
   line-height: 1.2;
 }
 
-.wrapped-count { font-size: 5.5rem; font-weight: 800; line-height: 0.9; }
+.wrapped-count { font-size: 4em; font-weight: 800; line-height: 0.9; }
 
 // The people they talked with most.
-.wrapped-people-label { font-size: 0.875rem; font-weight: 700; margin: 0; }
+.wrapped-people-label { font-size: 0.875em; font-weight: 700; margin: 0; }
 
 .wrapped-people {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.75em;
   list-style: none;
   margin: 0;
   padding: 0;
 
-  li { align-items: center; display: flex; gap: 0.75rem; }
-  a { display: block; font-size: 1.05rem; font-weight: 700; }
-  small { font-size: 0.8rem; }
+  li { align-items: center; display: flex; gap: 0.75em; }
+  a { display: block; font-size: 1.05em; font-weight: 700; }
+  small { font-size: 0.8em; }
 }
 
 // The gardener type, and sharing the year.
-.wrapped-type-line { font-size: 1rem; line-height: 1.5; margin: 0; }
+.wrapped-type-line { font-size: 1em; line-height: 1.5; margin: 0; }
+
+.wrapped-type-icon {
+  align-items: center;
+  background: $white;
+  border-radius: 50%;
+  box-shadow: $wrapped-shadow;
+  color: $green;
+  display: flex;
+  font-size: 3em;
+  height: 2.2em;
+  justify-content: center;
+  width: 2.2em;
+}
+
+.wrapped-runner-up-icon { color: $wrapped-leaf; margin-right: 0.25em; }
 
 .wrapped-share {
   background: $white;
@@ -294,32 +309,51 @@ $wrapped-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.14), 0 3px 4px 0 rgba(0, 0, 0, 0.12),
   border-radius: 2px;
   box-shadow: $wrapped-shadow;
   color: darken($green, 12%);
-  font-size: 0.875rem;
+  font-size: 0.875em;
   font-weight: 700;
   margin-top: auto;
-  padding: 0.9rem;
+  padding: 0.9em;
   text-transform: uppercase;
   width: 100%;
 }
 
-// The story: one card at a time, with the progress along the top and Back and Next underneath.
+// The story: one card at a time, filling the browser, with the progress along the top, a way out at the top right,
+// and Back and Next along the bottom. The card's colour fills the window; what's on it keeps to a phone-shaped column
+// in the middle, as wide as the window allows, and everything on it is sized in em from that width, so it grows with
+// the window.
+body:has(.wrapped-story) { overflow: hidden; }
+
 .wrapped-story {
-  position: relative;
+  --wrapped-column: min(calc(100vw - 3rem), 58vh, 46rem);
+  --wrapped-side: calc((100% - var(--wrapped-column)) / 2);
+  background: $brown;
+  display: block;
+  inset: 0;
+  margin: 0;
+  max-width: none;
+  position: fixed;
+  z-index: 1500;
 
   .wrapped-card {
+    aspect-ratio: auto;
+    border-radius: 0;
+    box-shadow: none;
     cursor: pointer;
-    max-height: calc(100vh - 12rem);
-    padding-top: 2.5rem;
-    width: auto;
+    height: 100%;
+    overflow-y: auto;
+    font-size: calc(var(--wrapped-column) / 22.5);
+    gap: 1.25em;
+    padding: 3.5rem var(--wrapped-side) 5.5rem;
+    width: 100%;
   }
 }
 
 .wrapped-progress {
   display: flex;
   gap: 4px;
-  left: 1.75rem;
+  left: var(--wrapped-side);
   position: absolute;
-  right: 1.75rem;
+  right: var(--wrapped-side);
   top: 1.5rem;
   z-index: 1;
 
@@ -332,8 +366,52 @@ $wrapped-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.14), 0 3px 4px 0 rgba(0, 0, 0, 0.12),
   .wrapped-progress-done { background: $white; }
 }
 
-.wrapped-nav { align-items: center; display: flex; gap: 1rem; justify-content: space-between; }
-.wrapped-position { color: $ink-muted; font-size: 0.875rem; }
+.wrapped-close {
+  align-items: center;
+  background: rgba($white, 0.9);
+  border-radius: 50%;
+  box-shadow: $wrapped-shadow;
+  color: $body-color;
+  display: flex;
+  font-size: 1.5rem;
+  height: 2.75rem;
+  justify-content: center;
+  line-height: 1;
+  position: absolute;
+  right: 1rem;
+  text-decoration: none;
+  top: 2.25rem;
+  width: 2.75rem;
+  z-index: 2;
+
+  &:hover { background: $white; color: $body-color; }
+}
+
+.wrapped-nav {
+  align-items: center;
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+
+  .wrapped-story & {
+    bottom: 1.25rem;
+    left: var(--wrapped-side);
+    position: absolute;
+    right: var(--wrapped-side);
+    z-index: 2;
+  }
+
+  .btn { box-shadow: $wrapped-shadow; min-width: 6rem; }
+  .btn-outline-secondary { background: $white; }
+}
+
+.wrapped-position {
+  background: rgba($white, 0.9);
+  border-radius: 999px;
+  color: $body-color;
+  font-size: 0.875rem;
+  padding: 0.2rem 0.75rem;
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .wrapped-story .wrapped-card { animation: wrapped-in 0.25s ease-out; }

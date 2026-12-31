@@ -8,12 +8,14 @@
             shared:      t('year_summaries.show.type.copied') }
 - if type
   = render 'year_summaries/card', **card, id: 'type', theme: 'green', heading: do
+    .wrapped-type-icon= year_summary_type_icon(type)
     %p.wrapped-headline-xl= t("year_summaries.types.#{type}.name")
     %p.wrapped-type-line
       = t("year_summaries.types.#{type}.tagline")
       = year_summary_evidence(summary, type)
     - if runner_up
       %p.wrapped-type-line
+        = year_summary_type_icon(runner_up, 'wrapped-runner-up-icon')
         = t('year_summaries.show.type.runner_up', type: t("year_summaries.types.#{runner_up}.name"))
     - if stats['still_growing'].to_i.positive?
       .wrapped-box

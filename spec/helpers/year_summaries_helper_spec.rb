@@ -54,4 +54,11 @@ describe YearSummariesHelper do
       expect(months.pluck(:busiest)).to eq [false, true]
     end
   end
+
+  describe '#year_summary_type_icon' do
+    it 'has an icon for every gardener type' do
+      types = GardenerTypes::TYPES.keys + [GardenerTypes::NEW_SHOOT, GardenerTypes::STEADY]
+      expect(types - described_class::TYPE_ICONS.keys).to be_empty
+    end
+  end
 end

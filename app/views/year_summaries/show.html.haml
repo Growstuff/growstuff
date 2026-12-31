@@ -18,7 +18,11 @@
 .wrapped{ data: { year_story: true }, tabindex: '-1', 'aria-label': title }
   - %w(cover numbers top_crop new_crops months photos posts conversations type).each do |name|
     = render "year_summaries/cards/#{name}", card:, stats:
+  = link_to '×', member_path(@member), class: 'wrapped-close', hidden: true,
+                                       'aria-label': t('year_summaries.show.close')
   .wrapped-nav{ hidden: true }
     %button.btn.btn-outline-secondary{ type: 'button', data: { story_step: -1 } }= t('year_summaries.show.back')
     %span.wrapped-position{ 'aria-live': 'polite', data: { template: position } }
-    %button.btn.btn-primary{ type: 'button', data: { story_step: 1 } }= t('year_summaries.show.next')
+    %button.btn.btn-primary{ type: 'button', data: { story_step: 1, done_label: t('year_summaries.show.done'),
+                                                     done_url: member_path(@member) } }
+      = t('year_summaries.show.next')

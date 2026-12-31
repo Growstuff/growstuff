@@ -5451,6 +5451,8 @@ en:
     show:
       back: Back
       breadcrumb: "%{year} in the garden"
+      close: Back to the profile
+      done: Done
       next: Next
       position: "%{current} of %{total}"
       title: "%{name}'s %{year} in the garden"

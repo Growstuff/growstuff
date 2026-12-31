@@ -4,21 +4,23 @@ import { initYearStory, shareYear } from './year_story';
 describe('initYearStory', () => {
   let root;
   let story;
+  let leave;
 
   beforeEach(() => {
     document.body.innerHTML = `
       <div data-year-story>
-        <section class="wrapped-card" data-dark="true">One</section>
-        <section class="wrapped-card" data-dark="false">Two</section>
+        <section class="wrapped-card" data-dark>One</section>
+        <section class="wrapped-card">Two</section>
         <section class="wrapped-card" data-dark="false">Three</section>
         <div class="wrapped-nav" hidden>
           <button data-story-step="-1">Back</button>
           <span class="wrapped-position" data-template="{current} of {total}"></span>
-          <button data-story-step="1">Next</button>
+          <button data-story-step="1" data-done-label="Done" data-done-url="/members/shiny">Next</button>
         </div>
       </div>`;
     root = document.querySelector('[data-year-story]');
-    story = initYearStory(root);
+    leave = vi.fn();
+    story = initYearStory(root, leave);
   });
 
   const visible = () => Array.from(root.querySelectorAll('.wrapped-card')).filter((card) => !card.hidden)
@@ -45,8 +47,19 @@ describe('initYearStory', () => {
 
   it('goes back with the left arrow', () => {
     story.show(2);
-    root.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
     expect(visible()).toEqual(['Two']);
+  });
+
+  it('says Done on the last card', () => {
+    story.show(2);
+    expect(root.querySelector('[data-story-step="1"]').textContent).toBe('Done');
+  });
+
+  it('leaves the story with Done', () => {
+    story.show(2);
+    root.querySelector('[data-story-step="1"]').click();
+    expect(leave).toHaveBeenCalledWith('/members/shiny');
   });
 
   it('shows the Back and Next buttons', () => {
