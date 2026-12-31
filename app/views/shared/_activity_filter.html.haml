@@ -1,0 +1,7 @@
+-# These links navigate to filtered pages; they are not JavaScript tabs or form controls.
+%nav{ aria: { label: t(".#{type}_label") } }
+  %ul.nav.nav-pills.flex-column.gap-1
+    %li.nav-item
+      = link_to t('.active'), activity_filter_path(type, owner: owner, crop: crop), class: ['nav-link', ('active' unless show_all)], aria: { current: ('page' unless show_all) }
+    %li.nav-item
+      = link_to t('.all'), activity_filter_path(type, owner: owner, crop: crop, show_all: true), class: ['nav-link', ('active' if show_all)], aria: { current: ('page' if show_all) }

@@ -30,9 +30,7 @@
       %h1.h2
         = job_icon
         = t('.sidebar_heading')
-      = link_to show_inactive_tickbox_path('jobs', owner: @owner, crop: nil, show_all: @show_all) do
-        = check_box_tag 'active', 'all', @show_all
-        = t('.include_finished_jobs')
+      = render 'shared/activity_filter', type: 'jobs', owner: @owner, crop: nil, show_all: @show_all
       - if @owner.present? && @owner != current_member
         %hr
         = render @owner, cached: true

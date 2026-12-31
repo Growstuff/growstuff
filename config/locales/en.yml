@@ -150,6 +150,11 @@ en:
   likes:
     description_html: '%{member} liked %{item}'
   shared:
+    activity_filter:
+      plantings_label: Filter plantings by status
+      jobs_label: Filter jobs by status
+      active: Active only
+      all: All (including finished)
     print_label:
       heading: Print label
       width: Width (mm)
@@ -2147,7 +2152,6 @@ en:
       ics_description: Jobs by %{owner}
       ics_garden: 'Garden: %{garden}'
       ics_planting: 'Planting: %{planting}'
-      include_finished_jobs: include finished jobs
       not_applicable: N/A
       open_data: Open Data
       owner_jobs: "%{owner}'s jobs"
@@ -4387,7 +4391,6 @@ en:
       no_plantings: No plantings recorded yet
       api_methods: API Methods
       open_data: Open Data
-      include_finished: include finished plantings
       owner_plantings: "%{owner}'s plantings"
       plantings: Plantings
       browse: Browse and search for plantings.

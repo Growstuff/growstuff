@@ -198,8 +198,8 @@ module ApplicationHelper
     pluralize(collection.size, model.model_name.to_s.downcase)
   end
 
-  def show_inactive_tickbox_path(type, owner: nil, crop: nil, show_all: false)
-    all = show_all ? '' : 1
+  def activity_filter_path(type, owner: nil, crop: nil, show_all: false)
+    all = show_all ? 1 : nil
 
     if owner.present?
       public_send("member_#{type}_path", owner, all:)

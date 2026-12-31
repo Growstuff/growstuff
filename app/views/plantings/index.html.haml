@@ -14,9 +14,7 @@
       = planting_icon
       = title('plantings', @owner, @crop, @planting)
     = render 'layouts/nav', model: Planting
-    = link_to show_inactive_tickbox_path('plantings', owner: @owner, crop: @crop, show_all: @show_all) do
-      = check_box_tag 'active', 'all', @show_all
-      = t('.include_finished')
+    = render 'shared/activity_filter', type: 'plantings', owner: @owner, crop: @crop, show_all: @show_all
     %hr
     - if @owner.present?
       = render @owner, cached: true
