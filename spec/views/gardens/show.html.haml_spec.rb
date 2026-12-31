@@ -59,7 +59,7 @@ describe "gardens/show" do
       assert_select '.fact-growing', text: '1'
     end
 
-    it 'shows harvests this year' do
+    it 'shows recent harvests' do
       assert_select '.fact-harvested', text: '0'
     end
 

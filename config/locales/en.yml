@@ -542,68 +542,69 @@ en:
   climate:
     about_estimates: These figures are from 25 km weather-model data, not readings from a station at your garden, so your own rain and temperatures can differ. Check your national weather service before relying on them.
     air:
-      body_above: The average air temperature since 1 January is %{air} °C, which is %{difference} °C above the usual %{usual} °C for this date.
-      body_below: The average air temperature since 1 January is %{air} °C, which is %{difference} °C below the usual %{usual} °C for this date.
-      body_close: The average air temperature since 1 January is %{air} °C, close to the usual %{usual} °C for this date.
+      body_above: The average air temperature since %{from} is %{air} °C, which is %{difference} °C above the usual %{usual} °C.
+      body_below: The average air temperature since %{from} is %{air} °C, which is %{difference} °C below the usual %{usual} °C.
+      body_close: The average air temperature since %{from} is %{air} °C, close to the usual %{usual} °C.
       cards:
         coldest: Coldest month
-        soil: Soil this month
-        soil_note: mean this month, top 7 cm
+        soil: Latest soil temperature
+        soil_note: mean for %{month}, top 7 cm
         warmest: Warmest month
-      chart: Air temperature each month, this year and usually
+      chart: Air temperature each month, actual and usual
       recent_above: "In the 30 days from %{from} to %{to} the average was %{air} °C, which is %{difference} °C above the usual %{usual} °C for those dates."
       recent_below: "In the 30 days from %{from} to %{to} the average was %{air} °C, which is %{difference} °C below the usual %{usual} °C for those dates."
       recent_close: "In the 30 days from %{from} to %{to} the average was %{air} °C, close to the usual %{usual} °C for those dates."
       records: Records in the last %{count} years
-      soil_chart: Soil temperature each month, this year and usually
+      soil_chart: Soil temperature each month, actual and usual
       title: Temperature
       verdicts:
-        a_little_cooler: This year is a little cooler than usual
-        a_little_warmer: This year is a little warmer than usual
-        close: This year is close to usual
-        cooler: This year is cooler than usual
-        warmer: This year is warmer than usual
+        a_little_cooler: It has been a little cooler than usual
+        a_little_warmer: It has been a little warmer than usual
+        close: It has been close to usual
+        cooler: It has been cooler than usual
+        warmer: It has been warmer than usual
     chart:
       bar: "%{month}, %{kind}: %{value}"
-      description: "Column chart of average monthly %{measure}. Usual: %{usual}. This year so far: %{year}."
+      description: 'Column chart of average monthly %{measure}. Usual: %{usual}. Actual so far: %{actual}.'
       legend:
+        actual: Actual
         usual: Usual for the month
-        year: This year
       measures:
         air: air temperature in degrees Celsius
         rain: rainfall in millimetres
         soil: soil temperature, top 7 cm, in degrees Celsius
+    from_format: "%-d %B %Y"
     month_year: "%{month} %{year}"
     on_average: "%{value} on average"
     rain:
-      body: "%{rain} has fallen since 1 January. That is %{percent}% of the usual %{usual} by this date."
+      body: "%{rain} has fallen since %{from}. That is %{percent}% of the usual %{usual}."
       cards:
         driest: Driest month on record
         wettest: Wettest month on record
         year: Usual year
-      chart: Rain each month, this year and usually
+      chart: Rain each month, actual and usual
       records_note:
         one: The wettest and driest months are the highest and lowest in the 1 year of data we hold, not necessarily the highest or lowest ever.
         other: The wettest and driest months are the highest and lowest in the %{count} years of data we hold, not necessarily the highest or lowest ever.
       title: Rainfall
       verdicts:
-        close: Rainfall this year is close to usual
-        drier: Rainfall this year is drier than usual
-        wetter: Rainfall this year is wetter than usual
+        close: Rainfall has been close to usual
+        drier: It has been drier than usual
+        wetter: It has been wetter than usual
     records:
       coldest_night: Coldest night
       coldest_soil: Coldest soil
       hottest_day: Hottest day
-      this_year: "This year: %{value}"
+      latest: 'Since %{from}: %{value}'
       warmest_soil: Warmest soil
     table:
+      actual: actual
       air: Air
       details: Show the monthly figures
       month: Month
       none: –
       rain: Rain
       soil: Soil
-      this_year: this year
       usual: usual
     units:
       celsius: "%{value} °C"
@@ -1482,10 +1483,10 @@ en:
       garden_type: garden type
       growing_now: Growing now
       harvested: Harvested
-      harvests_this_year: times this year
       plantings:
         one: planting
         other: plantings
+      recent_harvests: times in the last 12 months
       type: Type
       unknown: unknown
     form:
@@ -1928,7 +1929,7 @@ en:
           title: When frost danger starts and ends
         rain:
           note: compared with usual
-          title: How wet this year has been
+          title: How wet it has been
       ready:
         frost:
           before_season: Usual frost danger starts %{date}
@@ -1937,10 +1938,10 @@ en:
           passed: Next frost danger starts %{date}
           rare: Frost is rare here
         rain:
-          close: Close to usual this year
-          drier: Drier than usual this year
-          note: "%{percent}% of the usual by this date"
-          wetter: Wetter than usual this year
+          close: Rainfall has been close to usual
+          drier: Drier than usual
+          note: "%{percent}% of the usual over the last 12 months"
+          wetter: Wetter than usual
         recent_air:
           a_little_cooler: A little cooler than usual lately
           a_little_warmer: A little warmer than usual lately

@@ -23,27 +23,28 @@ module ClimateHelper
     ].compact
   end
 
-  # The figures under the temperature charts: the warmest and coldest months and the soil this month.
+  # The figures under the temperature charts: the warmest and coldest months and the latest month of soil.
   def climate_air_cards(climate)
-    cards = [climate_month_card(:air, 'warmest', climate.extreme_month(:air, :most)),
-             climate_month_card(:air, 'coldest', climate.extreme_month(:air, :least))]
-    soil = climate.this_year(:soil)[climate.today.month] || climate.this_year(:soil).values.last
+    cards = [climate_month_card('warmest', climate.extreme_month(:air, :most)),
+             climate_month_card('coldest', climate.extreme_month(:air, :least))]
+    month, soil = climate.latest(:soil).to_a.last
     return cards unless soil
 
-    cards << { label: t('climate.air.cards.soil'), value: climate_figure(:soil, soil), note: t('climate.air.cards.soil_note') }
+    cards << { label: t('climate.air.cards.soil'), value: climate_figure(:soil, soil),
+              note: t('climate.air.cards.soil_note', month: l(month, format: '%B')) }
   end
 
-  # The hottest day, coldest night and so on, with where this year stands: { label:, value:, note: }.
+  # The hottest day, coldest night and so on, with where the last twelve months stand: { label:, value:, note: }.
   def climate_record_cards(climate)
     PlaceClimate::RECORDS.keys.filter_map do |name|
       record = climate.record(name)
       next unless record
 
       measure = climate_record_measure(name)
-      this_year = climate.record_this_year(name)
-      this_year_note = t('climate.records.this_year', value: climate_figure(measure, this_year.value)) if this_year
+      latest = climate.latest_record(name)
+      latest_note = t('climate.records.latest', from: climate_from(climate), value: climate_figure(measure, latest.value)) if latest
       { label: t("climate.records.#{name}"), value: climate_figure(measure, record.value),
-        note: [l(record.on, format: '%-d %b %Y'), this_year_note].compact.join('. ') }
+        note: [l(record.on, format: '%-d %b %Y'), latest_note].compact.join('. ') }
     end
   end
 
@@ -56,34 +57,41 @@ module ClimateHelper
     end
   end
 
-  # Columns for each month, the usual figure behind this year's, on lines every few units, as a picture and in words.
-  def climate_chart(climate, measure)
-    usual = climate.usual(measure)
-    year = climate.this_year(measure)
-    scale = climate_scale(measure, usual.values + year.values)
-    columns = (1..12).map { |month| climate_column(month, measure, [usual[month], year[month]], scale) }
-    plot = tag.div(safe_join([*climate_gridlines(measure, scale), tag.div(safe_join(columns), class: 'climate-columns')]),
-                   class: 'climate-plot')
-    description = climate_chart_description(measure, usual, year)
-    tag.div(safe_join([plot, climate_month_names]), class: 'climate-chart', role: 'img', 'aria-label': description)
+  # The day the latest weather is from, in words: "1 February 2026".
+  def climate_from(climate)
+    l(climate.latest_from, format: t('climate.from_format'))
   end
 
-  # The months in a table: the usual and this year, for each measure given, as columns.
+  # Columns for each month of four seasons, the usual figure behind what it was, on lines every few units, as a picture and
+  # in words. The months to come have only the usual.
+  def climate_chart(climate, measure)
+    usual = climate.usual(measure)
+    actual = climate.latest(measure).slice(*climate.four_seasons.months)
+    scale = climate_scale(measure, usual.values + actual.values)
+    columns = climate.four_seasons.months.map { |month| climate_column(month, measure, [usual[month.month], actual[month]], scale) }
+    plot = tag.div(safe_join([*climate_gridlines(measure, scale), tag.div(safe_join(columns), class: 'climate-columns')]),
+                   class: 'climate-plot')
+    description = climate_chart_description(measure, usual, actual)
+    tag.div(safe_join([plot, climate_seasons(climate.four_seasons)]), class: 'climate-chart', role: 'img', 'aria-label': description)
+  end
+
+  # The same months in a table: the usual and what it was, for each measure given, as columns.
   def climate_table_rows(climate, measures)
-    (1..12).map do |month|
+    climate.four_seasons.months.map do |month|
       cells = measures.flat_map do |measure|
-        [climate.usual(measure)[month], climate.this_year(measure)[month]].map { |value| climate_cell(measure, value) }
+        [climate.usual(measure)[month.month], climate.latest(measure)[month]].map { |value| climate_cell(measure, value) }
       end
-      [climate_month_name(month, '%b'), *cells]
+      [l(month, format: '%b %Y'), *cells]
     end
   end
 
   private
 
-  def climate_month_card(measure, key, extreme)
+  # The month that is usually the warmest or coldest, and how warm it is.
+  def climate_month_card(key, extreme)
     month, value = extreme
-    { label: t("climate.#{measure == :rain ? 'rain' : 'air'}.cards.#{key}"), value: climate_month_name(month, '%B'),
-      note: t('climate.on_average', value: climate_figure(measure, value)) }
+    { label: t("climate.air.cards.#{key}"), value: climate_month_name(month, '%B'),
+      note: t('climate.on_average', value: climate_figure(:air, value)) }
   end
 
   # The wettest or driest month on record: the month and year, and how much fell.
@@ -129,10 +137,10 @@ module ClimateHelper
   end
 
   def climate_column(month, measure, figures, scale)
-    bars = %w(usual year).zip(figures).filter_map do |kind, value|
+    bars = %w(usual actual).zip(figures).filter_map do |kind, value|
       next unless value
 
-      title = t('climate.chart.bar', month: climate_month_name(month, '%B'), kind: t("climate.chart.legend.#{kind}"),
+      title = t('climate.chart.bar', month: l(month, format: '%B %Y'), kind: t("climate.chart.legend.#{kind}"),
                                      value: climate_figure(measure, value))
       climate_bar(kind, value, scale, title)
     end
@@ -147,19 +155,26 @@ module ClimateHelper
     tag.div(class: "climate-bar climate-bar--#{kind}", style:, title:)
   end
 
-  def climate_month_names
-    names = (1..12).map do |month|
-      name = climate_month_name(month, '%b')
-      spans = [tag.span(name, class: 'climate-month-long'), tag.span(name.first, class: 'climate-month-short')]
-      tag.div(safe_join(spans), class: 'climate-month')
+  # The names of the months under the columns, and of the seasons under those.
+  def climate_seasons(four_seasons)
+    seasons = four_seasons.seasons.map do |season|
+      months = season.months.map { |month| climate_month_label(month, now: four_seasons.now?(month)) }
+      label = tag.div(safe_join([tag.b(season_name(season)), season.years], ' '),
+                      class: "climate-season-name climate-season-name--#{season.name}")
+      tag.div(safe_join([tag.div(safe_join(months), class: 'climate-months'), label]), class: 'climate-season')
     end
-    tag.div(safe_join(names), class: 'climate-months')
+    tag.div(safe_join(seasons), class: 'climate-seasons')
   end
 
-  def climate_chart_description(measure, usual, year)
-    list = lambda do |figures|
-      figures.map { |month, value| "#{climate_month_name(month, '%b')} #{climate_figure(measure, value)}" }.join(', ')
-    end
-    t('climate.chart.description', measure: t("climate.chart.measures.#{measure}"), usual: list.call(usual), year: list.call(year))
+  def climate_month_label(month, now:)
+    name = l(month, format: '%b')
+    spans = [tag.span(name, class: 'climate-month-long'), tag.span(month_initial(name), class: 'climate-month-short')]
+    tag.div(safe_join(spans), class: class_names('climate-month', 'climate-month--now': now))
+  end
+
+  def climate_chart_description(measure, usual, actual)
+    usual = usual.sort.map { |month, value| "#{climate_month_name(month, '%b')} #{climate_figure(measure, value)}" }
+    actual = actual.map { |month, value| "#{l(month, format: '%b %Y')} #{climate_figure(measure, value)}" }
+    t('climate.chart.description', measure: t("climate.chart.measures.#{measure}"), usual: usual.join(', '), actual: actual.join(', '))
   end
 end

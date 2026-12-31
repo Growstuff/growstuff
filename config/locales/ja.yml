@@ -1400,10 +1400,10 @@ ja:
       garden_type: ガーデンタイプ
       growing_now: 今成長中
       harvested: 収穫された
-      harvests_this_year: 今年は何回も
       plantings:
         one: 植付
         other: 植栽
+      recent_harvests: 回（過去12か月）
       type: タイプ
       unknown: 未知
     jobs_section:
@@ -1597,7 +1597,7 @@ ja:
           title: 霜の危険期間の始まりと終わり
         rain:
           note: 平年との比較
-          title: 今年これまでの降水量
+          title: これまでの降水量
       ready:
         air:
           a_little_cooler: 平年より少し涼しい
@@ -1615,10 +1615,10 @@ ja:
           passed: "次の霜の危険期間は%{date}から"
           rare: この地域では霜はまれです
         rain:
-          close: 今年はほぼ平年並み
-          drier: 今年は平年より雨が少ない
-          note: "この日までの平年の降水量の%{percent}%"
-          wetter: 今年は平年より雨が多い
+          close: 降水量はほぼ平年並み
+          drier: 平年より雨が少ない
+          note: 過去12か月は平年の降水量の%{percent}%
+          wetter: 平年より雨が多い
       see: あなたの地域を見る
       title: あなたの地域の天気
     blurb:
@@ -4063,65 +4063,66 @@ ja:
   climate:
     about_estimates: これらの数値は 25 km の気象モデル データからのものであり、庭の観測所からの測定値ではないため、実際の雨量や気温は異なる場合があります。信頼する前に、国の気象サービスを確認してください。
     air:
-      body_above: 1 月 1 日以降の平均気温は %{air} °C で、この日の通常の %{usual} °C よりも %{difference} °C 高くなります。
-      body_below: 1 月 1 日以降の平均気温は %{air} °C で、この日の通常の %{usual} °C よりも %{difference} °C 低いです。
-      body_close: 1 月 1 日以降の平均気温は %{air} °C で、この日の通常の %{usual} °C に近いです。
+      body_above: "%{from}以降の平均気温は %{air} °C で、平年の %{usual} °C より %{difference} °C 高くなっています。"
+      body_below: "%{from}以降の平均気温は %{air} °C で、平年の %{usual} °C より %{difference} °C 低くなっています。"
+      body_close: "%{from}以降の平均気温は %{air} °C で、平年の %{usual} °C に近い値です。"
       cards:
         coldest: 最も寒い月
-        soil: 今月の土
-        soil_note: 今月のトップ7センチメートルを意味します
+        soil: 最新の地温
+        soil_note: "%{month}の平均、深さ7 cmまで"
         warmest: 最も暖かい月
-      chart: 今年と通常の各月の気温
+      chart: 各月の気温（実際と平年）
       records: 過去 %{count} 年間の記録
-      soil_chart: 今年と例年の毎月の土壌温度
+      soil_chart: 各月の地温（実際と平年）
       title: 温度
       verdicts:
-        a_little_cooler: 今年は例年より少し涼しいですね
-        a_little_warmer: 今年は例年より少し暖かいですね
-        close: 今年も例年に近いですね
-        cooler: 今年は例年より涼しいですね
-        warmer: 今年は例年より暖かいですね
+        a_little_cooler: 平年より少し涼しめです
+        a_little_warmer: 平年より少し暖かめです
+        close: ほぼ平年並みです
+        cooler: 平年より涼しいです
+        warmer: 平年より暖かいです
     chart:
       bar: "%{month}、%{kind}: %{value}"
-      description: '月平均 %{measure} の縦棒グラフ。通常: %{usual}。今年はこれまで: %{year}。'
+      description: '月ごとの%{measure}の縦棒グラフ。平年: %{usual}。これまでの実際: %{actual}。'
       legend:
+        actual: 実際
         usual: 月の通常
-        year: 今年
       measures:
         air: 気温（摂氏）
         rain: ミリ単位の雨量
         soil: 土壌温度、上部 7 cm、摂氏
+    from_format: "%Y年%-m月%-d日"
     month_year: "%{month} %{year}"
     on_average: 平均%{value}
     rain:
-      body: "%{rain}は1月1日以来減少しました。これは、この日までの通常 %{usual} の %{percent}% です。"
+      body: "%{from}以降に%{rain}の雨が降りました。これは平年の%{usual}の%{percent}%です。"
       cards:
         driest: 記録上最も乾燥した月
         wettest: 記録上最も雨の多かった月
         year: 例年
-      chart: 今年も、そして例年も毎月雨が降ります
+      chart: 各月の降水量（実際と平年）
       records_note:
         one: 最も雨の多い月と最も乾燥した月は、当社が保有する 1 年間のデータの中で最も高い月と最も低い月であり、必ずしも史上最高または最低というわけではありません。
         other: 最も雨の多い月と最も乾燥した月は、当社が保持する %{count} 年間のデータの中で最も高い月と最も低い月であり、必ずしも史上最高または最低というわけではありません。
       title: 降雨
       verdicts:
-        close: 今年の降水量は例年に近い
-        drier: 今年の降雨量は例年より少ないです
-        wetter: 今年の雨は例年より多い
+        close: 降水量はほぼ平年並みです
+        drier: 降水量は平年より少なめです
+        wetter: 降水量は平年より多めです
     records:
       coldest_night: 最も寒い夜
       coldest_soil: 最も寒い土壌
       hottest_day: 最も暑い日
-      this_year: '今年: %{value}'
+      latest: "%{from}以降: %{value}"
       warmest_soil: 最も暖かい土壌
     table:
+      actual: 実際
       air: 空気
       details: 月ごとの数字を表示する
       month: 月
       none: "–"
       rain: 雨
       soil: 土壌
-      this_year: 今年
       usual: いつもの
     units:
       celsius: "%{value}℃"
