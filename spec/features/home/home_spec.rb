@@ -135,6 +135,20 @@ describe "home page" do
       it { is_expected.to have_css '.home-post-card .home-post-photo img' }
     end
 
+    describe 'activity by friends and neighbours' do
+      let(:friend) { create(:member) }
+
+      before do
+        member.follows.create!(followed: friend)
+        create(:planting, owner: friend, garden: friend.gardens.first, planted_at: Time.zone.yesterday)
+        visit root_path
+      end
+
+      it { is_expected.to have_css '.home-activity li', text: friend.login_name }
+      it { is_expected.to have_link href: neighbours_path }
+      it { is_expected.to be_axe_clean.within('.home-activity').skipping('color-contrast').according_to(:wcag2a) }
+    end
+
     describe 'a member in their first year' do
       before do
         create(:planting, owner: member, garden: member.gardens.first, planted_at: 1.month.ago)
