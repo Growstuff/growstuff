@@ -1,10 +1,14 @@
 - big = stats['big_numbers'].to_h
-= render 'year_summaries/card', **card, id: 'numbers', heading: t('year_summaries.show.numbers.heading') do
-  %dl.wrapped-numbers
+- heading = t('year_summaries.show.numbers.heading')
+= render 'year_summaries/card', **card, id: 'numbers', theme: 'white', heading: do
+  %dl.wrapped-tiles
     - %w(plantings harvests crops harvest_kg).each do |key|
-      .wrapped-number
-        %dd= number_with_precision(big[key], precision: 1, strip_insignificant_zeros: true, delimiter: ',')
+      .wrapped-tile{ class: "wrapped-tile-#{key}" }
+        %dd
+          = number_with_precision(big[key], precision: 1, strip_insignificant_zeros: true, delimiter: ',')
+          - if key == 'harvest_kg'
+            %small= t('year_summaries.show.numbers.kg')
         %dt= t("year_summaries.show.numbers.#{key}")
   - supporting = year_summary_supporting(big)
   - if supporting.present?
-    %p.wrapped-supporting= supporting
+    %p.wrapped-footnote= t('year_summaries.show.numbers.plus', things: supporting)

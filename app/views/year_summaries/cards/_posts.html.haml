@@ -1,18 +1,24 @@
 - posts = stats['posts'].to_h
 - if posts['count'].to_i.positive?
   - best = posts['most_commented']
-  = render 'year_summaries/card', **card, id: 'posts', heading: t('year_summaries.show.posts.heading') do
-    %p= t('year_summaries.show.posts.count', count: posts['count'], words: number_with_delimiter(posts['words']))
+  - heading = t('year_summaries.show.posts.heading')
+  = render 'year_summaries/card', **card, id: 'posts', theme: 'cream', heading: do
+    .wrapped-count-line
+      %span.wrapped-count= posts['count']
+      %span= t('year_summaries.show.posts.count', count: posts['count'], words: number_with_delimiter(posts['words']))
     - if best
-      %p
-        = t('year_summaries.show.posts.most_commented')
-        = link_to best['subject'], post_path(best['post_id'])
-        %small.text-muted
+      .wrapped-box.wrapped-box-accent
+        %p.wrapped-box-label= t('year_summaries.show.posts.most_commented')
+        %p.wrapped-box-text= link_to best['subject'], post_path(best['post_id'])
+        %p.wrapped-box-note
+          = year_summary_month_name(best['month'])
+          ·
           = t('year_summaries.show.posts.comments', count: best['comments'])
           = t('year_summaries.show.posts.commenters', count: best['commenters'])
-    - if posts['other_titles'].present?
-      %ul.wrapped-facts
-        - posts['other_titles'].each do |post|
-          %li
-            = link_to post['subject'], post_path(post['post_id'])
-            %small.text-muted= year_summary_month_name(post['month'])
+    - posts['other_titles'].to_a.first(2).each do |post|
+      .wrapped-box.wrapped-box-row
+        = link_to post['subject'], post_path(post['post_id'])
+        %span= year_summary_month_name(post['month'])
+    - if (crop = posts['top_crop'])
+      %p.wrapped-footnote
+        = t('year_summaries.show.posts.top_crop', crop: crop['name'], count: crop['posts'], total: posts['count'])

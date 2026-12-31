@@ -178,6 +178,13 @@ describe YearStats do
       expect(stats.photos[:count]).to eq 3
     end
 
+    it 'leaves out photos of seed packets' do
+      seed = create(:seed, owner: member, crop: tomato)
+      packet = create(:photo, owner: member, created_at: Time.zone.local(2025, 5, 1))
+      PhotoAssociation.create!(photo: packet, photographable: seed, crop: tomato, label: 'front')
+      expect(stats.photos[:count]).to eq 3
+    end
+
     it 'picks the newest photo of the top crop' do
       expect(stats.photos[:top_crop_photo_id]).to eq tomato_photo.id
     end

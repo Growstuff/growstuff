@@ -5449,17 +5449,23 @@ en:
     editions:
       matariki: Matariki %{year}
     show:
+      back: Back
       breadcrumb: "%{year} in the garden"
+      next: Next
+      position: "%{current} of %{total}"
       title: "%{name}'s %{year} in the garden"
       whose: "%{name}'s %{year} · %{site}"
       cover:
-        heading: "%{year} in the garden"
+        heading: Your year in the garden
+        tap: Tap to start
       numbers:
-        heading: The year in numbers
+        heading: This year you…
         plantings: plantings
         harvests: harvests
-        crops: crops
-        harvest_kg: kg harvested
+        crops: different crops
+        harvest_kg: of food weighed
+        kg: kg
+        plus: Plus %{things}.
         photos:
           one: 1 photo
           other: "%{count} photos"
@@ -5476,73 +5482,82 @@ en:
           one: 1 new follower
           other: "%{count} new followers"
       top_crop:
-        heading: Top crop
+        heading: Your top crop
         plantings:
-          one: 1 planting
-          other: "%{count} plantings"
+          one: planting
+          other: plantings
         harvests:
-          one: 1 harvest
-          other: "%{count} harvests"
+          one: harvest
+          other: harvests
         varieties:
-          one: 1 variety
-          other: "%{count} varieties"
-        first_flowered: First flowered on %{date}
-        first_harvest: First harvest on %{date}
-        observations:
-          one: 1 observation
-          other: "%{count} observations"
+          one: variety
+          other: varieties
+        first_flowered: First flowers on %{date}.
+        first_harvest: First harvest on %{date}.
       new_crops:
-        heading: New this year
+        heading: New in your garden
         intro:
-          one: 1 crop never grown before
-          other: "%{count} crops never grown before"
+          one: You grew 1 crop you'd never grown before
+          other: You grew %{count} crops you'd never grown before
+        fastest_label: Fastest turnaround
         fastest:
-          one: "Fastest to harvest: %{crop}, picked 1 day after planting"
-          other: "Fastest to harvest: %{crop}, picked %{count} days after planting"
+          one: "%{crop}: 1 day from planting to harvest"
+          other: "%{crop}: %{count} days from planting to harvest"
       months:
-        heading: Month by month
+        heading: Your busiest month
         busiest:
-          one: "Busiest month: %{month}, with 1 harvest"
-          other: "Busiest month: %{month}, with %{count} harvests"
+          one: "%{month}: 1 harvest"
+          other: "%{month}: %{count} harvests"
         chart_label: Plantings and harvests in each month
         month_title: "%{month}: %{plantings} plantings, %{harvests} harvests"
-        plantings: Plantings
-        harvests: Harvests
+        plantings: Planted
+        harvests: Harvested
       photos:
-        heading: In pictures
+        heading: Your year in photos
         count:
-          one: 1 photo.
-          other: "%{count} photos."
-        most_photographed: Most photographed, %{crop}.
+          one: 1 photo, from first sowing to last picking
+          other: "%{count} photos, from first sowing to last picking"
+        most_photographed:
+          one: "Your most photographed crop: %{crop}, in 1 photo."
+          other: "Your most photographed crop: %{crop}, in %{count} photos."
         more:
           one: "+1"
           other: "+%{count}"
       posts:
-        heading: Posts
+        heading: Your posts
         count:
-          one: 1 post, about %{words} words
-          other: "%{count} posts, about %{words} words"
-        most_commented: "Most talked about:"
+          one: post, about %{words} words
+          other: posts, about %{words} words
+        most_commented: Most talked about
         comments:
           one: 1 comment
           other: "%{count} comments"
         commenters:
-          one: from 1 person
-          other: from %{count} people
+          one: from 1 gardener
+          other: from %{count} gardeners
+        top_crop:
+          one: "You wrote about %{crop} most: 1 of your %{total} posts."
+          other: "You wrote about %{crop} most: %{count} of your %{total} posts."
       conversations:
         heading: Conversations
-        given: comments written
-        received: comments received
-        top_people: "Talked most with:"
+        given: comments you gave
+        received: comments you got
+        top_people: You talked most with
+        back_and_forth:
+          one: 1 comment back and forth
+          other: "%{count} comments back and forth"
         gardeners:
-          one: Commented on 1 gardener's posts
-          other: Commented on %{count} gardeners' posts
+          one: You commented on 1 gardener's posts this year.
+          other: You commented on %{count} different gardeners' posts this year.
       type:
-        heading: What kind of gardener
+        heading: Your %{year} gardener type
         runner_up: "Close behind: %{type}."
+        still_growing_label: Still in the ground
         still_growing:
-          one: 1 planting still in the ground
-          other: "%{count} plantings still in the ground"
+          one: 1 planting carries on into next year
+          other: "%{count} plantings carry on into next year"
+        share: Share your year
+        copied: Link copied
     splash:
       kicker: CropBot has your %{year} garden
       heading: Your %{year} in the garden is ready

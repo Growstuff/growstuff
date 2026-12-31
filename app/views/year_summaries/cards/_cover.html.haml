@@ -1,7 +1,15 @@
-- member = card[:member]
-= render 'year_summaries/card', **card, id: 'cover', css_class: 'wrapped-cover',
-  heading: t('year_summaries.show.cover.heading', year: card[:summary].subject) do
-  = image_tag(avatar_uri(member, 150), alt: '', class: 'wrapped-avatar rounded-circle', width: 120, height: 120)
-  %p.wrapped-big-name= member.login_name
-  - if member.location.present?
-    %p.text-muted= member.location
+-# The first screen: the wordmark, the year big, and whose year it is.
+:ruby
+  member = card[:member]
+  garden = member.gardens.active.not_nurseries.order(:created_at).first
+%section.wrapped-card.wrapped-theme-green.wrapped-cover{ data: { dark: true }, 'aria-labelledby': 'wrapped-cover' }
+  %p.wrapped-wordmark{ 'aria-hidden': 'true' } growstuff
+  .wrapped-card-body
+    %h2.wrapped-cover-heading#wrapped-cover= t('year_summaries.show.cover.heading')
+    %p.wrapped-year= card[:summary].subject
+  .wrapped-cover-who
+    = image_tag(avatar_uri(member, 150), alt: '', class: 'wrapped-avatar rounded-circle', width: 64, height: 64)
+    %div
+      %p.wrapped-cover-name= member.login_name
+      %p.wrapped-cover-place= [garden&.name, member.location].compact_blank.join(' · ')
+  %p.wrapped-tap-hint= t('year_summaries.show.cover.tap')

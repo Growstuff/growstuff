@@ -2,17 +2,21 @@
   summary = card[:summary]
   type = summary.gardener_type
   runner_up = summary.runner_up_type
-  heading = t('year_summaries.show.type.heading')
+  heading = t('year_summaries.show.type.heading', year: summary.subject)
+  share = { share_url:   member_year_summary_url(card[:member], summary.edition_param),
+            share_title: t('year_summaries.show.title', name: card[:member].login_name, year: summary.subject),
+            shared:      t('year_summaries.show.type.copied') }
 - if type
-  = render 'year_summaries/card', **card, id: 'type', css_class: 'wrapped-type', heading: do
-    %p.wrapped-big-name= t("year_summaries.types.#{type}.name")
-    %p= t("year_summaries.types.#{type}.tagline")
-    - evidence = year_summary_evidence(summary, type)
-    - if evidence
-      %p.wrapped-supporting= evidence
+  = render 'year_summaries/card', **card, id: 'type', theme: 'green', heading: do
+    %p.wrapped-headline-xl= t("year_summaries.types.#{type}.name")
+    %p.wrapped-type-line
+      = t("year_summaries.types.#{type}.tagline")
+      = year_summary_evidence(summary, type)
     - if runner_up
-      %p
+      %p.wrapped-type-line
         = t('year_summaries.show.type.runner_up', type: t("year_summaries.types.#{runner_up}.name"))
-        %small.text-muted= year_summary_evidence(summary, runner_up)
     - if stats['still_growing'].to_i.positive?
-      %p.wrapped-supporting= t('year_summaries.show.type.still_growing', count: stats['still_growing'])
+      .wrapped-box
+        %p.wrapped-box-label= t('year_summaries.show.type.still_growing_label')
+        %p.wrapped-box-text= t('year_summaries.show.type.still_growing', count: stats['still_growing'])
+    %button.wrapped-share{ type: 'button', data: share }= t('year_summaries.show.type.share')

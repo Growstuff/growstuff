@@ -221,8 +221,10 @@ class YearStats
       .to_a
   end
 
+  # Photos of seed packets are records, not pictures of the garden, so they're left out.
   def photos_in_period
-    @photos_in_period ||= Photo.where(owner_id: member.id, created_at: times).to_a
+    @photos_in_period ||= Photo.where(owner_id: member.id, created_at: times)
+      .where.not(id: PhotoAssociation.of_packets.select(:photo_id)).to_a
   end
 
   def posts_in_period

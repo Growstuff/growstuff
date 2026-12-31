@@ -1,21 +1,20 @@
 -# Plantings rise above the month names and harvests hang below them.
 - busiest = stats['busiest_month']
-= render 'year_summaries/card', **card, id: 'months', heading: t('year_summaries.show.months.heading') do
+- heading = t('year_summaries.show.months.heading')
+= render 'year_summaries/card', **card, id: 'months', theme: 'white', heading: do
   - if busiest
     - month = year_summary_month_name(busiest['month'])
-    %p= t('year_summaries.show.months.busiest', month:, count: busiest['harvests'])
-  .wrapped-months{ role: 'img', 'aria-label': t('year_summaries.show.months.chart_label') }
-    - year_summary_months(stats).each do |month|
-      - title = t('year_summaries.show.months.month_title', month: month[:label], plantings: month[:plantings],
-        harvests: month[:harvests])
-      .wrapped-month{ class: ('wrapped-month-busiest' if month[:busiest]), title: }
-        .wrapped-month-up
-          .wrapped-bar.wrapped-bar-planted{ class: "wrapped-bar-#{month[:plantings_height]}" }
-        .wrapped-month-label= month[:label]
-        .wrapped-month-down
-          .wrapped-bar.wrapped-bar-harvested{ class: "wrapped-bar-#{month[:harvests_height]}" }
-  %p.wrapped-legend
-    %span.wrapped-key.wrapped-bar-planted
-    = t('year_summaries.show.months.plantings')
-    %span.wrapped-key.wrapped-bar-harvested
-    = t('year_summaries.show.months.harvests')
+    %p.wrapped-headline= t('year_summaries.show.months.busiest', month:, count: busiest['harvests'])
+  .wrapped-chart{ role: 'img', 'aria-label': t('year_summaries.show.months.chart_label') }
+    %p.wrapped-chart-label.wrapped-chart-label-planted= t('year_summaries.show.months.plantings')
+    .wrapped-months
+      - year_summary_months(stats).each do |month|
+        - title = t('year_summaries.show.months.month_title', month: month[:label], plantings: month[:plantings],
+          harvests: month[:harvests])
+        .wrapped-month{ class: ('wrapped-month-busiest' if month[:busiest]), title: }
+          .wrapped-month-up
+            .wrapped-bar.wrapped-bar-planted{ class: "wrapped-bar-#{month[:plantings_height]}" }
+          .wrapped-month-label= month[:label].first
+          .wrapped-month-down
+            .wrapped-bar.wrapped-bar-harvested{ class: "wrapped-bar-#{month[:harvests_height]}" }
+    %p.wrapped-chart-label.wrapped-chart-label-harvested= t('year_summaries.show.months.harvests')

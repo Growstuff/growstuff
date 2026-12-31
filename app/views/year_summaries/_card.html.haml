@@ -1,6 +1,11 @@
--# One card of the story. Every card says whose year it is, so a screenshot of one still does.
-- whose = t('year_summaries.show.whose', name: member.login_name, year: summary.subject, site: request.host)
-%section.wrapped-card{ class: local_assigns[:css_class], 'aria-labelledby': "wrapped-#{id}" }
-  %h2.wrapped-card-heading{ id: "wrapped-#{id}" }= heading
+-# One screen of the story, in one of the mockup's colours. Every screen after the cover says whose year it is, so a
+-# screenshot of one still does.
+:ruby
+  dark = %w(green brown blue).include?(theme)
+  whose = t('year_summaries.show.whose', name: member.login_name, year: summary.subject, site: request.host)
+  classes = ["wrapped-theme-#{theme}", local_assigns[:css_class]]
+%section.wrapped-card{ class: classes, data: { dark: }, 'aria-labelledby': "wrapped-#{id}" }
+  - unless local_assigns[:cover]
+    %p.wrapped-card-name= whose
+  %h2.wrapped-kicker{ id: "wrapped-#{id}" }= heading
   .wrapped-card-body= yield
-  %p.wrapped-card-name= whose

@@ -1,11 +1,14 @@
 - crops = stats['new_crops']
 - fastest = stats['fastest_harvest']
 - if crops.present? || fastest
-  = render 'year_summaries/card', **card, id: 'new', heading: t('year_summaries.show.new_crops.heading') do
+  - heading = t('year_summaries.show.new_crops.heading')
+  = render 'year_summaries/card', **card, id: 'new', theme: 'mint', heading: do
     - if crops.present?
-      %p= t('year_summaries.show.new_crops.intro', count: crops.size)
-      %ul.wrapped-tags
-        - crops.each do |crop|
+      %p.wrapped-headline= t('year_summaries.show.new_crops.intro', count: crops.size)
+      %ul.wrapped-pills
+        - crops.first(12).each do |crop|
           %li= link_to crop['name'], crop_path(crop['crop_id'])
     - if fastest
-      %p.wrapped-supporting= t('year_summaries.show.new_crops.fastest', crop: fastest['name'], count: fastest['days'])
+      .wrapped-box
+        %p.wrapped-box-label= t('year_summaries.show.new_crops.fastest_label')
+        %p.wrapped-box-text= t('year_summaries.show.new_crops.fastest', crop: fastest['name'], count: fastest['days'])

@@ -65,6 +65,24 @@ module YearSummariesHelper
     YearSummary.waiting_for(current_member) if member_signed_in? && controller_name != 'year_summaries'
   end
 
+  # When the top crop first flowered and was first harvested, as a sentence, for those that are known.
+  def year_summary_top_crop_dates(top)
+    %w(first_flowered first_harvest).filter_map do |key|
+      date = top["#{key}_on"]
+      t("year_summaries.show.top_crop.#{key}", date: l(date.to_date, format: '%-d %B')) if date
+    end.join(' ')
+  end
+
+  # The people they exchanged most comments with, who are still members, and how many comments went between them.
+  def year_summary_people(conversations)
+    people = conversations['top_people'].to_a
+    members = Member.kept.where(id: people.pluck('member_id')).index_by(&:id)
+    people.filter_map do |person|
+      member = members[person['member_id']]
+      [member, person['given'].to_i + person['received'].to_i] if member
+    end
+  end
+
   # The photos for the montage: the top crop's first, then one a month.
   def year_summary_photos(stats)
     ids = [stats.dig('photos', 'top_crop_photo_id'), *stats.dig('photos', 'monthly_photo_ids')].compact.uniq

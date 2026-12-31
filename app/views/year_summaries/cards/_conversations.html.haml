@@ -2,16 +2,21 @@
 - talk = stats['conversations'].to_h
 - if talk['given'].to_i + talk['received'].to_i >= 3
   - heading = t('year_summaries.show.conversations.heading')
-  = render 'year_summaries/card', **card, id: 'conversations', heading: do
-    %dl.wrapped-numbers
+  = render 'year_summaries/card', **card, id: 'conversations', theme: 'blue', heading: do
+    %dl.wrapped-tiles
       - %w(given received).each do |key|
-        .wrapped-number
+        .wrapped-tile
           %dd= talk[key]
           %dt= t("year_summaries.show.conversations.#{key}")
-    - if talk['top_people'].present?
-      %p= t('year_summaries.show.conversations.top_people')
-      %ul.wrapped-tags
-        - talk['top_people'].each do |person|
-          %li= link_to person['login_name'], member_path(person['slug'])
+    - people = year_summary_people(talk)
+    - if people.any?
+      %p.wrapped-people-label= t('year_summaries.show.conversations.top_people')
+      %ul.wrapped-people
+        - people.each do |member, count|
+          %li
+            = image_tag(avatar_uri(member, 50), alt: '', class: 'rounded-circle', width: 44, height: 44)
+            %span
+              = link_to member.login_name, member_path(member)
+              %small= t('year_summaries.show.conversations.back_and_forth', count:)
     - if talk['gardeners_commented_on'].to_i.positive?
-      %p.wrapped-supporting= t('year_summaries.show.conversations.gardeners', count: talk['gardeners_commented_on'])
+      %p.wrapped-footnote= t('year_summaries.show.conversations.gardeners', count: talk['gardeners_commented_on'])
