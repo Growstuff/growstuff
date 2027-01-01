@@ -47,6 +47,14 @@ class Member < ApplicationRecord
     api_token.present?
   end
 
+  # The member whose API token this is, if they may still use it. Used by the v1 API and the MCP endpoint.
+  def self.for_api_token(token)
+    return if token.blank?
+
+    member = Authentication.find_by(token: token, provider: 'api')&.member
+    member unless member&.banned?
+  end
+
   def regenerate_api_token
     destroy_api_token
     create_api_token(
