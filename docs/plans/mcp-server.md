@@ -78,6 +78,10 @@ An API token can do anything the API can on the member's account. Each member ha
 - Creating a new token for an assistant stops the old one working, along with anything else that was using it.
 - The member disconnects an assistant by deleting the token, which also disconnects everything else that uses it.
 
+Admins can't use the endpoint at all: their token is refused. An admin can change much more than their own records,
+which is too much to hand to an assistant. An admin who wants to use one needs a separate, ordinary account. If OAuth
+replaces the API token, it has to refuse admins too.
+
 ### Later: OAuth (#591)
 
 The API token is enough for a member to connect an assistant, so OAuth isn't needed to start. OAuth would let a member
