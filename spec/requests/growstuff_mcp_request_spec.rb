@@ -42,6 +42,36 @@ RSpec.describe GrowstuffMcp do
       end
     end
 
+    context "with an admin's token" do
+      let(:member) { create(:admin_member) }
+
+      it 'is refused' do
+        rpc('tools/list')
+        expect(response).to have_http_status(:unauthorized)
+      end
+
+      it 'changes nothing' do
+        expect { rpc('tools/call', { name: 'add_job', arguments: { name: 'Sow woad' } }) }.not_to change(Job, :count)
+      end
+
+      it 'says why' do
+        rpc('tools/list')
+        expect(response.headers['WWW-Authenticate']).to include('Admins')
+      end
+    end
+
+    context 'when the member becomes an admin after making the token' do
+      before do
+        token
+        member.roles << create(:admin)
+        rpc('tools/list')
+      end
+
+      it 'is refused' do
+        expect(response).to have_http_status(:unauthorized)
+      end
+    end
+
     context 'with a banned member\'s token' do
       before do
         token
