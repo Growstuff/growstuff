@@ -30,7 +30,7 @@ module ApiLinkHelpers
 
   # How a resource links to what it is related to.
   def related_link(path)
-    { 'links' => { 'related' => "http://www.example.com/api/v1/#{path}" } }
+    { 'links' => { 'related' => "https://www.example.com/api/v1/#{path}" } }
   end
 end
 

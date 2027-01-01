@@ -576,6 +576,19 @@ describe Member do
     end
   end
 
+  describe 'apps connected with OAuth' do
+    let!(:token) { create(:oauth_access_token) }
+    let(:member) { described_class.find(token.resource_owner_id) }
+
+    it 'are disconnected when the member is banned' do
+      expect { member.ban! }.to change(Doorkeeper::AccessToken, :count).by(-1)
+    end
+
+    it 'are disconnected when the member is destroyed' do
+      expect { member.destroy }.to change(Doorkeeper::AccessToken, :count).by(-1)
+    end
+  end
+
   context 'when the account is deleted' do
     let(:member) { create(:member) }
 

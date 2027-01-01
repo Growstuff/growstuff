@@ -85,6 +85,79 @@ RSpec.describe GrowstuffMcp do
     end
   end
 
+  describe 'a token from connecting with OAuth' do
+    let(:access_token) { create(:oauth_access_token, resource_owner_id: member.id, scopes: scopes) }
+    let(:scopes) { 'mcp:read mcp:write' }
+    let(:token) { access_token.plaintext_token }
+
+    it 'can change things' do
+      expect(call_tool('add_job', name: 'Sow woad')).to include('name' => 'Sow woad')
+    end
+
+    context 'when it only allows reading' do
+      let(:scopes) { 'mcp:read' }
+
+      it 'can read' do
+        expect(call_tool('list_jobs')).to eq []
+      end
+
+      it "can't change anything" do
+        expect { call_tool('add_job', name: 'Sow woad') }.not_to change(Job, :count)
+      end
+    end
+
+    context 'when it has expired' do
+      let(:access_token) { create(:oauth_access_token, resource_owner_id: member.id, created_at: 2.hours.ago) }
+
+      it 'is refused' do
+        rpc('tools/list')
+        expect(response).to have_http_status(:unauthorized)
+      end
+    end
+
+    context 'when it was revoked' do
+      it 'is refused' do
+        access_token.revoke
+        rpc('tools/list')
+        expect(response).to have_http_status(:unauthorized)
+      end
+    end
+
+    context 'when the member has been banned' do
+      it 'is refused' do
+        token
+        member.ban!
+        rpc('tools/list')
+        expect(response).to have_http_status(:unauthorized)
+      end
+
+      it 'stays ended if the ban is lifted' do
+        token
+        member.ban!
+        member.undiscard
+        rpc('tools/list')
+        expect(response).to have_http_status(:unauthorized)
+      end
+    end
+
+    context 'when the member is an admin' do
+      let(:member) { create(:admin_member) }
+
+      it 'is refused' do
+        rpc('tools/list')
+        expect(response).to have_http_status(:unauthorized)
+      end
+    end
+
+    context 'when used on the v1 API' do
+      it 'is refused' do
+        job = { data: { type: 'jobs', attributes: { name: 'Sow woad' } } }
+        post '/api/v1/jobs', params: job.to_json, headers: headers.merge('Content-Type' => 'application/vnd.api+json')
+        expect(response).to have_http_status(:unauthorized)
+      end
+    end
+  end
+
   describe 'the host it is called on' do
     it 'can leave out the www' do
       rpc('tools/list', as: headers.merge('Host' => 'example.com'))

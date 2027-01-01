@@ -7,3 +7,7 @@ keep:
   # Overrides the method of the same name in Noticed::Deliverable, which the gem calls when it saves an event's
   # notifications.
   - recipient_attributes_for
+  # Doorkeeper's controllers, which config/routes.rb names as strings.
+  - Oauth
+  # Called by after_discard in Member.
+  - disconnect_apps
