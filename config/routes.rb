@@ -283,6 +283,9 @@ Rails.application.routes.draw do
     end
   end
 
+  # The MCP endpoint, for members' AI assistants. See app/mcp/growstuff_mcp.rb and docs/plans/mcp-server.md.
+  mount ->(env) { GrowstuffMcp::Endpoint.call(env) }, at: '/mcp'
+
   get '/.well-known/acme-challenge/:id' => 'pages#letsencrypt'
 
   get '/about' => 'pages#about', as: :about

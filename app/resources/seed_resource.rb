@@ -4,6 +4,9 @@ class SeedResource < ApplicationResource
   self.model = Seed
 
   attribute :description, :string
+  attribute :variety, :string
+  attribute :brand, :string
+  attribute :source, :string
   attribute :quantity, :integer
   attribute :plant_before, :date
   attribute :tradable_to, :string

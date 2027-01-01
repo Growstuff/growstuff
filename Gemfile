@@ -23,6 +23,8 @@ gem 'oauth', '1.1.6' # Explicitly pinned, as the maintainer does huge (400 files
 # API data
 gem 'graphiti-rails', '~> 0.4'
 gem 'rswag-ui'
+# The MCP endpoint (/mcp), which lets a member's AI assistant use their data. See app/mcp.
+gem 'mcp', '~> 1.15'
 
 # JSON pinned until this is resolved across the ecosystem (Oct 26)
 # ArgumentError: unknown keyword: create_additions (ArgumentError)
