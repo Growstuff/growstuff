@@ -3926,13 +3926,13 @@ en:
     authorizations:
       no_admins: Admin accounts can't connect apps to Growstuff. Use an ordinary account instead.
       new:
-        title: Connect an app to Growstuff
-        asking_html: "%{app} wants to connect to your Growstuff account, %{member}."
-        able_to: 'It will be able to:'
-        public: Your jobs and seeds are public on Growstuff, including any it adds.
-        on_this_device_html: If you allow it, you'll be sent to %{host}, which is the device you're using now. Only allow it if you just started connecting an app on this device yourself.
-        goes_to_html: If you allow it, you'll be sent to %{host}. Only allow it if you know and trust that site.
-        disconnect: You can disconnect it at any time in the Apps tab of your settings.
+        title: Connect an app
+        from: from %{site}
+        asking_html: 'It wants to connect to your Growstuff account, %{member}, and will be able to:'
+        public: Your jobs and seeds are public, including any it adds.
+        on_this_device_html: Only allow this if you just started it yourself. You'll be sent to %{host}, which is the device you're using now.
+        goes_to_html: Only allow this if you know and trust the app. You'll be sent to %{host}.
+        disconnect: You can disconnect it at any time, in Settings under Apps.
         allow: Allow
         deny: Don't allow
       error:
