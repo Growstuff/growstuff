@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 145" fill="none" stroke="#413f3b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  <!-- A robot waters a seedling until it flowers. It plays once, in under five seconds, and stays on the last frame. -->
+  <style>
+    .arm { transform-origin: 116px 86px; animation: pour 3.4s 0.3s ease-in-out both; }
+    .drop { opacity: 0; animation: fall 0.7s linear 3 both; }
+    .drop-1 { animation-delay: 0.9s; }
+    .drop-2 { animation-delay: 1.1s; }
+    .drop-3 { animation-delay: 1.3s; }
+    .plant { transform-origin: 236px 124px; animation: grow 2s 1.3s ease-out both; }
+    .leaf-left { transform-origin: 236px 104px; animation: open 0.6s 2.3s ease-out both; }
+    .leaf-right { transform-origin: 236px 92px; animation: open 0.6s 2.7s ease-out both; }
+    .flower { transform-origin: 236px 62px; animation: open 0.7s 3.4s ease-out both; }
+    .eyes { transform-origin: 90px 50px; animation: blink 0.3s 4.2s both; }
+    @keyframes pour { 0%, 100% { transform: rotate(0); } 18%, 82% { transform: rotate(20deg); } }
+    @keyframes fall { 0% { opacity: 1; transform: translate(0, 0); } 90% { opacity: 1; } 100% { opacity: 0; transform: translate(14px, 24px); } }
+    @keyframes grow { from { transform: scaleY(0.15); } to { transform: scaleY(1); } }
+    @keyframes open { from { transform: scale(0); } 70% { transform: scale(1.15); } to { transform: scale(1); } }
+    @keyframes blink { 50% { transform: scaleY(0.1); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+
+  <path d="M196 132q40-20 80 0z" fill="#b2935c"/>
+  <path d="M16 132h268"/>
+
+  <path class="plant" d="M236 124V66" stroke="#57803c" stroke-width="5"/>
+  <path class="leaf-left" d="M236 104q-6-16-22-14q2 16 22 14z" fill="#57803c"/>
+  <path class="leaf-right" d="M236 92q6-16 22-14q-2 16-22 14z" fill="#57803c"/>
+  <g class="flower" fill="#ffa500">
+    <circle cx="236" cy="50" r="7"/><circle cx="247" cy="58" r="7"/><circle cx="243" cy="71" r="7"/><circle cx="229" cy="71" r="7"/><circle cx="225" cy="58" r="7"/>
+    <circle cx="236" cy="62" r="7" fill="#413f3b"/>
+  </g>
+
+  <g fill="#2f4365" stroke="none">
+    <circle class="drop drop-1" cx="207" cy="102" r="3"/><circle class="drop drop-2" cx="211" cy="100" r="3"/><circle class="drop drop-3" cx="205" cy="106" r="3"/>
+  </g>
+
+  <path d="M64 86q-16 4-14 22" stroke-width="6"/>
+  <circle cx="76" cy="123" r="8" fill="#b2935c"/><circle cx="104" cy="123" r="8" fill="#b2935c"/>
+  <path d="M84 64h12v10H84z" fill="#f4f2ef"/>
+  <rect x="62" y="74" width="56" height="42" rx="9" fill="#57803c"/>
+  <path d="M90 104q-12-8-8-18q12 2 8 18zq12-8 8-18q-12 2-8 18z" fill="#f4f2ef" stroke-width="2"/>
+  <rect x="56" y="30" width="68" height="36" rx="11" fill="#f4f2ef"/>
+  <g class="eyes" fill="#413f3b" stroke="none"><circle cx="76" cy="49" r="5"/><circle cx="104" cy="49" r="5"/></g>
+  <path d="M82 57q8 6 16 0"/>
+  <path d="M68 29q0-20 22-20t22 20z" fill="#b2935c"/>
+  <path d="M48 31q42-9 84 0q-42 8-84 0z" fill="#b2935c"/>
+
+  <g class="arm">
+    <path d="M152 76q-14-16 6-18h10q14 2 10 14" />
+    <path d="M180 90l22-20" stroke-width="6"/><path d="M196 63l12 13" stroke-width="5"/>
+    <rect x="148" y="72" width="34" height="27" rx="4" fill="#2f4365"/>
+    <path d="M116 86q16 8 32 0" stroke-width="6"/>
+  </g>
+</svg>

@@ -56,7 +56,7 @@ Rails.application.configure do
 
   # Growstuff config
   config.action_mailer.default_url_options = { host: 'localhost:8080' }
-  config.x.api_base_url = 'http://www.example.com' # the host request specs use
+  config.x.api_base_url = 'https://www.example.com' # the host request specs use, and https as OAuth needs
 
   Rails.application.configure do
     config.host = 'test.example.com'

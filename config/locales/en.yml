@@ -2341,6 +2341,13 @@ en:
     delete_token: Delete API Token
     delete_token_confirm: Are you sure you want to delete your API token?
     generate_token: Generate API Token
+    assistants_heading: AI assistants
+    assistants_use: An AI assistant you connect can look up your gardens, plantings, jobs and seeds, and add to them if you allow it.
+    assistants_address: 'To connect one, give it this address and sign in when it asks:'
+  doorkeeper:
+    scopes:
+      mcp:read: See your gardens, plantings, jobs and seeds
+      mcp:write: Add and change your jobs, and add seeds
   layouts:
     application:
       breadcrumbs: Breadcrumb
@@ -3916,6 +3923,25 @@ en:
       data_use_policy: Data Use Policy
       community_guidelines: Community Guidelines
       copyright_infringement_policy: Copyright Infringement Policy
+  oauth:
+    authorizations:
+      no_admins: Admin accounts can't connect apps to Growstuff. Use an ordinary account instead.
+      new:
+        title: Connect an app
+        from: from %{site}
+        asking_html: 'It wants to connect to your Growstuff account, %{member}, and will be able to:'
+        public: Your jobs and seeds are public, including any it adds.
+        on_this_device_html: Only allow this if you just started it yourself. You'll be sent to %{host}, which is the device you're using now.
+        goes_to_html: Only allow this if you know and trust the app. You'll be sent to %{host}.
+        disconnect: You can disconnect it at any time, in Settings under Apps.
+        allow: Allow
+        deny: Don't allow
+      error:
+        title: That app couldn't be connected
+        advice: Nothing in your account has changed. Try connecting again from the app. If it keeps happening, tell whoever makes it.
+        reason: 'What went wrong: %{reason}'
+    authorized_applications:
+      disconnected: The app has been disconnected.
   observations:
     compass:
       east: east

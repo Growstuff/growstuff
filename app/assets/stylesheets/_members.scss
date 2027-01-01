@@ -74,3 +74,47 @@
     margin-bottom: 0;
   }
 }
+
+// The page that asks whether to connect an app.
+.connect-app {
+  text-align: left;
+
+  .connect-app-who {
+    margin-bottom: 1.25rem;
+    overflow-wrap: anywhere;
+    text-align: center;
+
+    img {
+      max-width: 100%;
+      height: auto;
+      margin-bottom: 0.75rem;
+    }
+  }
+
+  .connect-app-scopes li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: baseline;
+    margin-bottom: 0.5rem;
+
+    i {
+      flex: 0 0 1.25rem;
+      color: $green;
+      text-align: center;
+    }
+  }
+
+  .connect-app-answers {
+    display: flex;
+    gap: 1.5rem;
+    margin: 1.5rem 0 1rem;
+
+    form {
+      flex: 1;
+    }
+
+    .btn {
+      width: 100%;
+    }
+  }
+}

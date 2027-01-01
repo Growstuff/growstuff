@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^7.3.1",
-    "@openfoodfacts/openfoodfacts-webcomponents": "^1.21.0",
+    "@openfoodfacts/openfoodfacts-webcomponents": "^1.22.1",
     "@popperjs/core": "^2.11.8",
     "@rails/actioncable": "^8.1.401",
     "@tiptap/core": "^3.35.3",

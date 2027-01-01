@@ -78,8 +78,7 @@ module Api
 
       def authenticate_member_from_token!
         authenticate_with_http_token do |token, _options|
-          member = Authentication.find_by(token: token, provider: 'api')&.member
-          @current_user = member unless member&.banned?
+          @current_user = Member.for_api_token(token)
         end
       end
     end

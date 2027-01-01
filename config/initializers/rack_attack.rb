@@ -116,6 +116,12 @@ class Rack::Attack
     req.ip if req.page_load? && !req.logged_in?
   end
 
+  # Calls to the MCP endpoint (/mcp), which an assistant can make quickly. Counted for each token, not each address, as
+  # the members using one commercial assistant can all come from the same few addresses. Kept as a digest, not the token.
+  throttle('mcp/token', limit: 60, period: 1.minute) do |req|
+    Digest::SHA256.hexdigest(req.env['HTTP_AUTHORIZATION'] || req.ip) if req.path.match?(%r{^/mcp(/|$)})
+  end
+
   # What a blocked or slowed request is told: a page that says why and what to do, which also names the rule.
   self.blocklisted_responder = ->(request) { RackAttackPage.blocked(request) }
   self.throttled_responder = ->(request) { RackAttackPage.throttled(request) }
