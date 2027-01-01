@@ -281,6 +281,7 @@ GEM
       rainbow
       rubocop (>= 1.0)
       sysexits (~> 1.1)
+    hana (1.3.7)
     hashie (6.1.0)
       logger
     herringbone (1.0.0)
@@ -318,6 +319,11 @@ GEM
     jsbundling-rails (1.3.1)
       railties (>= 6.0.0)
     json (2.21.2)
+    json_schemer (2.5.0)
+      bigdecimal
+      hana (~> 1.3)
+      regexp_parser (~> 2.0)
+      simpleidn (~> 0.2)
     jsonapi-renderer (0.2.2)
     jsonapi-serializable (0.3.1)
       jsonapi-renderer (~> 0.2.0)
@@ -353,6 +359,8 @@ GEM
       net-smtp
     marcel (1.2.1)
     matrix (0.4.3)
+    mcp (1.15.0)
+      json_schemer (>= 2.4)
     method_source (1.1.0)
     mini_mime (1.1.5)
     mini_portile2 (2.8.9)
@@ -425,7 +433,7 @@ GEM
       omniauth (~> 2.0)
     orm_adapter (0.5.0)
     ostruct (0.6.3)
-    paper_trail (17.0.1)
+    paper_trail (17.1.0)
       activerecord (>= 7.1)
       request_store (~> 1.4)
     parallel (2.3.0)
@@ -622,6 +630,7 @@ GEM
     simple_po_parser (1.1.6)
     simplecov (1.4.0)
       prism (>= 1.5, < 3)
+    simpleidn (0.3.0)
     sitemap_generator (7.1.1)
       builder (~> 3.0)
     snaky_hash (2.0.10)
@@ -720,6 +729,7 @@ DEPENDENCIES
   letter_opener
   listen
   loofah (>= 2.19.1)
+  mcp (~> 1.15)
   msgpack
   noticed (~> 3.2)
   oauth (= 1.1.6)

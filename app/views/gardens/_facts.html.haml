@@ -12,8 +12,8 @@
   .card.fact-card
     %h3= t('.harvested')
     .fact-value
-      %strong.fact-harvested= garden.harvests_this_year_count
-      %span= t('.harvests_this_year')
+      %strong.fact-harvested= garden.recent_harvests_count
+      %span= t('.recent_harvests')
 
   - if garden.area.present?
     .card.fact-card

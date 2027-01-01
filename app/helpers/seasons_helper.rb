@@ -42,6 +42,16 @@ module SeasonsHelper
     SEASON_MONTHS.fetch(half).find { |_season, months| months.include?(date.month) }.first
   end
 
+  # The name of one of the FourSeasons, or nil when we don't know which hemisphere it is for.
+  def season_name(season)
+    I18n.t("seasons.#{season.name}") if season.name
+  end
+
+  # The short name of a month cut to fit a narrow chart: "J" for Jan, or the whole number in "10月".
+  def month_initial(name)
+    name.strip[/\A(\d+|.)/]
+  end
+
   # "Spring in Wellington · October · 41°S", leaving out whatever we don't know.
   def season_summary(member, date = Date.current)
     return if member.latitude.blank?

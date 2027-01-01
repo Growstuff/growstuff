@@ -135,15 +135,38 @@ describe "home page" do
       it { is_expected.to have_css '.home-post-card .home-post-photo img' }
     end
 
+    describe 'activity by friends and neighbours' do
+      let(:friend) { create(:member) }
+
+      before do
+        member.follows.create!(followed: friend)
+        create(:planting, owner: friend, garden: friend.gardens.first, planted_at: Time.zone.yesterday)
+        visit root_path
+      end
+
+      it { is_expected.to have_css '.home-activity li', text: friend.login_name }
+      it { is_expected.to have_link href: neighbours_path }
+      it { is_expected.to be_axe_clean.within('.home-activity').skipping('color-contrast').according_to(:wcag2a) }
+    end
+
     describe 'a member in their first year' do
       before do
         create(:planting, owner: member, garden: member.gardens.first, planted_at: 1.month.ago)
         visit root_path
       end
 
-      it 'can plant, harvest, save seeds and add a photo in dialogs' do
-        pickers = %w[PlantPicker PlantingPicker PhotoPicker].map { |name| "[data-react-component=\"#{name}\"]" }
-        expect(page).to have_css(pickers.join(', '), minimum: 4, visible: :all)
+      it 'can plant and add a photo in dialogs' do
+        pickers = %w[PlantPicker PhotoPicker].map { |name| "[data-react-component=\"#{name}\"]" }
+        expect(page).to have_css(pickers.join(', '), minimum: 2, visible: :all)
+      end
+
+      it 'can save seeds in a dialog' do
+        expect(page).to have_css '.home-tile[data-record-dialog="seeds"]'
+      end
+
+      it 'lists their plantings when they choose to harvest', :js do
+        find('.home-tile[data-record-dialog="harvest"]').click
+        within('[role=dialog]') { expect(page).to have_button crop.name }
       end
     end
 

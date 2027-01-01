@@ -54,6 +54,7 @@ describe 'deleting an account', driver: :rack_test do
     end
 
     it 'signs them out' do
+      visit edit_member_registration_path
       expect(page).to have_current_path new_member_session_path
     end
 

@@ -27,6 +27,9 @@ RSpec.describe 'Seeds' do
   let(:attributes) do
     {
       "description"             => seed.description,
+      "variety"                 => seed.variety,
+      "brand"                   => seed.brand,
+      "source"                  => seed.source,
       "quantity"                => seed.quantity,
       "plant-before"            => "2013-07-15",
       "tradable-to"             => seed.tradable_to,

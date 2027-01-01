@@ -132,8 +132,10 @@ class Garden < ApplicationRecord
     grid_columns * grid_rows
   end
 
-  def harvests_this_year_count
-    harvests.where(harvested_at: Time.zone.today.all_year).count
+  # How many harvests in the last twelve months.
+  def recent_harvests_count
+    today = Time.zone.today
+    harvests.where(harvested_at: (today - 1.year + 1.day)..today).count
   end
 
   # Where each plant stands on the bed, as [x, y, diameter], to draw the map.

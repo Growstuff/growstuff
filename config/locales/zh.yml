@@ -1197,10 +1197,10 @@ zh:
       garden_type: 花园式
       growing_now: 现在正在成长
       harvested: 收获
-      harvests_this_year: 今年的次数
       plantings:
         one: 种植
         other: 种植
+      recent_harvests: 次（过去 12 个月）
       type: 类型
       unknown: 未知
     form:
@@ -1456,7 +1456,7 @@ zh:
           title: 霜冻风险何时开始和结束
         rain:
           note: 与常年相比
-          title: 今年以来的降雨情况
+          title: 近来的降雨情况
       ready:
         air:
           a_little_cooler: 比常年稍凉
@@ -1474,10 +1474,10 @@ zh:
           passed: "下次霜冻风险期从%{date}开始"
           rare: 这里很少出现霜冻
         rain:
-          close: 今年接近常年水平
-          drier: 今年比常年干燥
-          note: "为常年截至此日降雨量的%{percent}%"
-          wetter: 今年比常年多雨
+          close: 降雨量接近常年水平
+          drier: 比常年干燥
+          note: 过去 12 个月为常年降雨量的%{percent}%
+          wetter: 比常年多雨
       see: 查看您的地区
       title: 您所在地区的天气
     added_to_stash: 已成功将 %{crop} 种子添加到您的储藏室中。
@@ -1492,6 +1492,26 @@ zh:
       sign_in_mastodon: 使用 Mastodon 登入
       sign_up: 免费加入
     dashboard:
+      activity:
+        counts:
+          harvest:
+            one: "%{count}次收获"
+            other: "%{count}次收获"
+          photo:
+            one: "%{count}张照片"
+            other: "%{count}张照片"
+          planting:
+            one: "%{count}次种植"
+            other: "%{count}次种植"
+          seed:
+            one: "%{count}包种子"
+            other: "%{count}包种子"
+          update:
+            one: "%{count}条更新"
+            other: "%{count}条更新"
+        empty: 过去30天内，您关注的人和附近的人都没有动态。
+        see_all: 在“朋友和邻居”中查看全部
+        title: 朋友和邻居的动态
       add_bed: "+ 床"
       add_seeds: "+ 种子"
       all_gardens: 所有花园
@@ -1522,9 +1542,6 @@ zh:
       first_plant: 让我们把你的第一株植物放进去。大约需要一分钟。
       first_year: 你的第一年
       following: 下列的
-      friends: 我的朋友和邻居
-      friends_empty: 跟随一些园丁看看他们正在种植什么。
-      friends_note: 首先关注您的人，然后是您附近的人
       garden_title_html: "<strong>%{name}</strong>花园"
       get_started: 开始使用
       growing_now: 现在正在成长
@@ -1566,7 +1583,6 @@ zh:
         ago: "%{time} 前"
         today: 今天
         yesterday: 昨天
-      see_all: 查看全部
       see_all_plantings:
         one: 查看您的种植情况
         other: 查看所有 %{count} 种植园
@@ -4258,65 +4274,66 @@ zh:
   climate:
     about_estimates: 这些数字来自 25 公里的天气模型数据，而不是来自您花园的站点的读数，因此您自己的降雨量和温度可能会有所不同。在依赖国家气象服务之前，请检查它们。
     air:
-      body_above: 自 1 月 1 日以来的平均气温为 %{air} °C，比该日期通常的 %{usual} °C 高出 %{difference} °C。
-      body_below: 自 1 月 1 日以来的平均气温为 %{air} °C，比该日期通常的 %{usual} °C 低 %{difference} °C。
-      body_close: 自 1 月 1 日以来的平均气温为 %{air} °C，接近该日期通常的 %{usual} °C。
+      body_above: 自 %{from}以来的平均气温为 %{air} °C，比常年的 %{usual} °C 高出 %{difference} °C。
+      body_below: 自 %{from}以来的平均气温为 %{air} °C，比常年的 %{usual} °C 低 %{difference} °C。
+      body_close: 自 %{from}以来的平均气温为 %{air} °C，接近常年的 %{usual} °C。
       cards:
         coldest: 最冷的月份
-        soil: 本月土壤
-        soil_note: 本月平均最高7厘米
+        soil: 最新土壤温度
+        soil_note: "%{month}平均值，表层 7 厘米"
         warmest: 最热月份
-      chart: 每月、今年和平时的气温
+      chart: 每月气温：实际与常年
       records: 过去 %{count} 年的记录
-      soil_chart: 每月、今年和平时的土壤温度
+      soil_chart: 每月土壤温度：实际与常年
       title: 温度
       verdicts:
-        a_little_cooler: 今年比往年稍微凉一点
-        a_little_warmer: 今年比平常暖和一些
-        close: 今年与往常接近
-        cooler: 今年比往常凉爽
-        warmer: 今年比往常温暖
+        a_little_cooler: 比常年稍凉
+        a_little_warmer: 比常年稍暖
+        close: 接近常年水平
+        cooler: 比常年凉爽
+        warmer: 比常年温暖
     chart:
       bar: "%{month}, %{kind}: %{value}"
-      description: 月均值柱形图%{measure}。通常：%{usual}。今年到目前为止：%{year}。
+      description: 每月%{measure}柱形图。常年：%{usual}。目前实际：%{actual}。
       legend:
+        actual: 实际
         usual: 该月通常
-        year: 今年
       measures:
         air: 气温（摄氏度）
         rain: 降雨量（毫米）
         soil: 土壤温度，顶部 7 厘米，摄氏度
+    from_format: "%Y 年 %-m 月 %-d 日"
     month_year: "%{month} %{year}"
     on_average: 平均 %{value}
     rain:
-      body: 自 1 月 1 日以来，%{rain} 已下降。到此日期，这是通常 %{usual} 的 %{percent}%。
+      body: 自 %{from}以来降雨 %{rain}，为常年 %{usual} 的 %{percent}%。
       cards:
         driest: 有记录以来最干旱的月份
         wettest: 有记录以来最潮湿的月份
         year: 平常年份
-      chart: 每月、今年和平常都会下雨
+      chart: 每月降雨量：实际与常年
       records_note:
         one: 最潮湿和最干燥的月份是我们持有的一年数据中最高和最低的月份，不一定是有史以来最高或最低的。
         other: 最潮湿和最干燥的月份是我们持有的 %{count} 年数据中最高和最低的月份，不一定是有史以来最高或最低的。
       title: 雨量
       verdicts:
-        close: 今年的降雨量接近常年
-        drier: 今年的降雨量比往年干燥
-        wetter: 今年的降雨量比往年多
+        close: 降雨量接近常年
+        drier: 降雨量比常年少
+        wetter: 降雨量比常年多
     records:
       coldest_night: 最冷的夜晚
       coldest_soil: 最冷的土壤
       hottest_day: 最热的一天
-      this_year: 今年：%{value}
+      latest: 自 %{from}以来：%{value}
       warmest_soil: 最温暖的土壤
     table:
+      actual: 实际
       air: 空气
       details: 显示每月数据
       month: 月
       none: "–"
       rain: 雨
       soil: 土壤
-      this_year: 今年
       usual: 通常
     units:
       celsius: "%{value}°C"
