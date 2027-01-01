@@ -47,6 +47,7 @@ Growstuff runs no AI.
 | `update_job` | Mark a job done, reschedule it, clear its due date, or change its name or description |
 | `list_seeds` | The member's seed packets that aren't used up |
 | `add_seed` | Record a seed packet: crop, variety, quantity, sow-by date, where it came from, brand |
+| `add_harvest` | Record a harvest, from a planting or of a crop: when, which part of the plant, how many and what it weighed |
 
 The `list_` tools give 100 records at a time, and say when there is another page. Every tool refuses arguments it
 doesn't list, and says which.
@@ -54,7 +55,8 @@ doesn't list, and says which.
 Every write goes through the v1 API's Graphiti resources (`GrowstuffMcp::Tool#create` and `#update`), so the same
 ownership and permission checks apply: an assistant can only do what the member could do with their API token.
 
-`add_seed` needs variety, brand and source, so the v1 API's seed resource now reads and writes those too.
+`add_seed` needs variety, brand and source, so the v1 API's seed resource now reads and writes those too. In the same way,
+its harvest resource now takes a quantity and a plant part for `add_harvest`, and updates harvest predictions.
 
 ## Signing in
 
