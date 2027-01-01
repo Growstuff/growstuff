@@ -5,7 +5,7 @@ module GrowstuffMcp
     class FindCrops < Tool
       tool_name 'find_crops'
       title 'Find crops'
-      description 'Search Growstuff crops by name, to get the crop id that add_seed and add_job need. ' \
+      description 'Search Growstuff crops by name, to get the crop id that the other tools need. ' \
                   'Matches common and scientific names, and names close to them.'
       input_schema(
         properties: {

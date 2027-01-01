@@ -195,7 +195,7 @@ RSpec.describe GrowstuffMcp do
 
     it 'lists the tools' do
       expect(subject).to contain_exactly('find_crops', 'list_gardens', 'list_plantings', 'list_jobs', 'add_job',
-                                         'update_job', 'list_seeds', 'add_seed')
+                                         'update_job', 'list_seeds', 'add_seed', 'add_harvest')
     end
   end
 
@@ -434,6 +434,99 @@ RSpec.describe GrowstuffMcp do
 
       it 'says so' do
         expect(added).to include("Couldn't find Crop")
+      end
+    end
+  end
+
+  describe 'add_harvest' do
+    subject(:added) { call_tool('add_harvest', arguments) }
+
+    let(:garden) { create(:garden, owner: member) }
+    let(:planting) { create(:planting, garden: garden, owner: member, planted_at: Date.new(2026, 10, 1)) }
+    let(:arguments) { { planting_id: planting.id, harvested_at: '2026-12-30', plant_part: 'Root' } }
+    let!(:root) { create(:plant_part, name: 'root') }
+
+    it 'records it for the member, with the crop of the planting' do
+      expect(Harvest.find(added['id'])).to have_attributes(owner: member, planting: planting, crop: planting.crop,
+                                                           plant_part: root, harvested_at: Date.new(2026, 12, 30))
+    end
+
+    it "updates the planting's days to a first harvest" do
+      added
+      expect(planting.reload.days_to_first_harvest).to eq 90
+    end
+
+    context 'with how much was picked' do
+      let(:arguments) { super().merge(quantity: 2, unit: 'bunch', weight_quantity: 1.5, weight_unit: 'kg') }
+
+      it 'records the amounts' do
+        expect(Harvest.find(added['id'])).to have_attributes(quantity: 2, unit: 'bunch', weight_quantity: 1.5,
+                                                             weight_unit: 'kg', si_weight: 1.5)
+      end
+    end
+
+    context 'with a weight but no unit' do
+      let(:arguments) { super().merge(weight_quantity: 1.5) }
+
+      it 'asks for both' do
+        expect(added).to include('weight_unit')
+      end
+    end
+
+    context 'with a crop and no planting' do
+      let(:crop) { create(:crop) }
+      let(:arguments) { { crop_id: crop.id, harvested_at: '2026-12-30', plant_part: 'root' } }
+
+      it 'records it for the crop' do
+        expect(Harvest.find(added['id'])).to have_attributes(crop: crop, planting: nil)
+      end
+    end
+
+    context 'with neither a crop nor a planting' do
+      let(:arguments) { super().except(:planting_id) }
+
+      it 'asks for one' do
+        expect(added).to include('planting_id or crop_id')
+      end
+    end
+
+    context 'with a part of the plant we don\'t have' do
+      let(:arguments) { super().merge(plant_part: 'whiskers') }
+
+      it 'lists the ones we do' do
+        expect(added).to include('root')
+      end
+    end
+
+    context 'with a planting that does not exist' do
+      let(:arguments) { super().merge(planting_id: 0) }
+
+      it 'says so' do
+        expect(added).to include("Couldn't find Planting")
+      end
+    end
+
+    context 'with a day before it was planted' do
+      let(:arguments) { super().merge(harvested_at: '2026-09-01') }
+
+      it 'records nothing' do
+        expect { added }.not_to change(Harvest, :count)
+      end
+    end
+
+    context "with someone else's planting" do
+      let(:planting) { create(:planting, planted_at: Date.new(2026, 10, 1)) }
+
+      it 'records nothing' do
+        expect { added }.not_to change(Harvest, :count)
+      end
+
+      context 'when they share the garden' do
+        before { create(:garden_collaborator, garden: planting.garden, member: member) }
+
+        it 'records it for the member' do
+          expect(Harvest.find(added['id'])).to have_attributes(owner: member, planting: planting)
+        end
       end
     end
   end

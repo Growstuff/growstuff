@@ -85,7 +85,12 @@ module GrowstuffMcp
       end
 
       def invalid!(record)
-        raise InvalidRecord, record.errors.full_messages.to_sentence
+        refuse!(record.errors.full_messages.to_sentence)
+      end
+
+      # Ends the call, with what the assistant should do differently.
+      def refuse!(message)
+        raise InvalidRecord, message
       end
 
       def respond(data)

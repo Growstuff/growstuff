@@ -31,6 +31,7 @@ RSpec.describe 'Harvests' do
     {
       "harvested-at"    => "2015-09-17",
       "description"     => harvest.description,
+      "quantity"        => harvest.quantity.to_s,
       "unit"            => harvest.unit,
       "weight-quantity" => harvest.weight_quantity.to_s,
       "weight-unit"     => harvest.weight_unit,
