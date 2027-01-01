@@ -22,7 +22,7 @@ class ApplicationResource < Graphiti::Resource
   before_save do |record|
     next unless written?(record)
 
-    record.owner = context.current_user if record.new_record?
+    assign_writer(record) if record.new_record?
     linked_records_exist!(record)
     context.authorize!(record.new_record? ? :create : :update, record)
   end
@@ -89,6 +89,11 @@ class ApplicationResource < Graphiti::Resource
   end
 
   private
+
+  # Who a new record belongs to. A resource whose model calls them something else overrides this.
+  def assign_writer(record)
+    record.owner = context.current_user
+  end
 
   def written?(record)
     record.instance_of?(context.resource_class.model)

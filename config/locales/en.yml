@@ -2346,7 +2346,7 @@ en:
   doorkeeper:
     scopes:
       mcp:read: See your gardens, plantings, jobs and seeds
-      mcp:write: Add and change your jobs, and add seeds
+      mcp:write: Add and change your jobs, add seeds, harvests and notes about your plantings, and mark plantings as finished
   layouts:
     application:
       breadcrumbs: Breadcrumb
