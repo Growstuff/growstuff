@@ -130,6 +130,30 @@ RSpec.describe 'Rack::Attack', type: :request do
     end
   end
 
+  describe 'calling the MCP endpoint too fast' do
+    before { freeze_time }
+
+    def call_mcp(count, token: 'one')
+      count.times { post '/mcp', headers: { 'Authorization' => "Bearer #{token}" } }
+    end
+
+    it 'allows a token 60 calls in a minute' do
+      call_mcp 60
+      expect(response).not_to have_http_status(:too_many_requests)
+    end
+
+    it 'slows a token on the 61st call' do
+      call_mcp 61
+      expect(response).to have_http_status(:too_many_requests)
+    end
+
+    it 'counts each token separately' do
+      call_mcp 61
+      call_mcp 1, token: 'two'
+      expect(response).not_to have_http_status(:too_many_requests)
+    end
+  end
+
   describe 'a blocked request' do
     let(:headers) { { 'REMOTE_ADDR' => '1.2.3.4', 'Accept' => 'text/html' } }
 

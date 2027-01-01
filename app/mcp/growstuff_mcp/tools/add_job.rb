@@ -3,6 +3,9 @@
 module GrowstuffMcp
   module Tools
     class AddJob < Tool
+      # Animals are left out, as no tool lists them.
+      ABOUT_TYPES = (Job::JOBBABLE_TYPES - ['DomesticatedAnimal']).freeze
+
       tool_name 'add_job'
       title 'Add a job'
       description 'Add a job to the member\'s to-do list. Jobs are public on Growstuff. ' \
@@ -13,8 +16,8 @@ module GrowstuffMcp
           description: { type: 'string' },
           due_date:    { type: 'string', format: 'date', description: 'YYYY-MM-DD' },
           garden_id:   { type: 'integer', description: 'From list_gardens.' },
-          about_type:  { type: 'string', enum: Job::JOBBABLE_TYPES, description: 'What the job is about.' },
-          about_id:    { type: 'integer', description: 'The id of the crop, planting or seed it is about.' },
+          about_type:  { type: 'string', enum: ABOUT_TYPES, description: 'What the job is about.' },
+          about_id:    { type: 'integer', description: 'Its id, from find_crops, list_plantings or list_seeds.' },
           action:      { type: 'string', enum: Job::ACTION_JOBBABLES.keys,
                          description: 'plant (about a crop or seed) or harvest (about a crop or planting).' }
         },

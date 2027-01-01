@@ -10,6 +10,7 @@ module GrowstuffMcp
   TOOLS = [
     Tools::FindCrops,
     Tools::ListGardens,
+    Tools::ListPlantings,
     Tools::ListJobs,
     Tools::AddJob,
     Tools::UpdateJob,
@@ -20,7 +21,8 @@ module GrowstuffMcp
   INSTRUCTIONS = <<~TEXT
     Growstuff is an open-source food gardening site. These tools work on the signed-in member's own records.
     Jobs and seeds are public on Growstuff, so don't put private information in them.
-    To record a seed or link a job to a crop, find the crop's id with find_crops first.
+    To record a seed or link a job to a crop, find the crop's id with find_crops first. For a job about a planting,
+    find the planting's id with list_plantings.
   TEXT
 
   def self.server
@@ -41,9 +43,15 @@ module GrowstuffMcp
       server,
       stateless:            true,
       enable_json_response: true,
-      allowed_hosts:        [URI(Rails.configuration.x.api_base_url).host],
+      allowed_hosts:        allowed_hosts,
       token_verifier:       ApiTokenVerifier.new
     )
+  end
+
+  # The site answers both with and without www, so the endpoint does too. The library refuses any other host.
+  def self.allowed_hosts
+    host = URI(Rails.configuration.x.api_base_url).host.delete_prefix('www.')
+    [host, "www.#{host}"]
   end
 
   # What the routes mount. The transport is built on the first request, so that in development it is built again
@@ -55,10 +63,6 @@ module GrowstuffMcp
 
     def self.transport
       @transport ||= GrowstuffMcp.transport
-    end
-
-    def self.reset!
-      @transport = nil
     end
   end
 end

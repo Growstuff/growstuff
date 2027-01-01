@@ -2,11 +2,28 @@
 
 module GrowstuffMcp
   # The base of Growstuff's MCP tools. A tool says what it does and what arguments it takes (a JSON schema the
-  # assistant reads), and implements `run(member, **arguments)`, which returns a Hash or Array to send back as JSON.
+  # assistant reads), and implements `run(member, **arguments)`, which returns a Hash, an Array or a Listing to send back
+  # as JSON.
   #
   # Records are read and written through the v1 API's resources, in `with_resource`, so the API's checks apply.
   class Tool < MCP::Tool
+    PAGE_SIZE = 100
+    # For the input schema of a tool that answers with a Listing.
+    PAGE_PROPERTY = { type: 'integer', minimum: 1, description: "Which page, of #{PAGE_SIZE} each. Defaults to 1." }.freeze
+
+    # One page of a longer list, and a note for the assistant when there is more to ask for.
+    Listing = Data.define(:items, :page, :pages) do
+      def note
+        "This is page #{page} of #{pages}. Ask for page #{page + 1} to see more." if page < pages
+      end
+    end
+
     class << self
+      # Arguments a tool doesn't list are refused, and the assistant told which, rather than passed on.
+      def input_schema(*schema)
+        schema.empty? ? super : super({ additionalProperties: false, **schema.first })
+      end
+
       def call(server_context:, **arguments)
         member = Member.find_by(id: server_context.auth_info&.subject)
         return error('Sign in with your Growstuff API token.') unless member
@@ -53,12 +70,19 @@ module GrowstuffMcp
         with_resource(member, resource_class, :index) { resource_class.all(params, scope).data }
       end
 
+      # One page of `scope`, each record as the block describes it.
+      def list_page(member, resource_class, scope, page:, **params, &)
+        records = list(member, resource_class, scope, **params, page: { size: PAGE_SIZE, number: page })
+        Listing.new(items: records.map(&), page: page, pages: scope.count.fdiv(PAGE_SIZE).ceil)
+      end
+
       def invalid!(record)
         raise InvalidRecord, record.errors.full_messages.to_sentence
       end
 
       def respond(data)
-        MCP::Tool::Response.new([{ type: 'text', text: JSON.pretty_generate(data) }])
+        items, note = data.is_a?(Listing) ? [data.items, data.note] : [data, nil]
+        MCP::Tool::Response.new([JSON.pretty_generate(items), note].compact.map { |text| { type: 'text', text: text } })
       end
 
       def error(message)
