@@ -80,11 +80,15 @@
   text-align: left;
 
   .connect-app-who {
-    display: flex;
-    gap: 1rem;
-    align-items: center;
     margin-bottom: 1.25rem;
     overflow-wrap: anywhere;
+    text-align: center;
+
+    img {
+      max-width: 100%;
+      height: auto;
+      margin-bottom: 0.75rem;
+    }
   }
 
   .connect-app-scopes li {
@@ -102,7 +106,15 @@
 
   .connect-app-answers {
     display: flex;
-    justify-content: space-between;
+    gap: 1.5rem;
     margin: 1.5rem 0 1rem;
+
+    form {
+      flex: 1;
+    }
+
+    .btn {
+      width: 100%;
+    }
   }
 }

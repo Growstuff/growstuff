@@ -2,5 +2,5 @@
 - response = local_assigns[:error_response] || @pre_auth.error_response
 
 = render 'devise/shared/card', title: t('.title'), links: false do
-  %p= t('.advice')
-  %p.text-muted.mb-0= t('.reason', reason: response.body[:error_description])
+  %p= t('oauth.authorizations.error.advice')
+  %p.text-muted.mb-0= t('oauth.authorizations.error.reason', reason: response.body[:error_description])
