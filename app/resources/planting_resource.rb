@@ -45,4 +45,12 @@ class PlantingResource < ApplicationResource
   owned
   has_many :harvests
   photos_of 'Planting'
+
+  # How long its crop usually grows for is worked out from the plantings so far, as on the website.
+  after_save do |planting|
+    next unless written?(planting) && planting.saved_changes?
+
+    planting.update_harvest_days!
+    planting.crop.update_lifespan_medians
+  end
 end

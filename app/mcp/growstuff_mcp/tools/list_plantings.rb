@@ -5,7 +5,7 @@ module GrowstuffMcp
     class ListPlantings < Tool
       tool_name 'list_plantings'
       title 'List my plantings'
-      description "List what is growing in the member's gardens and those they share, with the ids that add_harvest and add_job take. " \
+      description "List what is growing in the member's gardens and those they share, with the ids that the other tools need. " \
                   'Leaves out finished and failed plantings.'
       input_schema(
         properties: {

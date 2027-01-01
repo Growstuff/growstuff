@@ -13,6 +13,8 @@ module GrowstuffMcp
     Tools::ListGardens,
     Tools::ListPlantings,
     Tools::AddHarvest,
+    Tools::AddObservation,
+    Tools::FinishPlanting,
     Tools::ListJobs,
     Tools::AddJob,
     Tools::UpdateJob,
@@ -26,9 +28,9 @@ module GrowstuffMcp
 
   INSTRUCTIONS = <<~TEXT
     Growstuff is an open-source food gardening site. These tools work on the signed-in member's own records.
-    Jobs, seeds and harvests are public on Growstuff, so don't put private information in them.
-    To record a seed or link a job to a crop, find the crop's id with find_crops first. For a harvest from a planting, or
-    a job about one, find the planting's id with list_plantings.
+    Jobs, seeds, harvests and notes are public on Growstuff, so don't put private information in them.
+    To record a seed or link a job to a crop, find the crop's id with find_crops first. For a harvest from a planting, a
+    note or job about one, or to finish one, find the planting's id with list_plantings.
   TEXT
 
   def self.server

@@ -195,7 +195,8 @@ RSpec.describe GrowstuffMcp do
 
     it 'lists the tools' do
       expect(subject).to contain_exactly('find_crops', 'list_gardens', 'list_plantings', 'list_jobs', 'add_job',
-                                         'update_job', 'list_seeds', 'add_seed', 'add_harvest')
+                                         'update_job', 'list_seeds', 'add_seed', 'add_harvest', 'add_observation',
+                                         'finish_planting')
     end
   end
 
@@ -526,6 +527,151 @@ RSpec.describe GrowstuffMcp do
 
         it 'records it for the member' do
           expect(Harvest.find(added['id'])).to have_attributes(owner: member, planting: planting)
+        end
+      end
+    end
+  end
+
+  describe 'add_observation' do
+    subject(:added) { call_tool('add_observation', arguments) }
+
+    let(:garden) { create(:garden, owner: member) }
+    let(:planting) { create(:planting, garden: garden, owner: member) }
+    let(:arguments) do
+      { planting_id: planting.id, kind: 'flowering', observed_at: '2026-12-30T12:00:00+13:00', description: 'First flowers' }
+    end
+
+    it 'records it for the member' do
+      expect(Observation.find(added['id'])).to have_attributes(author: member, planting: planting, kind: 'flowering',
+                                                               observed_at: Time.utc(2026, 12, 29, 23), description: 'First flowers')
+    end
+
+    context 'with only a planting and a note' do
+      let(:arguments) { { planting_id: planting.id, description: 'Looking good' } }
+
+      it 'has no kind' do
+        expect(Observation.find(added['id']).kind).to be_nil
+      end
+
+      it 'is dated now' do
+        expect(Observation.find(added['id']).observed_at).to be_within(1.minute).of(Time.current)
+      end
+    end
+
+    context 'with a kind we don\'t have' do
+      let(:arguments) { super().merge(kind: 'singing') }
+
+      it 'is refused' do
+        expect(added).to include('kind')
+      end
+    end
+
+    context 'with a time in the future' do
+      let(:arguments) { super().merge(observed_at: 1.hour.from_now.iso8601) }
+
+      it 'records nothing' do
+        expect { added }.not_to change(Observation, :count)
+      end
+
+      it 'says what is wrong' do
+        expect(added).to include(I18n.t('activerecord.errors.messages.not_in_future'))
+      end
+    end
+
+    context 'with a day and no UTC offset' do
+      let(:arguments) { super().merge(observed_at: '2026-12-30') }
+
+      it 'is refused' do
+        expect(added).to include('observed_at')
+      end
+    end
+
+    context 'with a planting that does not exist' do
+      let(:arguments) { super().merge(planting_id: 0) }
+
+      it 'says so' do
+        expect(added).to include("Couldn't find Planting")
+      end
+    end
+
+    context "with someone else's planting" do
+      let(:planting) { create(:planting) }
+
+      it 'is refused' do
+        expect(added).to eq "You can't change that."
+      end
+
+      it 'records nothing' do
+        expect { added }.not_to change(Observation, :count)
+      end
+
+      context 'when they share the garden' do
+        before { create(:garden_collaborator, garden: planting.garden, member: member) }
+
+        it 'records it for the member' do
+          expect(Observation.find(added['id'])).to have_attributes(author: member, planting: planting)
+        end
+      end
+    end
+  end
+
+  describe 'finish_planting' do
+    subject(:finished) { call_tool('finish_planting', planting_id: planting.id, finished_at: finished_at) }
+
+    let(:garden) { create(:garden, owner: member) }
+    let(:planting) { create(:planting, garden: garden, owner: member, planted_at: Date.new(2026, 10, 1)) }
+    let(:finished_at) { '2026-12-30' }
+
+    it 'finishes the planting on that day' do
+      finished
+      expect(planting.reload).to have_attributes(finished: true, finished_at: Date.new(2026, 12, 30))
+    end
+
+    it 'describes the finished planting' do
+      expect(finished).to include('id' => planting.id, 'finished' => true, 'finished_at' => '2026-12-30')
+    end
+
+    it "updates how long the planting's crop usually grows for" do
+      finished
+      expect(planting.crop.reload.median_lifespan).to eq 90
+    end
+
+    context 'with a day before it was planted' do
+      let(:finished_at) { '2026-09-01' }
+
+      it 'leaves it growing' do
+        finished
+        expect(planting.reload.finished).to be false
+      end
+    end
+
+    context 'when it has failed' do
+      let(:planting) { create(:planting, garden: garden, owner: member, planted_at: Date.new(2026, 10, 1), failed: true) }
+
+      it 'leaves it as failed' do
+        finished
+        expect(planting.reload).to have_attributes(finished: false, failed: true)
+      end
+    end
+
+    context "with someone else's planting" do
+      let(:planting) { create(:planting, planted_at: Date.new(2026, 10, 1)) }
+
+      it 'is refused' do
+        expect(finished).to eq "You can't change that."
+      end
+
+      it 'leaves it growing' do
+        finished
+        expect(planting.reload.finished).to be false
+      end
+
+      context 'when they share the garden' do
+        before { create(:garden_collaborator, garden: planting.garden, member: member) }
+
+        it 'finishes it' do
+          finished
+          expect(planting.reload.finished).to be true
         end
       end
     end

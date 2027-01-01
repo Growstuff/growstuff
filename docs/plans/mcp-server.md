@@ -48,6 +48,8 @@ Growstuff runs no AI.
 | `list_seeds` | The member's seed packets that aren't used up |
 | `add_seed` | Record a seed packet: crop, variety, quantity, sow-by date, where it came from, brand |
 | `add_harvest` | Record a harvest, from a planting or of a crop: when, which part of the plant, how many and what it weighed |
+| `add_observation` | Add a note (an observation) about a planting: what was seen, and when |
+| `finish_planting` | Mark a planting as finished on a day |
 
 The `list_` tools give 100 records at a time, and say when there is another page. Every tool refuses arguments it
 doesn't list, and says which.
@@ -57,6 +59,8 @@ ownership and permission checks apply: an assistant can only do what the member 
 
 `add_seed` needs variety, brand and source, so the v1 API's seed resource now reads and writes those too. In the same way,
 its harvest resource now takes a quantity and a plant part for `add_harvest`, and updates harvest predictions.
+Saving a planting through the API now updates how long its crop usually grows for, as on the website. Observations have a
+resource for `add_observation` to use, but no endpoint in the v1 API.
 
 ## Signing in
 
