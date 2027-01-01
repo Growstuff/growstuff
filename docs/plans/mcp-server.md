@@ -28,7 +28,9 @@ than status codes, and discovery built into the protocol.
 
 Inside the Growstuff Rails app, mounted at `/mcp`, using the official Ruby SDK (the `mcp` gem). It is stateless: each
 POST stands alone, so any web process can answer it and nothing is stored between requests. There is no new service,
-server or bill. Load is what a member's assistant makes, much like an API client.
+server or bill. Load is what a member's assistant makes, much like an API client. Each token can make 60 calls a minute,
+to keep one busy assistant from taking up the site. The limit is for each token rather than each IP address because
+members using the same commercial assistant can share its addresses.
 
 The AI itself runs wherever the member chooses (their own computer, an open model, or a commercial assistant).
 Growstuff runs no AI.
@@ -39,11 +41,15 @@ Growstuff runs no AI.
 |---|---|
 | `find_crops` | Search crops by name, to get a crop id |
 | `list_gardens` | The member's active gardens |
+| `list_plantings` | What is growing in the member's gardens and those they share, optionally in one garden |
 | `list_jobs` | The member's open jobs, soonest due first; can include finished jobs or only those due by a date |
 | `add_job` | Add a job, optionally in a garden and about a crop, planting or seed |
-| `update_job` | Mark a job done, reschedule it, or change its name or description |
+| `update_job` | Mark a job done, reschedule it, clear its due date, or change its name or description |
 | `list_seeds` | The member's seed packets that aren't used up |
 | `add_seed` | Record a seed packet: crop, variety, quantity, sow-by date, where it came from, brand |
+
+The `list_` tools give 100 records at a time, and say when there is another page. Every tool refuses arguments it
+doesn't list, and says which.
 
 Every write goes through the v1 API's Graphiti resources (`GrowstuffMcp::Tool#create` and `#update`), so the same
 ownership and permission checks apply: an assistant can only do what the member could do with their API token.
@@ -58,19 +64,26 @@ The member creates an API token on their account page, as for the v1 API, and gi
 `Authorization: Bearer <token>` header. Claude Code, for example:
 
 ```
-claude mcp add --transport http growstuff https://growstuff.org/mcp --header "Authorization: Bearer <token>"
+claude mcp add --transport http growstuff https://www.growstuff.org/mcp --header "Authorization: Bearer <token>"
 ```
 
-This works with clients that let you set a header. It does not work with the Claude apps' "custom connector" (and
-similar features elsewhere), which for a per-person account only sign in with OAuth.
+This works with any assistant that lets you set a header. That includes custom connectors in Claude, on every plan,
+where the member enters the `Authorization` header when they add the connector
+([Claude's connector documentation](https://claude.com/docs/connectors/building/authentication), checked
+1 January 2027). On Claude's Team and Enterprise plans everyone using the connector shares the one token, so
+they would all act as the member it belongs to. We haven't checked other assistants.
 
-An API token can do anything the API can on the member's account, and the member takes it back by deleting the token.
+An API token can do anything the API can on the member's account. Each member has only one, which has two effects:
+
+- Creating a new token for an assistant stops the old one working, along with anything else that was using it.
+- The member disconnects an assistant by deleting the token, which also disconnects everything else that uses it.
 
 ### Later: OAuth (#591)
 
-OAuth would let a member connect an assistant from a "Connect" button, see what it asks to do, give only that (for
-example jobs only), and disconnect it on their account page. The MCP side is ready for it: the endpoint only asks
-something to turn a token into a member (`GrowstuffMcp::ApiTokenVerifier`), so an OAuth token verifier can take its
+The API token is enough for a member to connect an assistant, so OAuth isn't needed to start. OAuth would let a member
+connect an assistant from a "Connect" button, see what it asks to do, give only that (for example jobs only), and
+disconnect it on their account page without affecting anything else. The MCP side is ready for it: the endpoint only
+asks something to turn a token into a member (`GrowstuffMcp::ApiTokenVerifier`), so an OAuth token verifier can take its
 place.
 
 What Growstuff would need to add, all inside the app:

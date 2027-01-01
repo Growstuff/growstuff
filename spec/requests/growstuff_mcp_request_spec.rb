@@ -55,6 +55,28 @@ RSpec.describe GrowstuffMcp do
     end
   end
 
+  describe 'the host it is called on' do
+    it 'can leave out the www' do
+      rpc('tools/list', as: headers.merge('Host' => 'example.com'))
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "can't be another site's" do
+      rpc('tools/list', as: headers.merge('Host' => 'elsewhere.example'))
+      expect(response).to have_http_status(:forbidden)
+    end
+  end
+
+  describe 'an argument the tool does not list' do
+    it 'is refused by name' do
+      expect(call_tool('find_crops', name: 'woad', colour: 'blue')).to include('colour')
+    end
+
+    it 'is not saved' do
+      expect { call_tool('add_seed', crop_id: create(:crop).id, tradable_to: 'locally') }.not_to change(Seed, :count)
+    end
+  end
+
   describe 'initialize' do
     subject do
       rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'spec', version: '1' } })
@@ -69,8 +91,8 @@ RSpec.describe GrowstuffMcp do
     subject { rpc('tools/list').dig('result', 'tools').pluck('name') }
 
     it 'lists the tools' do
-      expect(subject).to contain_exactly('find_crops', 'list_gardens', 'list_jobs', 'add_job', 'update_job',
-                                         'list_seeds', 'add_seed')
+      expect(subject).to contain_exactly('find_crops', 'list_gardens', 'list_plantings', 'list_jobs', 'add_job',
+                                         'update_job', 'list_seeds', 'add_seed')
     end
   end
 
@@ -98,6 +120,40 @@ RSpec.describe GrowstuffMcp do
 
     it "lists the member's active gardens" do
       expect(subject.pluck('id')).to include(garden.id).and(have_attributes(size: member.gardens.active.count))
+    end
+  end
+
+  describe 'list_plantings' do
+    subject { call_tool('list_plantings') }
+
+    let(:garden) { create(:garden, owner: member) }
+    let!(:planting) { create(:planting, garden: garden, owner: member) }
+
+    before do
+      create(:finished_planting, garden: garden, owner: member)
+      create(:planting)
+    end
+
+    it "lists what is growing in the member's gardens" do
+      expect(subject.pluck('id')).to eq [planting.id]
+    end
+
+    context 'with a garden they collaborate on' do
+      let!(:shared) { create(:planting) }
+
+      before { create(:garden_collaborator, garden: shared.garden, member: member) }
+
+      it 'lists what is growing there too' do
+        expect(subject.pluck('id')).to contain_exactly(planting.id, shared.id)
+      end
+    end
+
+    context 'with garden_id' do
+      subject { call_tool('list_plantings', garden_id: create(:garden, owner: member).id) }
+
+      it 'leaves out other gardens' do
+        expect(subject).to be_empty
+      end
     end
   end
 
@@ -130,6 +186,21 @@ RSpec.describe GrowstuffMcp do
         expect(subject).to be_empty
       end
     end
+
+    context 'with more than a page of jobs' do
+      let!(:later) { create(:job, owner: member, due_date: Date.new(2027, 1, 6)) }
+
+      before { stub_const('GrowstuffMcp::Tool::PAGE_SIZE', 1) }
+
+      it 'says there are more' do
+        content = rpc('tools/call', { name: 'list_jobs', arguments: {} }).dig('result', 'content')
+        expect(content.last['text']).to include('page 1 of 2')
+      end
+
+      it 'lists the rest on the next page' do
+        expect(call_tool('list_jobs', page: 2).pluck('id')).to eq [later.id]
+      end
+    end
   end
 
   describe 'add_job' do
@@ -145,6 +216,23 @@ RSpec.describe GrowstuffMcp do
     it 'adds the job for the member' do
       expect(Job.find(added['id'])).to have_attributes(owner: member, name: 'Sow woad', garden: garden,
                                                        jobbable: crop, due_date: Date.new(2027, 3, 1))
+    end
+
+    context 'when it is about a planting' do
+      let(:planting) { create(:planting, garden: garden, owner: member) }
+      let(:arguments) { { name: 'Thin the woad', about_type: 'Planting', about_id: planting.id } }
+
+      it 'links the job to the planting' do
+        expect(Job.find(added['id']).jobbable).to eq planting
+      end
+    end
+
+    context 'when it is about an animal' do
+      let(:arguments) { { name: 'Feed the hens', about_type: 'DomesticatedAnimal', about_id: 1 } }
+
+      it 'is refused' do
+        expect(added).to include('about_type')
+      end
     end
 
     context "with someone else's garden" do
@@ -180,6 +268,14 @@ RSpec.describe GrowstuffMcp do
 
       it 'moves the due date' do
         expect(job.reload.due_date).to eq Date.new(2027, 1, 12)
+      end
+    end
+
+    context 'when clearing its date' do
+      before { call_tool('update_job', id: job.id, due_date: nil) }
+
+      it 'leaves it with no due date' do
+        expect(job.reload.due_date).to be_nil
       end
     end
 
