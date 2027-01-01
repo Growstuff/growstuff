@@ -74,7 +74,7 @@
     hashery "^1.5.1"
     keyv "^5.6.0"
 
-"@cropper/element-canvas@^2.3.1":
+"@cropper/element-canvas@^2.0.0", "@cropper/element-canvas@^2.3.1":
   version "2.3.1"
   resolved "https://registry.yarnpkg.com/@cropper/element-canvas/-/element-canvas-2.3.1.tgz#133eb0dd148d562d0359a415b477c122c503eba3"
   integrity sha512-UH3VMyjn58PdwYkPiTHuvRUjGzmyKr6E2pYWxTxN/04wnjgYLA77B5u5c1HhV6vD1ZKSvxJ/i9TkiySR9P1D6A==
@@ -82,7 +82,7 @@
     "@cropper/element" "^2.3.1"
     "@cropper/utils" "^2.3.1"
 
-"@cropper/element-crosshair@^2.3.1":
+"@cropper/element-crosshair@^2.0.0", "@cropper/element-crosshair@^2.3.1":
   version "2.3.1"
   resolved "https://registry.yarnpkg.com/@cropper/element-crosshair/-/element-crosshair-2.3.1.tgz#8940a0c85a1a186ce5b6259cc69a5f8b7483d7d3"
   integrity sha512-Vz2heRwr2nd2rZ161vKyE4JwYV3eSodGCGGZq39TR0LICGOOeggLq0R664Af/eFB9PU8+tfJ42lWLoUdxQlVJQ==
@@ -98,7 +98,7 @@
     "@cropper/element" "^2.3.1"
     "@cropper/utils" "^2.3.1"
 
-"@cropper/element-handle@^2.3.1":
+"@cropper/element-handle@^2.0.0", "@cropper/element-handle@^2.3.1":
   version "2.3.1"
   resolved "https://registry.yarnpkg.com/@cropper/element-handle/-/element-handle-2.3.1.tgz#ed49617a3638c876dd686857d441d02d1f041b74"
   integrity sha512-ygLw89PWu9k8SuKW7rjRBpD6ZfmtVr5ayWux9YKHU7PxX0SeL5kbCD+PpOxQB1ycW4UcyH0tHt77EWnsdSoOHw==
@@ -106,7 +106,7 @@
     "@cropper/element" "^2.3.1"
     "@cropper/utils" "^2.3.1"
 
-"@cropper/element-image@^2.3.1":
+"@cropper/element-image@^2.0.0", "@cropper/element-image@^2.3.1":
   version "2.3.1"
   resolved "https://registry.yarnpkg.com/@cropper/element-image/-/element-image-2.3.1.tgz#093241585ee5b1c8dd9c94a1c3994b83280a0bbd"
   integrity sha512-rPE7OX/BPTw66+DjpN5aOuPb1xSAjQMgAJZXdRgmeJnn0YcDDhfGQm8VwcL8/PMLxtWFcKEM+aUiezbO01j4fg==
@@ -115,7 +115,7 @@
     "@cropper/element-canvas" "^2.3.1"
     "@cropper/utils" "^2.3.1"
 
-"@cropper/element-selection@^2.3.1":
+"@cropper/element-selection@^2.0.0", "@cropper/element-selection@^2.3.1":
   version "2.3.1"
   resolved "https://registry.yarnpkg.com/@cropper/element-selection/-/element-selection-2.3.1.tgz#2dd89e94d438b5c223aed4877cad50b8c6a9f86f"
   integrity sha512-b8sabaFbHeQYY459uItDIeDY0IisZBO/wF+SYhKvAgI8TExj/f2mNcBZXjPHYCkWel2+1BSUTTNZxy+tR8sDEA==
@@ -125,7 +125,7 @@
     "@cropper/element-image" "^2.3.1"
     "@cropper/utils" "^2.3.1"
 
-"@cropper/element-shade@^2.3.1":
+"@cropper/element-shade@^2.0.0", "@cropper/element-shade@^2.3.1":
   version "2.3.1"
   resolved "https://registry.yarnpkg.com/@cropper/element-shade/-/element-shade-2.3.1.tgz#ae73e99f7da9858bd8051ec8086d7a9e09712de7"
   integrity sha512-X5ceZsy7iBxuIRhsL05H9+cPYzxZuvM7/9j5irXIbNsDiNwTedxIHdjhEhPbUYa+FaNn9wsKId24AEyH43JTGw==
@@ -603,14 +603,29 @@
     "@nodelib/fs.scandir" "2.1.5"
     fastq "^1.6.0"
 
-"@openfoodfacts/openfoodfacts-webcomponents@^1.21.0":
-  version "1.21.0"
-  resolved "https://registry.yarnpkg.com/@openfoodfacts/openfoodfacts-webcomponents/-/openfoodfacts-webcomponents-1.21.0.tgz#85277b7ef47b4af04a1fee63b15b3dd0ca9676d3"
-  integrity sha512-vrTPFAvlHjJ34m7lmtSVX3aUN28Nkdi3oULC2wKIbcP7t7wqYMUN6ZiT8rVclzYvCoAS8N8iMjUCozK7WQZ8eA==
+"@openfoodfacts/openfoodfacts-nodejs@^2.0.0-alpha.33":
+  version "2.0.0-alpha.36"
+  resolved "https://registry.yarnpkg.com/@openfoodfacts/openfoodfacts-nodejs/-/openfoodfacts-nodejs-2.0.0-alpha.36.tgz#3280f7880c99a06c5029d708fa1dec9d5a7333f5"
+  integrity sha512-ICemsDmLdm2LqBGaRcaSLkSw9roxSjGxEE4LO/+a0/mpXymYZUj0iXHfcF1KhwZalO3OA7TQBhqsNujJ4l76iQ==
   dependencies:
+    jwt-decode "4.0.0"
+    openapi-fetch "^0.17.0"
+
+"@openfoodfacts/openfoodfacts-webcomponents@^1.22.1":
+  version "1.22.1"
+  resolved "https://registry.yarnpkg.com/@openfoodfacts/openfoodfacts-webcomponents/-/openfoodfacts-webcomponents-1.22.1.tgz#07dc2ccfb6df347b694d8e7d21c7d2ad105bf6ed"
+  integrity sha512-XtiXVPJaz2WeztUZOPSlpTBcQb8YFrKjIUW1zVAOX2hLInei/P45OpZmOsO0743Bn9LNp+dEUk1Xpi8BjAQiqQ==
+  dependencies:
+    "@cropper/element-canvas" "^2.0.0"
+    "@cropper/element-crosshair" "^2.0.0"
+    "@cropper/element-handle" "^2.0.0"
+    "@cropper/element-image" "^2.0.0"
+    "@cropper/element-selection" "^2.0.0"
+    "@cropper/element-shade" "^2.0.0"
     "@lit-labs/signals" "^0.3.0"
     "@lit/localize" "^0.12.2"
     "@lit/task" "^1.0.2"
+    "@openfoodfacts/openfoodfacts-nodejs" "^2.0.0-alpha.33"
     cropperjs "^2.0.0"
     dayjs "^1.11.18"
     diff "^9.0.0"
@@ -2549,6 +2564,11 @@ jspdf@^4.2.1:
     dompurify "^3.3.1"
     html2canvas "^1.0.0-rc.5"
 
+jwt-decode@4.0.0:
+  version "4.0.0"
+  resolved "https://registry.yarnpkg.com/jwt-decode/-/jwt-decode-4.0.0.tgz#2270352425fd413785b2faf11f6e755c5151bd4b"
+  integrity sha512-+KJGIyHgkGuIq3IEBNftfhW/LfWhXUIY6OmyVWjliu5KH1y0fw7VQ8YndE2O4qZdMSd9SqbnC8GOcZEy0Om7sA==
+
 keyv@^5.6.0:
   version "5.6.0"
   resolved "https://registry.yarnpkg.com/keyv/-/keyv-5.6.0.tgz#03044074c6b4d072d0a62c7b9fa649537baf0105"
@@ -2975,6 +2995,18 @@ once@^1.3.0:
   integrity sha512-lNaJgI+2Q5URQBkccEKHTQOPaXdUxnZZElQTZY0MFUAuaEqe1E+Nyvgdz/aIyNi6Z9MzO5dv1H8n58/GELp3+w==
   dependencies:
     wrappy "1"
+
+openapi-fetch@^0.17.0:
+  version "0.17.0"
+  resolved "https://registry.yarnpkg.com/openapi-fetch/-/openapi-fetch-0.17.0.tgz#0c392afbeed2c95a12056a50a8e6180c77c9ced3"
+  integrity sha512-PsbZR1wAPcG91eEthKhN+Zn92FMHxv+/faECIwjXdxfTODGSGegYv0sc1Olz+HYPvKOuoXfp+0pA2XVt2cI0Ig==
+  dependencies:
+    openapi-typescript-helpers "^0.1.0"
+
+openapi-typescript-helpers@^0.1.0:
+  version "0.1.0"
+  resolved "https://registry.yarnpkg.com/openapi-typescript-helpers/-/openapi-typescript-helpers-0.1.0.tgz#2102a2ea1c473cb1cfe19f87c662ff053fbb1d70"
+  integrity sha512-OKTGPthhivLw/fHz6c3OPtg72vi86qaMlqbJuVJ23qOvQ+53uw1n7HdmkJFibloF7QEjDrDkzJiOJuockM/ljw==
 
 optionator@^0.9.3:
   version "0.9.4"
