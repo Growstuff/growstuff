@@ -1,26 +1,29 @@
 - content_for :title, t('.title')
-- redirect_host = tag.strong(URI(@pre_auth.redirect_uri).host)
 
-.row.justify-content-center
-  .col-md-8.col-lg-6
-    .card
-      .card-body
-        %h1.h3= t('.title')
-        %p= t('.asking_html', app: tag.strong(@pre_auth.client.name), member: tag.strong(current_member.login_name))
-        %p.mb-1= t('.able_to')
-        %ul
-          - @pre_auth.scopes.each do |scope|
-            %li= t(scope, scope: 'doorkeeper.scopes')
-        %p= t('.public')
-        - if loopback_redirect?(@pre_auth.redirect_uri)
-          .alert.alert-warning= t('.on_this_device_html', host: redirect_host)
-        - else
-          %p= t('.goes_to_html', host: redirect_host)
-        %p.text-muted= t('.disconnect')
-        .d-flex.justify-content-between
-          = form_tag oauth_authorization_path, method: :delete do
-            = authorization_fields(@pre_auth)
-            = submit_tag t('.deny'), class: 'btn btn-outline-secondary'
-          = form_tag oauth_authorization_path do
-            = authorization_fields(@pre_auth)
-            = submit_tag t('.allow'), class: 'btn btn-success'
+= render 'devise/shared/card', title: t('.title'), links: false do
+  .connect-app
+    .connect-app-who
+      = icon('fas', 'robot', class: 'fa-2x')
+      %div
+        %h2.h4.mb-0= app_name(@pre_auth.client)
+        %p.text-muted.mb-0= t('.from', site: app_site(@pre_auth.client))
+    %p= t('.asking_html', member: tag.strong(current_member.login_name))
+    %ul.connect-app-scopes.list-unstyled
+      - @pre_auth.scopes.each do |scope|
+        %li
+          = icon('fas', scope_icon(scope))
+          = t(scope, scope: 'doorkeeper.scopes')
+    %p= t('.public')
+    - redirect_host = tag.strong(URI(@pre_auth.redirect_uri).host)
+    - if loopback_redirect?(@pre_auth.redirect_uri)
+      .alert.alert-warning= t('.on_this_device_html', host: redirect_host)
+    - else
+      %p= t('.goes_to_html', host: redirect_host)
+    .connect-app-answers
+      = form_tag oauth_authorization_path, method: :delete do
+        = authorization_fields(@pre_auth)
+        = submit_tag t('.deny'), class: 'btn btn-outline-secondary'
+      = form_tag oauth_authorization_path do
+        = authorization_fields(@pre_auth)
+        = submit_tag t('.allow'), class: 'btn btn-success'
+    %p.small.text-muted.mb-0= t('.disconnect')

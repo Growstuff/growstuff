@@ -111,8 +111,12 @@ RSpec.describe 'Connecting an app with OAuth' do # rubocop:disable RSpec/Describ
     describe 'asking' do
       before { get '/oauth/authorize', params: authorize_params }
 
-      it 'names the app, starting with the site it is from' do
-        expect(response.body).to include('assistant.example: Helper')
+      it 'names the app' do
+        expect(response.parsed_body.at_css('.connect-app-who h2').text).to eq('Helper')
+      end
+
+      it 'says which site the app is from' do
+        expect(response.parsed_body.at_css('.connect-app-who p').text).to include('assistant.example')
       end
 
       it 'says what it will be able to do' do

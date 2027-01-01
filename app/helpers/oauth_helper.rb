@@ -3,6 +3,20 @@
 module OauthHelper
   LOOPBACK_HOSTS = %w(localhost 127.0.0.1 [::1]).freeze
 
+  # The site an app's description came from, which is the only part of who it says it is that has been checked.
+  def app_site(client)
+    URI(client.uid).host
+  end
+
+  # What an app calls itself. Doorkeeper stores it after the site, as "assistant.example: Helper".
+  def app_name(client)
+    client.name.delete_prefix("#{app_site(client)}: ")
+  end
+
+  def scope_icon(scope)
+    scope.to_s == GrowstuffMcp::WRITE_SCOPE ? 'pen' : 'eye'
+  end
+
   # Whether an app asks to be sent back to the member's own computer, where anything could be listening.
   def loopback_redirect?(redirect_uri)
     LOOPBACK_HOSTS.include?(URI(redirect_uri).host)
