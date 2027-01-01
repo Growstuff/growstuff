@@ -32,6 +32,12 @@ Rails.application.routes.draw do
     get :connected, on: :collection
   end
 
+  # Connecting apps with OAuth. See config/initializers/doorkeeper.rb.
+  use_doorkeeper do
+    controllers authorizations: 'oauth/authorizations', authorized_applications: 'oauth/authorized_applications'
+    skip_controllers :applications, :token_info
+  end
+
   get Atproto::ClientConfig::METADATA_PATH => 'oauth_client_metadata#show', as: :oauth_client_metadata
 
   get "home/index"
@@ -285,6 +291,7 @@ Rails.application.routes.draw do
 
   # The MCP endpoint, for members' AI assistants. See app/mcp/growstuff_mcp.rb and docs/plans/mcp-server.md.
   mount ->(env) { GrowstuffMcp::Endpoint.call(env) }, at: '/mcp'
+  get '/.well-known/oauth-protected-resource/mcp' => 'mcp_metadata#show', as: :mcp_metadata
 
   get '/.well-known/acme-challenge/:id' => 'pages#letsencrypt'
 

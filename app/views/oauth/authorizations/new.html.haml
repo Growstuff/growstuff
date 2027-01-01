@@ -1,0 +1,26 @@
+- content_for :title, t('.title')
+- redirect_host = tag.strong(URI(@pre_auth.redirect_uri).host)
+
+.row.justify-content-center
+  .col-md-8.col-lg-6
+    .card
+      .card-body
+        %h1.h3= t('.title')
+        %p= t('.asking_html', app: tag.strong(@pre_auth.client.name), member: tag.strong(current_member.login_name))
+        %p.mb-1= t('.able_to')
+        %ul
+          - @pre_auth.scopes.each do |scope|
+            %li= t(scope, scope: 'doorkeeper.scopes')
+        %p= t('.public')
+        - if loopback_redirect?(@pre_auth.redirect_uri)
+          .alert.alert-warning= t('.on_this_device_html', host: redirect_host)
+        - else
+          %p= t('.goes_to_html', host: redirect_host)
+        %p.text-muted= t('.disconnect')
+        .d-flex.justify-content-between
+          = form_tag oauth_authorization_path, method: :delete do
+            = authorization_fields(@pre_auth)
+            = submit_tag t('.deny'), class: 'btn btn-outline-secondary'
+          = form_tag oauth_authorization_path do
+            = authorization_fields(@pre_auth)
+            = submit_tag t('.allow'), class: 'btn btn-success'

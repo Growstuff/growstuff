@@ -7,6 +7,8 @@ module GrowstuffMcp
   #
   # Records are read and written through the v1 API's resources, in `with_resource`, so the API's checks apply.
   class Tool < MCP::Tool
+    NOT_ALLOWED = 'The member has not allowed this. They can connect the assistant to Growstuff again and allow it.'
+
     PAGE_SIZE = 100
     # For the input schema of a tool that answers with a Listing.
     PAGE_PROPERTY = { type: 'integer', minimum: 1, description: "Which page, of #{PAGE_SIZE} each. Defaults to 1." }.freeze
@@ -26,7 +28,8 @@ module GrowstuffMcp
 
       def call(server_context:, **arguments)
         member = Member.find_by(id: server_context.auth_info&.subject)
-        return error('Sign in with your Growstuff API token.') unless member
+        return error('Sign in to Growstuff first.') unless member
+        return error(NOT_ALLOWED) unless server_context.auth_info.scope?(scope)
 
         respond(run(member, **arguments))
       # Each of these is the assistant's to fix, so it is told why, as a tool error, as the API would answer 4xx.
@@ -38,6 +41,11 @@ module GrowstuffMcp
       end
 
       private
+
+      # What the member has to have allowed for this tool: changing things, unless it only reads.
+      def scope
+        annotations_value.read_only_hint ? READ_SCOPE : WRITE_SCOPE
+      end
 
       def run(_member, **)
         raise NotImplementedError

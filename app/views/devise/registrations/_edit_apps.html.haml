@@ -50,3 +50,17 @@
                 method: :delete, class: 'remove btn btn-outline-danger btn-sm'
   - else
     = link_to t('devise_views.generate_token'), regenerate_api_token_path, method: :post, class: 'btn btn-outline-dark'
+
+- unless current_member.role?(:admin)
+  = render layout: 'devise/registrations/app_service',
+           locals: { title: t('devise_views.assistants_heading'), note: t('devise_views.assistants_use'),
+                     icon: icon('fas', 'robot', class: 'fa-2x') } do
+    %p
+      = t('devise_views.assistants_address')
+      %code= GrowstuffMcp.resource
+    - current_member.connected_apps.each do |app|
+      .app-service-account
+        %span= app.name
+        = link_to t('devise_views.disconnect'), oauth_authorized_application_path(app),
+                  data: { confirm: t('devise_views.disconnect_confirm') },
+                  method: :delete, class: 'remove btn btn-outline-danger btn-sm'

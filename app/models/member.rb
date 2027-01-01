@@ -42,6 +42,12 @@ class Member < ApplicationRecord
   has_many :authentications, dependent: :destroy
   has_many :account_deletion_confirmations, dependent: :delete_all
   has_one :api_token, -> { where(provider: 'api') }, class_name: 'Authentication', dependent: :destroy
+  # Apps they have connected with OAuth, such as an AI assistant. See config/initializers/doorkeeper.rb.
+  has_many :oauth_access_grants, class_name: 'Doorkeeper::AccessGrant', foreign_key: :resource_owner_id,
+                                 inverse_of: false, dependent: :delete_all
+  has_many :oauth_access_tokens, class_name: 'Doorkeeper::AccessToken', foreign_key: :resource_owner_id,
+                                 inverse_of: false, dependent: :delete_all
+  after_discard :disconnect_apps
 
   def api_token?
     api_token.present?
@@ -67,6 +73,16 @@ class Member < ApplicationRecord
   def destroy_api_token
     api_token.destroy if api_token?
   end
+
+  def connected_apps
+    Doorkeeper::Application.authorized_for(self).order(:name)
+  end
+
+  def disconnect_apps
+    oauth_access_grants.delete_all
+    oauth_access_tokens.delete_all
+  end
+
   has_many :photos, inverse_of: :owner
   has_many :likes, dependent: :destroy
 

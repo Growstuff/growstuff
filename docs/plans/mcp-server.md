@@ -2,8 +2,8 @@
 
 Date: 2027-01-01
 
-Status: a first version is on the `mcp-server` branch, for discussion. Whether Growstuff should offer this at all is
-still an open question for the community.
+Status: the endpoint was merged on 1 January 2027 ([#5704](https://github.com/Growstuff/growstuff/pull/5704)), and
+signing in with OAuth was added after it.
 
 ## Aim
 
@@ -58,50 +58,52 @@ ownership and permission checks apply: an assistant can only do what the member 
 
 ## Signing in
 
-### Now: the member's API token
+Admins can't use the endpoint at all, however they sign in. An admin can change much more than their own records, which
+is too much to hand to an assistant. An admin who wants to use one needs a separate, ordinary account.
 
-The member creates an API token on their account page, as for the v1 API, and gives it to their assistant as an
-`Authorization: Bearer <token>` header. Claude Code, for example:
+### With OAuth (#591)
+
+The member gives their assistant the endpoint's address. Claude Code, for example:
 
 ```
-claude mcp add --transport http growstuff https://www.growstuff.org/mcp --header "Authorization: Bearer <token>"
+claude mcp add --transport http growstuff https://www.growstuff.org/mcp
 ```
 
-This works with any assistant that lets you set a header. That includes custom connectors in Claude, on every plan,
-where the member enters the `Authorization` header when they add the connector
-([Claude's connector documentation](https://claude.com/docs/connectors/building/authentication), checked
-1 January 2027). On Claude's Team and Enterprise plans everyone using the connector shares the one token, so
-they would all act as the member it belongs to. We haven't checked other assistants.
+The assistant opens Growstuff in their browser, where they sign in as usual and are asked whether to connect it. They
+can disconnect it in the Apps tab of their settings, without affecting anything else.
 
-An API token can do anything the API can on the member's account. Each member has only one, which has two effects:
+Doorkeeper provides this, inside the app (`config/initializers/doorkeeper.rb`):
 
-- Creating a new token for an assistant stops the old one working, along with anything else that was using it.
-- The member disconnects an assistant by deleting the token, which also disconnects everything else that uses it.
+- Two scopes: `mcp:read` to look things up, and `mcp:write` to change them. They only work on the MCP endpoint, not
+  the v1 API, so an assistant can do only what the tools do.
+- Nobody registers an assistant with us first. It is known by the https address of a document that describes it (a
+  Client ID Metadata Document), which Doorkeeper fetches when a member connects it. The member is shown that address's
+  site, as the name in the document could say anything.
+- We don't offer the older way, Dynamic Client Registration. It would let anyone add records to our database, and the
+  MCP specification has deprecated it. Assistants that only know that way can use the API token.
+- PKCE is required. Access tokens last an hour, refresh tokens are replaced each time they are used, and both are kept
+  as digests.
+- A ban or a deleted account ends every connection.
 
-Admins can't use the endpoint at all: their token is refused. An admin can change much more than their own records,
-which is too much to hand to an assistant. An admin who wants to use one needs a separate, ordinary account. If OAuth
-replaces the API token, it has to refuse admins too.
+Claude Code and Claude's web app both publish a document that works with this, checked on 1 January 2027. We haven't
+checked other assistants.
 
-### Later: OAuth (#591)
+Ended and replaced tokens stay in the database until `rake doorkeeper:db:cleanup` removes them, so it should run now and
+then.
 
-The API token is enough for a member to connect an assistant, so OAuth isn't needed to start. OAuth would let a member
-connect an assistant from a "Connect" button, see what it asks to do, give only that (for example jobs only), and
-disconnect it on their account page without affecting anything else. The MCP side is ready for it: the endpoint only
-asks something to turn a token into a member (`GrowstuffMcp::ApiTokenVerifier`), so an OAuth token verifier can take its
-place.
+### With the member's API token
 
-What Growstuff would need to add, all inside the app:
+For assistants that can't use OAuth but let you set a header. The member creates an API token on their account page, as
+for the v1 API, and gives it to the assistant as an `Authorization: Bearer <token>` header.
 
-- An OAuth authorization server, most likely the Doorkeeper gem, with a consent page and a page listing connected apps.
-- Client registration that assistants can do themselves: Dynamic Client Registration or a Client ID Metadata Document.
-- PKCE (S256), refresh tokens that rotate, and scopes such as `jobs` and `seeds`.
-- Two small discovery documents under `/.well-known/` saying where to sign in.
+An API token can do anything the API can on the member's account. Each member has only one, so a new one for an
+assistant stops the old one working, and deleting it disconnects everything that uses it.
 
-That is a bigger job than this first version, perhaps one to two weeks of part-time work with tests, and it would
-also benefit the v1 API and the Android app.
+### Later
+
+- The v1 API doesn't take OAuth tokens. The Android app would need it to, with scopes of its own.
 
 ## Questions still open
 
-- Should Growstuff offer this at all?
 - Should changes made through MCP be marked on the record, such as "added by an assistant"?
-- Which scopes would members want, if we add OAuth?
+- Would members want narrower scopes, such as jobs only?

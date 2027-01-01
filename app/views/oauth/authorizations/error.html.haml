@@ -1,0 +1,6 @@
+- content_for :title, t('.title')
+- response = local_assigns[:error_response] || @pre_auth.error_response
+
+%h1= t('.title')
+%p= t('.advice')
+%p.text-muted= t('.reason', reason: response.body[:error_description])

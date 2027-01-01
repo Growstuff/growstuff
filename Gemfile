@@ -58,6 +58,8 @@ gem 'will_paginate-bootstrap-style'
 
 # user signup/login/etc
 gem 'devise'
+# Lets members connect apps with OAuth, such as an AI assistant to the MCP endpoint
+gem 'doorkeeper', '~> 6.0'
 
 # nicely formatted URLs
 gem 'friendly_id'
